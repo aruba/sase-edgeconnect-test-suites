@@ -1,0 +1,20 @@
+est_server_path,/root/libest/example/server
+est_ca_path,/root/libest/example/server/estCA
+est_ca_cert,cacert.crt
+run_est,./runserver.sh
+create_est_ca,./createCA.sh
+port,8085
+credentials,estuser,estpwd
+est_hostname,autoesttga
+est_server_name,defaultEST
+ca_dir_names,ecva_ca,ecvb_ca
+csr_dir,/var/opt/tms/certificates/unenrolled_csrs/
+ca_dir,/var/home/root/
+ca_certs,rootCA.crt,intCA.crt
+san,IP:<lab:ip_2184>
+app_cn, app_ecva_auto16_cn, app_ecvb_auto16_cn
+conf_files,ecva_ca_validation.conf,ecvb_ca_validation.conf
+validation_conf,ca_validation.conf,root_ca_validation.conf
+root_ocsp,http://<lab:ip_2185>:8080
+int_ocsp,http://<lab:ip_2185>:8090
+

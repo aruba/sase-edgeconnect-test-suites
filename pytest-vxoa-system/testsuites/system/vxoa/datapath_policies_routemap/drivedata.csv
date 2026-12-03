@@ -1,0 +1,5 @@
+port,5085
+priority,10,20,30,default
+destination,[auto optimized],[pass-through],[pass-through-unshaped]
+fallback,pass-through,pass-through-unshaped
+tunnels,pass-through,pass-through-unshaped

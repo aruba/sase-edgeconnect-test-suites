@@ -1,0 +1,33 @@
+ospfSystemConfig:
+  enable: true
+  routerId:
+  redistMapToOspf: default_rtmap_to_ospf
+  interfaces:
+    - interfaceName: lan0
+      areaId: <lab:ip_3161>
+      cost: 1
+      priority: 1
+      adminStatus: Up
+      helloInterval: 10
+      deadInterval: 40
+      transmitDelay: 1
+      retransmitInterval: 4
+      authentication: None
+      authenticationKey:
+      md5Key: 0
+      md5Password:
+      comment: ospf config 1
+    - interfaceName: lan1
+      areaId: <lab:ip_0006>
+      cost: 1
+      priority: 1
+      adminStatus: Up
+      helloInterval: 10
+      deadInterval: 40
+      transmitDelay: 1
+      retransmitInterval: 4
+      authentication: None
+      authenticationKey:
+      md5Key: 0
+      md5Password:
+      comment: ospf config 1

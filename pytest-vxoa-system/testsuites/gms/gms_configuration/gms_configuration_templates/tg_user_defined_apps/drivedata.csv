@@ -1,0 +1,12 @@
+tree_root,Ecorg Systems
+default_Temp_group,Default Template Group
+templates,Optimization Map,Preposition,Shaper,Threshold Crossing Alert,User Defined Apps,Web Configuration
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Close,Apply,Delete
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+web_max_session_default_value,10
+shaper_ID1_priority_default_value,5
+preposition_max_clients_default_value,5
+invalid_ip,300.0.0.0/24
+preposition_max_clients_negative_value,,-1,0,11,a,z,A,Z,!,/,:,@,[,`,{,~
+preposition_max_clients_negative_value_mesg,Valid values are between 1-10
+success_prompt,User Defined Apps applied successfully

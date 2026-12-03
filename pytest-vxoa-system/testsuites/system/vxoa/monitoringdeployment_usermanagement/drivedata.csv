@@ -1,0 +1,5 @@
+authServer,local1,<lab:lab_password>
+cmd,show whoami
+orig_vals,Local,None,None,Remote First,admin
+radius_svr,<lab:ip_0537>,1812,<lab:lab_password>,10,2
+tacacs_svr,<lab:ip_0549>,49,pap,<lab:lab_password>,3,1

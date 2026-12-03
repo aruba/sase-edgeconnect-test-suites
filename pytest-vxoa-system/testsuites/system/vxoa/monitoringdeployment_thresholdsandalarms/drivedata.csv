@@ -1,0 +1,6 @@
+total_flows_rising,total-flows,rising,2,1,1,90,85
+total_flows_falling,total-flows,falling,30,50,1,0,0
+wan_transmit_rising,wan-side-tx-throughput,rising,1000,1000,1,1000000,1000000
+wan_transmit_falling,wan-side-tx-throughput,falling,100,2000,1,0,0
+opt_flows_rising,optimized-flows,rising,2,1,1,90,85
+tca_alarms,The total number of flows exceeds the threshold of %s for the last minute-sample,The total number of flows falls below the threshold of %s for the last minute-sample,The average WAN-side throughput exceeds the threshold of %s kpbs for the last minute-sample,The average WAN-side throughput falls below the threshold of %s kpbs for the last minute-sample,The total number of optimized flows exceeds the threshold of %s for the last minute-sample

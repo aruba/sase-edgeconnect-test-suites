@@ -1,0 +1,15 @@
+destination,gms_
+byteCount,1000000000000
+flowTime,180
+flowRate,20000000
+testTime,150
+port,5781,1503,5631,2401,6647
+application,3par,t_120,pcanywhere,cvs
+tclass,1,2,3,4
+shaper1,1,1,20,100,100,100
+shaper2,2,1,40,100,100,100
+shaper3,3,1,30,100,100,100
+shaper4,4,1,10,100,100,100
+shapeTolerance,0.65,1.26
+#deviation,0.02,0.08
+deviation,0.05,0.15

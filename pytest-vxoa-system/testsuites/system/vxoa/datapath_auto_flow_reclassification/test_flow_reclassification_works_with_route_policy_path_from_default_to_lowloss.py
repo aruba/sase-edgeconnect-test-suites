@@ -1,0 +1,197 @@
+import pytest
+from api.common.apmgm_dependency import *
+from testsuites.system.common.system_helpers import FlowsHelpers
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_flowreclassify,
+    pytest.mark.auto_flow_reclassification,
+    pytest.mark.test_flow_reclassification_works_with_route_policy_path_from_default_to_lowloss
+]
+class TestFlowReclassificationWorksWithRoutePolicyPathFromDefaultToLowloss(FlowsHelpers,TestCase):
+    """
+    VXOA-27974: Change Path from default to low loss, verify flow gets re-classified in 60 second.
+    author: yye
+    """
+
+    def setUp(self):
+        self.step = StepGenerator(self.__class__.__doc__)
+        self.drive_data = LoadDriveData.getDriveData(
+            os.path.dirname(sys.modules[self.__class__.__module__].__file__) + "/drivedata.csv")
+        self.sps = [ApMgmGlobals.getAppliance(), ApMgmGlobals.getOtherAppliance()]
+        self.spsessions = [ApplianceSession(x) for x in self.sps]
+        self.tgs = createAllTgInfos()
+        self.priority1 = self.drive_data['priority'][0]
+        self.protocol = self.drive_data['protocol'][1]
+        self.periodValue = self.drive_data['defaultPeriod'][0]
+        self.duration = int(self.periodValue)
+        self.port = ['5001']
+        self.destination1 = self.drive_data['destination'][3]
+        self.wanemsession = createWanemCliSession()
+        self.tb_para = ApMgmGlobals.getTestbed().testbed['parameters']
+        self.path2='low-loss'
+        self.destination1 = self.drive_data['destination'][3]
+        self.tunnels=self.createIPSecTunnels()
+        self.tunnel1 = self.tunnels[0]
+        self.tunnel2 = self.tunnels[1]
+        self.configSubnetSharing('enable')
+
+    #Create IPSec Tunnel between SP1 and SP2
+    def createIPSecTunnels(self):
+        spa_wan0 = self.tb_para['SP1_APPIP']
+        spb_wan0 = self.tb_para['SP2_APPIP']
+        spa_wan1 = self.tb_para['SP3_APPIP']
+        spb_wan1 = self.tb_para['SP4_APPIP']
+        interfacesPairs = [[spa_wan0, spb_wan0],[spa_wan1, spb_wan1]]
+        self.step.genStep("Delete original tunnels")
+        deleteTunnel(self.spsessions)
+        self.step.genStep('Use CLI to create two tunnels on appliance A and B.')
+        tunnel_names = []
+        int_pairs = interfacesPairs
+        local_ip_name=''
+        remote_ip_name=''
+        for i,sess in enumerate(self.spsessions):
+            hostname = re.findall(r'Hostname: (\S*)', sess.execute("show hosts"))[0]
+            for pair in int_pairs:
+                local_ip = pair[0] if i == 0 else pair[1]
+                remote_ip = pair[1] if i == 0 else pair[0]
+                if compareApplianceVersion(self.spsessions[0], "8.2.0"):
+                    local_ip_name=local_ip.replace('.','_')
+                    remote_ip_name=remote_ip.replace('.','_')
+                    tunnel_name = "%s_%s_to_%s" % (hostname, local_ip_name, remote_ip_name)
+                    tunnel_names.append(tunnel_name)
+                    sess.execute("interface tunnel %s create %s %s" % (tunnel_name, local_ip, remote_ip))
+                    sess.execute("interface tunnel %s ipsec enable" % tunnel_name)
+                    sess.execute("interface tunnel %s admin up" % tunnel_name)
+                else:
+                    tunnel_name = "%s_%s_to_%s" % (hostname, local_ip, remote_ip)
+                    tunnel_names.append(tunnel_name)
+                    sess.execute("interface tunnel %s create %s %s" % (tunnel_name, local_ip, remote_ip))
+                    sess.execute("interface tunnel %s ipsec enable" % tunnel_name)
+                    sess.execute("interface tunnel %s admin up" % tunnel_name)
+        return tunnel_names
+
+
+    def configSubnetSharing(self, status='enable'):
+        for i,sess in enumerate(self.spsessions):
+            self.step.genStep("%s 'Use shared subnet information'" % status)
+            configSubnetsSharing(sess, status)
+            self.step.genStep("%s 'Automatically include local subnets'" % status)
+            configLocalSubnetsSharing(sess, status)
+
+    def configCLowLoss(self):
+        self.step.genStep("Configure on wanem: Configure eth1 with bandwidth with latency & 60% loss; \n\
+                            Configure eth2 with same bandwidth with same latency & 0% loss.")
+        cfgWanDelayLoss(self.wanemsession, "4000 4000 0 60", "4000 4000 0 0")
+
+    def configRoutePolicies(self, protocol,destination,priority):
+        for i,sess in enumerate(self.spsessions):
+            deleteRoutePolicies(sess)
+            self.step.genInfo('Add a rule with protocol: %s, destination: %s, priority: %s' % (protocol,destination,priority))
+            sess.execute("route-map map1 %s match protocol %s any any" % (priority,protocol))
+            sess.execute("route-map map1 %s set auto-optimize if-down pass-through" % priority)
+
+    def sendTraffic(self,duration):
+        self.step.genInfo('Aborting Traffic:')
+        abortSendTrafficsByIperf(self.tgs[1], self.tgs[0])
+        assert_true(self.verifyFlowsCount(expected=0,loops=35,ports=self.port))
+        self.step.genStep('Generate Traffic:')
+        self.tgs[1]["tgsess"].execute("iperf -s -u -p %s &" % self.port[0])
+        time.sleep(3)
+        self.tgs[0]["tgsess"].execute("iperf -c %s -t 6000 -b 100.000000M -l 8K -u -M 1400 -p %s &" % (self.tb_para["TG2_DPIP"], self.port[0]))
+        self.step.genInfo('Verify Flow Count is 1:')
+        assert_true(self.verifyFlowsCount(expected=1,ports=self.port))
+
+    def checkFlowReclassificationPeriod(self):
+        """
+        Check flow re-classify period on Appliance
+        """
+        self.step.genStep('Check flow re-classify period %s on SPA:' % self.periodValue)
+        response = self.spsessions[0].execute('show running-config full')
+        exp_line = 'system auto-policy-lookup interval %s' % self.periodValue
+        assert_true(exp_line in response)
+
+    def verifyFlowsBeforeReclassfication(self, loop=5):
+        flag = False
+        for i in range(loop):
+            self.step.genStep('Loop [%s]----Check the original settings for the flows' % (i))
+            details = self.getFlowDetailRest(val= self.port[0])['General']
+            self.step.genInfo('Excepted destination: %s, Route policy priority: %s. Actual destination: %s, Route policy priority: %s' %(self.tunnel1,self.priority1,details['Route']['Tx Action'],details['Route']['Priority in Map']))
+            if self.tunnel1 == details['Route']['Tx Action'] and self.priority1 == details['Route']['Priority in Map']:
+                flag=True
+                break
+            self.step.genInfo('waiting for sleep: 10s')
+            time.sleep(10)
+        assert_true(flag)
+        self.step.genInfo('The Flow ID is %s' % details['Stats']['Flow ID'])
+        return details['Stats']['Flow ID']
+
+    def updateRoutePolicies(self):
+        for i,sess in enumerate(self.spsessions):
+            sess.execute("route-map map1 %s set auto-opt-%s if-down pass-through" % (self.priority1,self.path2))
+
+    def verifyFlowsReclassficationWorks(self, loop=15):
+        periodValue=int(self.periodValue)
+        self.step.genInfo('waiting for sleep: %ss and then check the result' % periodValue)
+        time.sleep(periodValue)
+        flag = False
+        for i in range(loop):
+            self.step.genStep('Loop [%s]----Verify Flows' % (i))
+            details = self.getFlowDetailRest(val= self.port[0])['General']
+            self.step.genInfo('Excepted destination: %s. Actual destination: %s.' %(self.tunnel2,details['Route']['Tx Action']))
+            if self.tunnel2== details['Route']['Tx Action']:
+                flag=True
+                break
+            self.step.genInfo('waiting for sleep: 20s')
+            time.sleep(20)
+        assert_true(flag)
+        assert_equal(self.flowID,details['Stats']['Flow ID'])
+
+    def test_FlowReclassificationWorksWithRoutePolicyPathFromDefaultToLowloss(self):
+        """
+        Preconditions:
+        1. Enable subnet sharing
+        2. Create tunnels between the two appliances on Wan0/Wan1 interfaces:
+        wan0 <-> wan0(e.g. SEL4-VX1000A_<redacted-ip>_to_<redacted-ip>)
+        wan1 <-> wan1(e.g. SEL4-VX1000A_<redacted-ip>_to_<redacted-ip>)
+        Steps:
+        1. Check the Auto Flow Re-Classify period is 60 seconds on SPA by default.
+        2. Add a new Route Policy,set the destination to 'auto optimize'.
+        3. Generate Traffic(1 flow):UDP
+        4. Verify the flow is on tunnel: 'SEL4-VX1000A_<redacted-ip>_to_<redacted-ip>'
+        5. Configure 10 loss on wanem:Configure 10 loss on wanem: eth1:"2000 2000 0 0", eth2:"2000 2000 0 10"
+        6. Update Route Policies,set the path from 'default' to 'low-loss':route-map map1 10 set auto-opt-low-loss if-down pass-through
+        7. Verify the flow is on tunnel: 'SEL4-VX1000A_<redacted-ip>_to_<redacted-ip>' after Flows Reclassification.
+        """
+        self.checkFlowReclassificationPeriod()
+
+        self.step.genStep('Add a new Route Policy,set the destination to: %s, priority to %s' % (self.destination1,self.priority1))
+        self.configRoutePolicies(self.protocol,self.destination1,self.priority1)
+        self.sendTraffic(self.duration)
+
+        self.step.genStep('Check the original tunnel of the flow is: %s' % self.tunnel1)
+        self.flowID =self.verifyFlowsBeforeReclassfication()
+
+        self.step.genStep('Config loss on wanem:')
+        self.configCLowLoss()
+
+        self.step.genStep('Update the route policy:')
+        self.updateRoutePolicies()
+
+        self.verifyFlowsReclassficationWorks()
+
+    def tearDown(self):
+        try:
+            self.step.genStep('Restore settings.')
+            abortSendTrafficsByIperf(self.tgs[1], self.tgs[0])
+            self.wanemsession.execute('rmmod kwanem')
+            closeWanemCliSession(self.wanemsession)
+            self.step.genStep("Reset tunnels.")
+            resetTunnel(self.spsessions, self.sps)
+            for num, sess in enumerate(self.spsessions):
+                #self.step.genStep("Restore 'Automatically include local subnets' to disable as default setting.")
+                #configLocalSubnetsSharing(sess, status='disable')
+                deleteRoutePolicies(sess)
+            clearAllTgInfos(self.tgs)
+            list(map(lambda x: x.close(), self.spsessions))
+        except Exception as e:
+            self.step.genWarning("Exception: %s" % e)

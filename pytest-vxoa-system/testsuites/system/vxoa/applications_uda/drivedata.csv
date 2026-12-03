@@ -1,0 +1,3 @@
+app_and_port,myUda,2402,TEST,65535,TEST1,65535
+app_name,myUda,TEST,TEST1
+destination,gms_,[drop]

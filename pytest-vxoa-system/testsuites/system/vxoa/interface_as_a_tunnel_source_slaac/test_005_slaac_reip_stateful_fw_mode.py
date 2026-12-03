@@ -1,0 +1,63 @@
+import pytest
+import time
+import unittest
+
+from api.common.gms_dependency import *
+from api.common.temp_dependency import *
+from api.common.gmsrestsession import *
+from api.common.appliancerestsession import RestURL, applianceGetBySp, appliancePostBySp
+
+pytestmark = [
+    pytest.mark.system_test_vxoa_interface_as_tunnel_source,
+    pytest.mark.system_test_vxoa_interface_as_tunnel_source_slaac,
+    pytest.mark.test_005_slaac_reip_stateful_fw_mode
+]
+
+class test_005_slaac_reip_stateful_fw_mode(InterfaceAsTunnelSourceTemp, unittest.TestCase):
+    """
+    Test Case to verify SLAAC Re-ip on WAN interface configured as Tunnel Source in Stateful Firewall mode
+    Supported Version: <redacted-ip>+
+    Category/group: Tunnel
+    Feature: Interface as Tunnel Source
+
+    author: nikhitha
+
+    steps:
+    1. Set the Firewall Mode on wan0 interface of Appliance A as Stateful
+    2. Get initial Tunnel ID and Appliance IP from CLI
+    3. Send Traffic and verify flows are going through
+    4. Login to WANEM and bring down the Interface (next-hop unreachable)
+    5. Bring up the WANEM interface
+    6. Check tcpdump on Appliance to verify the RA messages
+    7. Login to Appliance CLI and verify tunnel has same ID
+    8. Verify NATD status is Completed
+    9. Send Traffic and verify flows are going through
+    """
+
+    def init(self):
+        self.src_tg = 'TGA1'
+        self.dst_tg = 'TGB1'
+        self.tgs_name = [self.src_tg, self.dst_tg]
+        self.firewall_mode = 'Stateful'
+        self.intf_mode = 'slaac'
+
+    def before(self):
+        self.update_deployment_profile(sp=self.sps[0], all_update=False, fwmode_update=True, interfaces=['wan0'], fwmodes=[self.firewall_mode])
+        self.expected_flow_details = [
+            {'section': 'General',
+             'sub_section': 'Route',
+             'flow_field': 'Overlay',
+             'value': 'newoverlay'
+             },
+            {'section': 'General',
+             'sub_section': 'Route',
+             'flow_field': 'Tx Action',
+             'value': 'to_SQA-AUTO11-ECVB_newoverlay'
+             }
+        ]
+
+    def restore(self):
+        self.update_deployment_profile(sp=self.sps[0], all_update=False, fwmode_update=True, interfaces=['wan0'], fwmodes=['AllowAll'])
+
+    def test_005_slaac_reip_stateful_fw_mode(self):
+        self.InterfaceAsTunnelSourceTemp()

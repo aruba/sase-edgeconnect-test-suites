@@ -1,0 +1,73 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_avc,
+    pytest.mark.systemtest_vxoa_avc_geo_inline_route,
+    pytest.mark.datapath_avc_geo_location,
+    pytest.mark.test_avc_geo_location_route_policy_traffic_to_diff_destination_tunnel
+]
+class TestAVCGeoLocationRoutePolicyTrafficToDiffDestinationTunnel(SystemVxoaAvcDomainTemp,TestCase):
+    """
+    vxoa-4509:Verify route policy(2 GEO Locations) can be used to direct Geo traffic to the specific tunnel
+    #Using  4 port inroute mode lan0, wan0, lan1, wan1, create a tunnel for each wan interface, create 2 policies with a different Geo names in each, seperate route policies to direce traffic to seperate interface tunnels,
+    #verify it can be used to direct Geo traffic to the specific destination tunnel, check CLI, logs for errors
+    author: xkong
+    """
+    def init(self):
+        self.acl_name2 = genRandomChar("alphabet", 8)
+        self.geo_location2 = self.drive_data['geo_location'][1] #China
+
+    #Create IPSec Tunnel between SP1 and SP2
+    def createIPSecTunnels(self):
+        self.step.genStep("Delete original tunnels")
+        deleteTunnel(self.spsessions)
+        self.step.genStep('Use CLI to create two tunnels on appliance A and B.')
+        tunnel_names = ['a2bwan0', 'a2bwan1', 'b2awan0', 'b2awan1']
+        tunnels_info = [
+            # [Tunnel Alias, Local IP, Remote IP]
+            ['a2bwan0', self.spa_wan0, self.spb_wan0],
+            ['a2bwan1', self.spa_wan1, self.spb_wan1],
+            ['b2awan0', self.spb_wan0, self.spa_wan0],
+            ['b2awan1', self.spb_wan1, self.spa_wan1]
+        ]
+        for i in range(2):
+            self.spsessions[0].execute("interface tunnel %s create %s %s 32 auto gre" % (
+                tunnels_info[i][0], tunnels_info[i][1], tunnels_info[i][2]))
+            self.spsessions[0].execute("interface tunnel %s ipsec preshared-key 12345678" % tunnels_info[i][0])
+            self.spsessions[0].execute("interface tunnel %s ipsec enable" % tunnels_info[i][0])
+            self.spsessions[0].execute("interface tunnel %s admin up" % tunnels_info[i][0])
+
+        for i in range(2, 4):
+            self.spsessions[1].execute("interface tunnel %s create %s %s 32 auto gre" % (
+                tunnels_info[i][0], tunnels_info[i][1], tunnels_info[i][2]))
+            self.spsessions[1].execute("interface tunnel %s ipsec preshared-key 12345678" % tunnels_info[i][0])
+            self.spsessions[1].execute("interface tunnel %s ipsec enable" % tunnels_info[i][0])
+            self.spsessions[1].execute("interface tunnel %s admin up" % tunnels_info[i][0])
+        return tunnel_names
+
+    def configRoutePolicy(self):
+        self.step.genStep('Add Route policy on both appliance.')
+        for i,sess in enumerate(self.spsessions):
+            deleteRoutePolicies(sess)
+            tunnel_0 = self.tunnelName[0]
+            tunnel_1 = self.tunnelName[1]
+            if i != 0:
+                tunnel_0 = self.tunnelName[2]
+                tunnel_1 = self.tunnelName[3]
+            sess.execute('route-map map1 10 match matchstr dst_geo:"%s"' % self.geo_location)
+            sess.execute('route-map map1 10 set tunnel %s if-down pass-through' % tunnel_0)
+            sess.execute('route-map map1 20 match matchstr dst_geo:"%s"' % self.geo_location2)
+            sess.execute('route-map map1 20 set tunnel %s if-down pass-through' % tunnel_1)
+        time.sleep(3)
+
+    def verifyFlowsDetails(self):
+        assert_true(self.verifyFlowsDetailsPolicySection(priority='10',other_app='no'))
+
+
+
+    def test_AVCGeoLocationRoutePolicyTrafficToDiffDestinationTunnel(self):
+        self.systemVxoaAvcDomainTemp()
+

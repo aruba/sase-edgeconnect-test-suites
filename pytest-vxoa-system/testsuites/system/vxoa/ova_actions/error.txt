@@ -1,0 +1,5 @@
+-> lease = resource_pool.ImportVapp(import_spec.importSpec)
+(Pdb) 
+AttributeError: "'vim.ResourcePool' object has no attribute 'ImportVapp'"
+> /home/ekundel/workspace/selenium/tools/trunk/testsuites/system/common/VmWareTools.py(97)deployVmOvfTemplate()
+-> lease = resource_pool.ImportVapp(import_spec.importSpec)

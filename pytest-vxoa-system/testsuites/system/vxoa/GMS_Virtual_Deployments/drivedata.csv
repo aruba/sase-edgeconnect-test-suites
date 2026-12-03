@@ -1,0 +1,32 @@
+dst_tg,tgm-fc10
+src_tg,tg1-fc14
+windows_itest,<lab:ip_2209>
+windows_itest,<lab:ip_2209>
+esxi67,<lab:ip_2208>
+esxi70,<lab:ip_2205>
+esxi81,<lab:ip_2204>
+onearmfw,<lab:ip_2206>
+windows_hypervisor,<lab:ip_2203>
+
+users,gms,admin
+syslog_proxy_ports,0.0.0.0:22,<lab:ip_2727>:1026,<lab:ip_2727>:1027,<lab:ip_2727>:8200,:::443,<lab:ip_2727>:7000,:::22,:::80
+syslog_proxy_ports_9_6,0.0.0.0:22,0.0.0.0:80,0.0.0.0:443,<lab:ip_2727>:9009,<lab:ip_2727>:9000,<lab:ip_2727>:9004,<lab:ip_2727>:9005,<lab:ip_2727>:8123,<lab:ip_2727>:1026,:::22,:::80,:::443,<lab:ip6_0010>,<lab:ip6_0012>,<lab:ip6_0011>,<lab:ip6_0013>,<lab:ip_2727>:8080,<lab:ip6_0009>
+tcp_ip_port,0.0.0.0:22,<lab:ip_2727>:1026,<lab:ip_2727>:1027,<lab:ip_2727>:8200,:::443,<lab:ip_2727>:7000,:::22,:::80,<lab:ip_2727>:323,<lab:ip6_0008>
+tcp_ip_port_9_6,0.0.0.0:22,0.0.0.0:80,0.0.0.0:443,<lab:ip_2727>:9009,<lab:ip_2727>:9000,<lab:ip_2727>:9004,<lab:ip_2727>:9005,<lab:ip_2727>:8123,<lab:ip_2727>:1026,:::22,:::80,:::443,<lab:ip6_0010>,<lab:ip6_0012>,<lab:ip6_0011>,<lab:ip6_0013>,<lab:ip_2727>:8080,<lab:ip6_0009>,<lab:ip_2727>:323,<lab:ip6_0008>
+os,CentOS Linux,Rocky Linux
+firewall_state,running
+firewall_services,dhcpv6-client https ssh
+default_usr_war,Permission denied, please try again.
+swap_mem,64,81
+hypervisor,HYPERV,KVM,VMWARE,XEN
+db_server_msg,DB Server has been stopped,DB Server has been started
+mysql_server_msg,Starting the MySQL server ...,MySQL server has been started...,MySQL server @localhost:1026 is not running,MySQL server is running
+ulimit,65535,1048576
+openssl_ver,OpenSSL 3.2.2 4 Jun 2024,OpenSSL 1.0.2zh-fips  30 May 2023, OpenSSL 3.5.1 1 Jul 2025
+whois,Google LLC
+nslookup,Name:	google.com
+dig,QUERY: 1, ANSWER: 1
+fips_mode,0,1
+python_version,Python 3.9.21,Python 3.9.25
+
+

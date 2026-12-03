@@ -1,0 +1,3 @@
+monitor_user,monitor,monitor
+interfaces_name,lan0,mgmt0,wan0,mgmt1,wan1,lan1
+urls,/network_stat.php,/deployment.php

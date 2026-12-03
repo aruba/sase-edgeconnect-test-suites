@@ -1,0 +1,16 @@
+dep_interfaces,wan0,wan1,lan0,lan1,lan2
+dep_labels,MPLS1,INET1,NoLabel,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+
+priority,130,50,131
+
+ha_localIP,<lab:ip_2867>
+ha_peerIP,<lab:ip_2866>
+haSyncInterface,lan1.164
+ha_subnet,<lab:ip_2853>/24
+ha_mask,30
+ha_vlanStart,100
+
+vrrp_states,master,backup

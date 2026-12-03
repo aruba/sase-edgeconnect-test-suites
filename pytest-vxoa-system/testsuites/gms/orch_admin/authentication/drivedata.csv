@@ -1,0 +1,10 @@
+user_privileges,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+auth_types,CHAP,PAP
+auth_orders,Local first,Remote first
+port_range,1,65535
+registered_hosts,sw3-tga,mi3
+users_def_pri,15,7,0
+def_auth_order,Remote first
+invalid_IPs,10.10.10.-1,-<lab:ip_1091>,10.-1.10.1,10.10.10.@#$,10.10.CVb.10,256.10.10.1,10.256.10.10,10.10.256.10,10.10.10.256
+looback_ip,<lab:ip_2380>
+multicast_IPs,<lab:ip_3140>,<lab:ip_3149>,<lab:ip_3155>

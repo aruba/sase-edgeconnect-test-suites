@@ -1,0 +1,11 @@
+bgpSystemConfig:
+  enable: true
+  asn:  ggg
+  routerId: <lab:ip_3088>
+  enableGracefulRestart: false
+  maxRestartTime: 120
+  maxStalePathTime: 150
+  redistToEcorg: false
+  propagateAsPath: false
+  redistOspfToBgp: true
+  filterTag: 0

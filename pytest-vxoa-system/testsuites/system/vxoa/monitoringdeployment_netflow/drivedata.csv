@@ -1,0 +1,7 @@
+collector,<lab:ip_2217>,2055,root,<lab:root_password>
+port,5085
+datadir,/data/netflow
+cmd_rm,rm -rf %s/*
+cmd_nfcapd,nfcapd -D -t 60 -l %s -p %s
+cmd_nfdump,nfdump -R %s
+cmd_killall,killall -9 nfcapd

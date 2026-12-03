@@ -1,0 +1,32 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_int_passthrough_shape,
+    pytest.mark.test_tc08_overlay_tunnel_down_interface_passthrough
+]
+class TestOverlayTunnelDownInterfacePassthrough(SystemVxoaIntPassthroughShapeTemp, TestCase):
+    """
+    VXOA-52173: Validate passthrough traffic shaping over Interface passthrough tunnels by overlay down.
+    author: srath
+    """
+
+    def init(self):
+        self.tgs_name = ['autofeat3-tgc', 'autofeat3-tga']
+        self.flow_count = 1
+        self.sp = self.sps[2]
+        self.tunnelUpCount = 7
+
+
+    def test_tc08_overlay_tunnel_down_interface_passthrough(self):
+        self.applyOverlays(overlay="bestroutefb")
+        self.changetunnelstate(tunnel="MPLS1-MPLS1", state="down")
+        self.tunnelUpCount = 5
+        time.sleep(120)
+        self.systemVxoaIntPassShape(apply_overlay=False, enable_wan_shaper=True, disable_int_shaper=True, verify_qos_shaping=True, send_tunnel_traffic=True)
+        time.sleep(120) # waiting for previous flows to be cleared
+        self.systemVxoaIntPassShape(apply_overlay=False, enable_int_shaper=True, verify_qos_shaping=True, send_tunnel_traffic=True)
+        self.changetunnelstate(tunnel="MPLS1-MPLS1", state="up")
+        self.tunnelUpCount = 8

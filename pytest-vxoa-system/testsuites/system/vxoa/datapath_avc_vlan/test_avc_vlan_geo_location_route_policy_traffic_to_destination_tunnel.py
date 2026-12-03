@@ -1,0 +1,39 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_avc,
+    pytest.mark.systemtest_vxoa_avc_geo_inline_route,
+    pytest.mark.datapath_avc_geo_location,
+    pytest.mark.test_avc_vlan_geo_location_route_policy_traffic_to_destination_tunnel
+]
+class TestAVCVlanGeoLocationRoutePolicyTrafficToDestinationTunnel(SystemVxoaAvcDomainTemp,TestCase):
+    """
+    VXOA-27731:Vlan - verify route policy can be used to direct location traffic to a tunnel
+    # Enter a dest GEO Location name and VLan interface in a route policy,
+    # verify it can be used to direct location traffic to a tunnel, check CLI, logs for errors
+    author: xkong
+    """
+    def init(self):
+         self.isVLan = True
+
+    def configRoutePolicy(self):
+        self.step.genStep('Add Route policy on both appliance.')
+        for i,sess in enumerate(self.spsessions):
+            deleteRoutePolicies(sess)
+            app = 'A'
+            if i != 0:
+                app = 'B'
+                self.step.genStep("Add route policy on appliance %s, set dest GEO-Location with %s and interface lan0.%s" % (app, self.geo_location, self.vlan_id))
+                sess.execute('route-map map1 10 match matchstr vlan:lan0.%s,dst_geo:"%s"' % (self.vlan_id, self.geo_location))
+                sess.execute('route-map map1 10 set tunnel %s if-down pass-through' % self.tunnelName[i])
+            else:
+                self.step.genStep("Add route policy on appliance %s, set dest GEO-Location with %s " % (app, self.geo_location))
+                sess.execute('route-map map1 10 match matchstr dst_geo:"%s"' % self.geo_location)
+                sess.execute('route-map map1 10 set tunnel %s if-down pass-through' % self.tunnelName[i])
+        time.sleep(3)
+
+    def test_AVCVlanGeoLocationRoutePolicyTrafficToDestinationTunnel(self):
+        self.systemVxoaAvcDomainTemp()

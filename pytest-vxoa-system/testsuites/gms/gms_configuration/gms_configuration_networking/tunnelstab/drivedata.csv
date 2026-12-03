@@ -1,0 +1,6 @@
+default_Temp_group,Default Template Group
+templates,Tunnels
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Update
+btn_delete_template_group_delete,Delete
+up_time_tolerance,80
+default_view_elements,link_set_tunnels,button_update,button_message1,button_message2,report_container_title,button_create_text

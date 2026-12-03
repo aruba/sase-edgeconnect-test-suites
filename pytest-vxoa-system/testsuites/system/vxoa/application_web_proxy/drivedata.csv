@@ -1,0 +1,16 @@
+wan_labels,MPLS,Internet,LTE
+lan_labels,Data,Voice
+application,Celerra,Runoob,Web-caches,Sourceforge,Ftp,Http
+#application,Celerra,Runoob,Http,Sourceforge,Ftp,Sourceforge
+domain,http://gull.sourceforge.net,https://www.runoob.com/,http://<lab:ip_1346>,https://<lab:ip_1346>,ftp://<lab:ip_1348>/pub/
+dst_ip,<lab:ip_3130>,<lab:ip_2495>
+tgb_client_files,TE_1242_TGB_resolv.conf
+tga2_proxy_files,TE_1242_TGA2_resolv.conf
+tga_server_files,TE_1242_TGA_resolv.conf
+resolv_filename,/etc/resolv.conf
+webserver_original_files,/var/named/example.forward.zones,/etc/named.conf,/etc/named.rfc1912.zones,/etc/hosts
+webserver_filenames,TE_1242_TGA_example.forward.zones,TE_1242_TGA_named.conf,TE_1242_TGA_named.rfc1912.zones,TE_1242_TGA_hosts
+app_def,*myserver.com,test-app-1242,
+dns_strings,test-app-1242 (domain),tcp,myproxy.com,myserver.com,(0x103):Internal I-Src I-Dst,:External Subnet
+dns_client_strings,myserver.com,myproxy.com,http://myproxy.com:3128,http://myserver.com/,Hello TE-1242! From myserver.com && It works!
+generic_subnet,<lab:ip_0449>/8

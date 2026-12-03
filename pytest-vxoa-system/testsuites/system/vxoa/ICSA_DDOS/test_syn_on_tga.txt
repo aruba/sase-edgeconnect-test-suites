@@ -1,0 +1,11 @@
+#!/usr/local/bin/python
+from scapy.all import *
+
+# VARIABLES
+src = sys.argv[1]
+dst = sys.argv[2]
+sport = 43325
+dport = 440
+
+send(IP(src=src, dst=dst)/TCP(sport=sport,dport=dport,flags="S",seq=7654321))
+

@@ -1,0 +1,94 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+
+pytestmark = [
+    pytest.mark.VxLAN,
+    pytest.mark.test_908_verify_source_and_dest_role_is_applied_for_flows_matching_the_gpid_config,
+    pytest.mark.test_mini
+]
+class Test908VerifySourceAndDestRoleisAppliedforFlowsMatchingthegpidConfig(SystemVxoaBGPEVPN,TestCase):
+    """
+    configure evpn-bgp peer (vni, route-targets); ensure the evpn peer comes up fine & no errors in the log.
+    VXOA-XXXX	Testcase to configure bgp evpn
+    steps:
+    1. Configure loopback orchestration and loopback intefaces with respective subnets
+    2. Configure VxLAN on GMS
+    3. Configure BGP and EVPN on SP
+    4. Configure route to reach loopback intf of CX switch
+    5. Configure VxLAN on switch
+    6. Configure BGP EVPN on switch
+    7. Configure static route to reach loopback intf of sp on switch
+
+    Testcases covered:
+    1. Verify that correct source role is applied for flows matching the gpid/role Configuration.
+    2. Verify that correct destination role is applied for flows matching the gpid/role Configuration.
+
+    author: <redacted>
+
+    Traffic is sent between TGB1 and TGD1
+    TGB1(Employee)------CxB======ECVB===================ECVD======CxD-------(Finance)TGD1
+                    GPID 101--->>>                    <<<---GPID 3010
+                GPID 101 is mapped to Employee
+                GPID 3010 is mapped to Finance
+    Note: Only GPID information is added in VxLAN header so role mapping may differ in GMS, once the packet is reached
+    the appliance based on the GPID, role is mapped and respective fabric ID is used in SDWAN tunnel, at endpoint
+    reverse mapping is done.
+    Ex: CX switch authenticated TGB1 and role Employee is assigned from clearpass based on mac-auth, In CX Switch role Employee is
+    mapped to GPID 101 which is added in VxLAN header, when the packet reaches ECVB, the GPID 101 is mapped to role Employee and
+    it's Fabric ID will be internally mapped say 35, this fabric Id is sent over SDWAN tunnel, at ECVD role information is 35 from source,
+    First packet is leaked to get the role mapping of destination, once we get the response,
+    Example TGD1 is authenticated with role Finance, respective GPID mapping in CxD is 3010, in GMS for GPID or role Finance is 78,
+    For SDWAN tunnel we use Fabric ID and tunnel endpoint we use GPID that can be identified by CX switch
+    """
+
+    def test_908_verify_source_and_dest_role_is_applied_for_flows_matching_the_gpid_config(self):
+        src_tg=self.tgs[0]['tgsess']
+        dst_tg=self.tgs[4]['tgsess']
+        self.init()
+        self.sps_loopback_ip = self.get_loopback_ip(self.sps)
+        self.step.genStep("Configuration on SP")
+
+        self.configure_sp_and_switch(0, 0, self.sw0_vrf[0], self.vni_0[0], self.sp_asn[0], self.sw_asn[0],
+                                self.sws_loopback_ip[0], self.sw0_vmac, self.sw0_vlan[0], self.sw0_vlan_intf_ip[0],
+                                self.sw0_vlan_intf[0], self.sw0_expected_subnet[0], self.vni_0[0])
+        self.configure_sp_and_switch(2, 2, self.sw2_vrf[0], self.vni_2[0], self.sp_asn[2], self.sw_asn[2],
+                                self.sws_loopback_ip[2], self.sw2_vmac, self.sw2_vlan[0],
+                                self.tb_params[f"SW-CX-D-{self.sw2_vlan_intf[0]}"], self.sw2_vlan_intf[0],
+                                self.sw2_expected_subnet[0], self.vni_2[0])
+
+        # Configuring RoutMap for all SPs
+        self.step.genStep("Configure RoutMap")
+        for sp in self.sps:
+            self.update_rtmap_subsh(sp=sp)
+        [vrfId_0, zoneId_0] = self.get_seg_zone_id(self.sw0_vrf[0], self.zone_name)
+        [vrfId_2, zoneId_2] = self.get_seg_zone_id(self.sw2_vrf[0], self.zone_name)
+        # Verifying routes with subnet sharing
+        self.verify_EVPN_Routes_learned_On_SP_With_SubnetSharing(sp=self.sps[0], vrfId=vrfId_0,
+                                                                 expected_subnet=self.tb_params['TGD1-ETH1'],
+                                                                 learned_from=self.tb_params["ECVD-WAN0"])
+        self.verify_EVPN_Routes_learned_On_SP_With_SubnetSharing(sp=self.sps[2], vrfId=vrfId_2,
+                                                                 expected_subnet=self.tb_params['TGB1-ETH1'],
+                                                                 learned_from=self.tb_params["ECVB-WAN0"])
+        self.verify_VRF_Route_Learned_On_Switch(session=self.sw_sessions[0], vrf=self.sw0_vrf[0],
+                                                expected_subnet=self.tb_params['TGD1-ETH1'],
+                                                next_hop=self.sps_loopback_ip[0], origin="B/EV", dist='200')
+        self.verify_VRF_Route_Learned_On_Switch(session=self.sw_sessions[2], vrf=self.sw2_vrf[0],
+                                                expected_subnet=self.tb_params['TGB1-ETH1'],
+                                                next_hop=self.sps_loopback_ip[2], origin="B/EV", dist='200')
+
+
+        self.step.genStep("Send End to End traffic between tgb1 to tgd1")
+        self.sendtraffic(src_tg=src_tg,dst_tg=dst_tg,dst_ip=self.tb_params['TGD1-ETH1'],traffic_type="ICMP")
+        self.verify_role_in_the_flow(sp=self.sps[0],src_ip=self.tb_params['TGB1-ETH1'],dst_ip=self.tb_params['TGD1-ETH1'],
+                                     src_role=self.roles[0],dst_role=self.roles[-1])
+        self.aborttraffic(sess=src_tg)
+
+
+
+    def tearDown(self):
+        self.init()
+        self.step.genStep("Unconfig")
+        self.clearAllVRInfo(self.sws)
+

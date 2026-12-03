@@ -1,0 +1,10 @@
+accel_wws_range,1,14
+accel_sld_range,0,12
+accel_l2wb_range,64,1000000
+accel_w2lb_range,64,1000000
+accel_slowlan_range,0,254
+accel_wsfclamp_range,0,14
+accel_persistdrop_range,0,64000
+accel_keepintvl_range,1,64000
+accel_keepcnt_range,1,254
+accel_keepidle_range,1,64000

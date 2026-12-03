@@ -1,0 +1,3 @@
+timeout_range,40,59
+time_wait_backup,40
+time_wait_restore,30

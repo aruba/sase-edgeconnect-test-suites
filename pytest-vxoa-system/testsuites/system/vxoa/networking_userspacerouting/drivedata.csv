@@ -1,0 +1,4 @@
+image_url,http://hq-img-srv/builds/latest
+internal_subnets,<lab:ip_0013>/32
+mac_addr,00:0C:29:7D:5D:9B,00:0C:29:7D:5D:AF,00:0C:29:7D:5D:A5,00:0C:29:7D:5D:B9
+wan_as_lanif_cmd,system router rtr1 create interface wan0 lan, system router rtr1 ip <lab:ip_1068> /24 nexthop 0.0.0.0 vlan 0 ,system router rtr2 create interface wan1 lan, system router rtr2 ip <lab:ip_1074> /24 nexthop 0.0.0.0 vlan 0, system router rtr3 create interface lan0 wan, system router rtr3 ip <lab:ip_1065> /24 nexthop <lab:ip_1066> vlan 0, system router rtr4 create interface lan1 wan, system router rtr4 ip <lab:ip_1071> /24 nexthop <lab:ip_1072> vlan 0, system routing inline

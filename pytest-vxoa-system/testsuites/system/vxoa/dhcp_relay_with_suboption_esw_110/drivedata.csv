@@ -1,0 +1,12 @@
+segment_used,Red
+interface,any,lan0,lan1,wan0,wan1
+client_tg,vgupta-tga
+filename,dhcp.txt
+appliance_hostname,vgupta-ecva,vgupta-ecvb
+policy_list,append,forward,replace,discard
+dep_interfaces,wan0,wan1,lan0,lan1
+dep_labels,MPLS1,INET1,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default
+ip,<lab:ip_1819>,<lab:ip_1891>,<lab:ip_1985>,<lab:ip_2049>

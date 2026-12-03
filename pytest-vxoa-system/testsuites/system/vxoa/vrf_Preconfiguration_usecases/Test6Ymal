@@ -1,0 +1,168 @@
+# Preconfiguration  for pass through tunnel
+  # tunnelConfiguration : tunnel general configuration information
+  #   tunnelName - tunnel name
+  #                 Value: any string, required
+  #   tunnelType - tunnel type, currently only support "passthrough"
+  #                Value: "passthrough", required
+  #   tunnelEncap  - tunnel encapsulation method
+  #                 Value:[gre,no_encap, ipsec], required
+  #   admin       - Admin state of the tunnel
+  #                 Values: [Up, Down], required
+  #   localIp     - source IP address of the tunnel
+  #                 Value: IPv4, "a.b.c.d" format, required
+  #   nat         - nat
+  #                 Value: [none, snat] optional, default:none
+  #   remoteIp    - destination IP address of the tunnel
+  #                  Value: IPv4, "a.b.c.d" format,
+  #                  This field is optional for "no_encap" tunnel mode
+  #   peerName    - Peer name of remote end of tunnel
+  #                 Value: any string, optional
+  #   enableAutoMaxBandwidth - enable auto configuration of
+  #                            tunnel max bandwidth
+  #                            Value: [true, false], required
+  #   maxBandwidth    - tunnel max bandwidth in Kbps.
+  #                     if the tunnel max bandwidth is manually
+  #                     configured, use this field and set
+  #                     enableAutoMaxBandWidth to false.
+  #                     Value: integer[1-10000000](Kbps), up to 10Gbps
+  #                       This filed is required
+  #                       if enableAutoMaxBandWidth is set to false
+  #   segment      - name of virtual routing and forwarding
+  #                  Value: valid segment name, optional, default: Default
+  #                  this field only available for EdgeOS releases >= <lab:ip_0386>
+  #
+  # ikeConfig And ipsecConfig section are required to be configured
+  # when tunnelEncap is set to "ipsec"
+  #
+  # ikeConfig :    IKE configuration
+  #   presharedKey      - a shared, secret string of Unicode
+  #                       characters used for authentication of
+  #                       an IPSec connection between two parties
+  #                       Value: any string,
+  #                       This field is optional, default:ecorg
+  #   ikeAuthAlgorithm -  IKE authentication algorithm
+  #                        Value: [sha1, sha256, sha384, sha512], required
+  #   ikeEncryptAlgorithm -  IKE encryption algorithm
+  #                          Value: [aes256, aes128, default]
+  #                          This field is optional, default:default
+  #   diffHellManGroup - IKE Diffie-Hellman Group.
+  #                       Value:[1, 2, 5, 14, 15, 16, 17, 18]
+  #                       This field is optional, default: 2
+  #
+  #   ikeLifetime        - IKE lifetime in minutes
+  #                        Value: integer range 30-65535 or 0
+  #                        This field is optional, default: 360
+  #   deadPeerDelayTime  - IKE dead peer delay time in seconds
+  #                        Value: integer [0, 65535]
+  #                        This filed is optional, default: 300
+  #   deadPeerRetryCount - IKE dead peer delay time retry count
+  #                        Value: integer [0, 65535]
+  #                        This field is optional, default: 5
+  #   identifierType   -   IKE identifier
+  #                        Value: [address, fqdn, ufqdn],
+  #                        required if ikeVersion is 1
+  #   identifierValue  -   IKE identifier string
+  #                        value: non empty string
+  #                               when identifierType is "fqdn" or "ufqdn"
+  #                        value: IPv4 or IPv6 address or empty
+  #                               when identifierType is "address"
+  #   exchangeMode     -   IKE phase 1 mode
+  #                        Value: [main,aggressive], required
+  #   ikeVersion       -   ike version used to exchange secure key between
+  #                        connected tunnels.
+  #                        this field only available for EdgeOS releases >=8.2
+  #                        Value: [1,2], optional, default:1
+  #   localIkeIdentifier  -   local ike identifier string
+  #                        Value: characters <= 63, optional, default empty
+  #                        only available when ikeVersion is 2
+  #   remoteIkeIdentifier  -  remote ike identifier string
+  #                        Value: characters <= 63, optional, default empty
+  #                        only available when ikeVersion is 2
+
+
+  #
+  # ipsecConfig :    IP security (IPsec) configuration
+  #   ipsecAuthAlgorithm      - IPSec authentication algorithm
+  #                             Value: [sha1, sha256, sha384, sha512]
+  #                             This field is required
+  #   ipsecEncryptAlgorithm   - IPSec encryption algorithm
+  #                             Value: [aes256,aes128, auto,none]
+  #                             This field is optional, default:auto
+  #   ipsecLifetime           - IPSec lifetime in minutes
+  #                             Value:  integer range 30-65535 or 0
+  #                             This field optional, default: 360
+  #   ipsecLifetimeBytes  - IPSec lifetime measured in megabytes
+  #                         Value: integer [0,4294967295]
+  #                         This field is optional, default: 0
+  #
+  #   enableIpSecArcWindow - enable/disable IP security (IPsec)
+  #                          authentication provide anti-replay
+  #                          protection against an attacker duplicating
+  #                          encrypted packets by assigning a unique
+  #                          sequence number to each encrypted packet.
+  #                          Value: [true, false], optional, default:true
+  #
+  #   secrecyGroup    -  IPsec perfect forward secrecy group
+  #                       Value: [1,2,5,14,15,16,17,18,disable]
+  #                       This field is optional, default:2
+  #
+  # Post-approval behavior: merge
+tunnelConfiguration:
+  tunnels:
+  - tunnelName: passthrough_tunnel_ipsec
+    tunnelType: passthrough
+    tunnelEncap: ipsec
+    admin: Up
+    localIp: <lab:ip_1764>
+    remoteIp: <lab:ip_3293>
+    natMode: none
+    peerName: internet
+    enableAutoMaxBandwidth: false
+    maxBandwidth: 1000
+      #segment: Default
+    ikeConfig:
+      presharedKey: ecorg
+      ikeAuthAlgorithm: sha256
+      ikeEncryptAlgorithm: aes128
+      diffHellManGroup: 2
+      ikeLifetime: 360
+      deadPeerDelayTime: 300
+      deadPeerRetryCount: 5
+      identifierType: address
+      identifierValue:
+      exchangeMode: main
+      ikeVersion: 1
+      localIkeIdentifier: sp_ike_local
+      remoteIkeIdentifier: sp_ike_remote
+
+      ikePrf: auto
+    ipsecConfig:
+      ipsecAuthAlgorithm: sha1
+      ipsecEncryptAlgorithm: aes256
+      enableIpSecArcWindow: 1024
+      ipsecLifetime: 360
+      ipsecLifetimeBytes: 0
+      secrecyGroup: 2
+
+      ipsecSuiteB: none
+  - tunnelName: passthrough_tunnel_gre
+    tunnelType: passthrough
+    tunnelEncap: gre
+    admin: Down
+    localIp: <lab:ip_1764>
+    remoteIp: <lab:ip_3293>
+    natMode: none
+    peerName: internet_gre
+    enableAutoMaxBandwidth: true
+      #segment: Default
+
+  - tunnelName: passthrough_tunnel_no_encap
+    tunnelType: passthrough
+    tunnelEncap: no_encap
+    admin: Up
+    localIp: <lab:ip_1764>
+    natMode: snat
+    peerName: internet_encap
+    enableAutoMaxBandwidth: true
+      #segment: Default
+# end of pass through tunnel

@@ -1,0 +1,4 @@
+monitor_user,monitor,monitor
+ls_down_file,ls ~/Downloads/
+rm_down_file,rm -f ~/Downloads/*
+get_zip_info,tar -tf ~/Downloads/%s

@@ -1,0 +1,10 @@
+contact_name,Joydeep Nagam
+contact_email,<redacted-email>
+contact_phone,0123456789
+description,This is a selenium test case (%s). Please delete it if you can.
+case_number,Selenium_%s
+ls_gms_file,ls -A gms/logs,ls -A gms/logs/httpd
+ls_down_file,ls ~/Downloads/
+rm_down_file,rm -f ~/Downloads/*
+test_zip_file,unzip -tq ~/Downloads/%s
+get_zip_info,unzip -Z1 ~/Downloads/%s

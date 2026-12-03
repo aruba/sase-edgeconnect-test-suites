@@ -1,0 +1,6 @@
+#spAppIndexs,S,2
+spAppIndexs,none
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+spirentIpClient,<lab:ip_0588>,<lab:ip_0597>
+spirentIpServer,<lab:ip_1220>,<lab:ip_0594>

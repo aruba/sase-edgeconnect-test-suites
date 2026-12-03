@@ -1,0 +1,22 @@
+zones,Catchall
+zone_ids,0,1,2
+loopbacks,lo0,<lab:ip_2374>/32
+sourcenatip,<lab:ip_2406>/32
+overlays,Catchall,Icmp,CFD_Overlay
+dnsserversA,<lab:ip_1580>
+dnsserversB,<lab:ip_0385>
+dnsdomainsA,autofeat.sp.com
+wildcarddomainsA,*.sp.com
+new_lan_labels,LOOPBACK
+dnsserversC,<lab:ip_0383>
+wildcarddomainsB,*.portal.example.com
+tgc_filename,TE_1306_TGC_resolv.conf,TE_1306_scapy_script.py
+resolv_filename,/etc/resolv.conf
+valid_dns_packet_args,0 1 0 0 0
+invalid_dns_packet_args,1 0 1 1 1
+domain_names,www.google.com,www.facebook.com,www.youtube.com,www.wikipedia.org,www.hpe.com,www.amazon.com
+protection_profile,test
+tgs,autofeat1-tgc,autofeat1-tga
+filter_ip,<lab:ip_1586>/32,<lab:ip_2374>/32
+file_name_TE_1367,TE_1367_dns_request_tgc_scapy_script.py,TE_1367_dns_response_malformed_wanem_scapy_script.py
+loopback_ip_te_1367,<lab:ip_2809>/32

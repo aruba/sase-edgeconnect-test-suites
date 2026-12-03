@@ -1,0 +1,35 @@
+address_map1,Office365Common_Allow Microsoft Corporation (microsoft.com)
+tgs_name,tga1
+tga_eth1_ip,<lab:ip_0801>
+application_1_ip,<lab:ip_2540>,Office365Common,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_3_ip,<lab:ip_2542>,Office365Common,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_4_ip,<lab:ip_2541>,SkypeForBusiness,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_5_ip,<lab:ip_2542>,<lab:ip_2541>,<lab:ip_2539>
+application_12_ip,<lab:ip_2439>,Office365Common,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_13_ip,<lab:ip_2544>,SkypeForBusiness,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_14_ip,<lab:ip_2543>,SkypeForBusiness,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_15_ip,<lab:ip_2423>,SharePointOnline,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+application_16_ip,<lab:ip_2424>,SharePointOnline,AVC_Attributes,Passthrough_INET1_AVC_Attributes,Microsoft
+uda1,<lab:ip_0013>,<lab:ip_0014>,SkypeForBusiness1,United States of America,US,Microsoft,USGCC,Optimize
+uda2,<lab:ip_0013>,<lab:ip_0014>,test1,United States of America,US,Microsoft,WorldWide,Allow
+uda3,<lab:ip_0013>,<lab:ip_0014>,test3,China,Default
+uda4,<lab:ip_0013>,<lab:ip_0014>,test3,Germany,Allow
+dep_labels,MPLS1,INET1
+dep_interfaces,wan0,lan0,lan1,lan2,wan1,wan2,wan3
+all_zones,blue_zone,red_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,PUBLIC_any,HUB_SPOKE
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default
+dep_vrfs,Default,blue,Default,red,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,StatefulSNAT
+dep_zones,Default,Default,Default,Default,Default,Default,Default
+
+#AVC Data as for the Jun 2022
+salesforce,<lab:ip_3108>,<lab:ip_2831>,Salesforce
+zoom,<lab:ip_2880>,<lab:ip_2881>,Zoom
+bloomberg,<lab:ip_3110>,<lab:ip_2603>,<lab:ip_2605>,Bloomberg
+McAfeeWebGateway,<lab:ip_2829>,McAfeeWebGateway
+inet_ip,<lab:ip_2192>
+
+uda5,<lab:ip_0799>,<lab:ip_0799>,test5

@@ -1,0 +1,4 @@
+mode,ipsec
+ipsec_stat,Up - Active,Down
+status,Up - Active,Down
+ports,6066

@@ -1,0 +1,2 @@
+defaultuser,admin,monitor
+hidden_username,apache,ntp,pcap,sshd,root,nobody,spsadmin,enableuser,vsftpd,statsd

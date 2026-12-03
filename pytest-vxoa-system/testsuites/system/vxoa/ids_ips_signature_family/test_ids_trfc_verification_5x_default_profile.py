@@ -1,0 +1,94 @@
+import pytest
+import time
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+from api.common.cli_dependency import *
+
+pytestmark = [
+    pytest.mark.systemtest_ids_ips_signature_family,
+    pytest.mark.test_ids_trfc_verification_5x_default_profile
+]
+class TestIdsTrfcVerification5xdefaultprrofile(SystemVxoaIDSIPSSignatureFamilyTemp, TestCase):
+    """
+    Verify traffic matching drop signature in IDS-only mode for applied default profile and alerts are generated in log file and events.
+    Use 5x profile on 6x suricata engine.
+    VXOA-XXXXX
+    Steps:
+    Configure ids and apply default 5x profile to suricata 6x engine and verify the same.
+    Add security policy to inspect traffic from Default zone, Default vrf to Default zone, default vrf
+    Get appropriate key word, message, rule id to match alert rule
+    Get counts for no.of matches from suricata log file and no.of events before running traffic.
+    Run http traffic to match specific rule.
+    Get counts for no.of matches from suricata log file and no.of events after running traffic.
+    Count should be incremented after running traffic.
+    Verify the flow details
+    Clear added profiles.
+    author: ddaneswari
+    """
+    def init_test(self):
+        self.tfc = "http"
+        self.port = '80'
+        self.dest_ip = ''
+        self.profile_name_5x = "Default_S5"
+
+    def config_ids(self):
+        """
+        #enable IDS or IPS
+        #Add security policy to inspect
+        :return:
+        """
+        self.apply_ids_ips(mode='ids')
+        self.verify_ids_ips_state(mode='ids')
+        self.addSecurityPolicy_vrf(src_zone="Default", dst_zone="Default", src_segment="Default", dst_segment="Default",
+                                   action="inspect")
+        self.apply_signature_profile_to_appliance(profile=self.profile_name_5x, sps=self.suricata_6x_sps_name)
+        self.verify_appliance_signature_profile(profile=self.profile_name_5x, sps=self.suricata_6x_sps_name)
+
+    def verfiy_trfc(self):
+        self.flow_index = -1   # Always interested in the last flow
+        #pattern, rule_id = self.get_events_log_msg_rule_id(self.content, self.sp1['name'])
+        self.content, pattern, rule_id = self.get_rule_keyword(self.tfc, "drop", self.sp1['name'], self.profile_name_5x)
+        no_of_matches = self.check_suricata_log_lines(expected_pattern=pattern)
+        # no_of_events = self.get_events(self.sp1['name'], self.sp1)
+        no_of_events = self.get_events(self.sp1['name'])
+        # send tfc
+        self.dest_ip = self.generate_network_attacks(trfc_via=self.tfc, keyword=self.content, tg_sess=self.src_sess1)
+        time.sleep(60)
+        # verify suricata log file
+        no_of_matches_after_tfc = self.check_suricata_log_lines(expected_pattern=pattern)
+        # verify events
+        # no_of_events_after_trfc = self.get_events(self.sp1['name'], self.sp1)
+        no_of_events_after_trfc = self.get_events(self.sp1['name'])
+        assert_true(int(no_of_matches_after_tfc) > int(
+            no_of_matches), "Alert lines found after scan %s and Alert lines found before %s" % (
+                        no_of_matches_after_tfc, no_of_matches))
+        assert_true(int(no_of_events_after_trfc) > int(
+                no_of_events), "Events found after scan %s and events found before %s" % (
+                            no_of_events_after_trfc, no_of_events))
+        # verify flow
+        # self.dest_ip = self.get_ip(tg_sess=self.src_sess1, domain_name="www.google.com")
+        expected_flow_details = [
+            {'section': 'General',
+             'sub_section': 'Security',
+             'flow_field': 'IDS Inspection',
+             'value': "Enabled"
+             },
+            {'section': 'General',
+             'sub_section': 'Security',
+             'flow_field': 'Action',
+             'value': "Allow"
+             }
+        ]
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.dest_ip, sp=self.sp1, port=self.port,
+                                          ended_flow=True, end_time='5m',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))
+
+    def test_ids_trfc_verification_5x_default_profile(self):
+        self.config_ids()
+        self.verfiy_trfc()
+
+    #def clear_config(self):
+    #    self.apply_signature_profile_to_appliance(profile="Default_S5", sps=self.suricata_6x_sps_name)
+    #    self.set_default_6x_engine_signature_profile()
+
+

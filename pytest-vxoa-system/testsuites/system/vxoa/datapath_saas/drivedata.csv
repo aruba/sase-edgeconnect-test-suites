@@ -1,0 +1,13 @@
+appIndexs,none
+path,resources/certs/
+password,<lab:root_password>
+saasApp,Dropbox,Office365
+tunBugTest,0
+# Saas file is a script runner, local store, file synced to Dropbox that we can get the link and downlod it to a TG
+# The local store for SaaS
+saasFile,/home/jenkins/Dropbox/file.bin
+# potential cloud stores to create flows to Linux TG's, Google Drive, mega, 
+
+
+
+

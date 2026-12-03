@@ -1,0 +1,5 @@
+dep_interfaces,wan0,wan1,lan0,lan1,lan2
+dep_labels,MPLS1,INET1,NoLabel,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default

@@ -1,0 +1,7 @@
+monitor_user,monitor,monitor
+pri_range,1,10
+minbw_range,0,100
+ew_range,1,10000
+maxbw_range,0,100
+mwt_range,1,1000000
+url,/qos_map.php

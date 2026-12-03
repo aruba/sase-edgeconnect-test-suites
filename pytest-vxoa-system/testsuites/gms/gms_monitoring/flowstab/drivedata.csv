@@ -1,0 +1,17 @@
+columns_for_reclassify_check,7,14,15,18
+context_menu_app,Appliance Manager
+route_policy_icmp,icmp,pass-through
+route_policy_tcp,tcp,gms_,pass-through
+flow_table_tcp_alert,ftp,ALERT,tcp,pass-through
+flow_table_tcp_opt,ftp,OPTIMIZED*,tcp,pass-through
+alert_dialog_item_title,Flow Information,Possible Solutions,Alert
+tree_root,Ecorg Systems
+ports,49,23,20,21,53,389,2000,5900,1521,109
+reset_ports,49,23,20,21,53
+flow_table_tcp,ftp,OPTIMIZED,tcp
+flow_table_icmp,icmp,PASSTHROUGH,icmp,pass-through
+flow_table_icmp_alert,icmp,ALERT,icmp,pass-through
+flow_table_icmp_opt_star,icmp,OPTIMIZED*,icmp,pass-through
+tunnel_list,pass-through,pass-through-unshaped,drop
+test_maxflows,5
+default_maxflows,1000

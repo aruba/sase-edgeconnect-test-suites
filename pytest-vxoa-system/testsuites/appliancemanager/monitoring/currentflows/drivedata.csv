@@ -1,0 +1,14 @@
+route_policy_icmp,icmp,pass-through
+route_policy_tcp,tcp,gms_,pass-through
+flow_table_icmp,icmp,icmp,pass-through
+flow_table_tcp,ftp,tcp
+flow_table_tcp_alert,ftp,ALERT,tcp,pass-through
+flow_table_tcp_opt,ftp,OPTIMIZED*,tcp,pass-through
+route_policy_tunnel,pass-through shaped,pass-through unshaped,drop
+filter_traffic_options,All,Tunnel,Policy Drop,Pass-through Shaped,Pass-through Unshaped
+ports,49,23,20,21,53,389,5055,2600,1521,109
+test_maxflows,5,2
+default_maxflows,7000
+alert_dialog_item_title,Flow Information,Possible Solutions,Alert
+export_table_header,FlowId,FlowSequence,SpFlowId,Application,IP1_32bitWord1,IP1_32bitWord2,IP1_32bitWord3,IP1_32bitWord4,IP1Version,IP1,Port1,IP2_32bitWord1,IP2_32bitWord2,IP2_32bitWord3,IP2_32bitWord4,IP2Version,IP2,Port2,Optimization Status(0=Optimized),Inbound Reduction%,Inbound LAN,Inbound WAN,Outbound LAN,Outbound WAN,Outbound Reduction%,UpTime(ms),IP Protocol,Tx Tunnel,Rx Tunnel,Configured Tx Tunnel,VLAN,Traffic Class,LAN DSCP,WAN DSCP,Flow Redirected From,iSCSI Vendor,NAT Info1,NAT Info2,Creation Time,Termination Time,Service Id,SaaS Id,TCP Slow Start Time,TCP Slow Duration,IP1 domain name,IP2 domain name
+export_file_name,flowData.csv

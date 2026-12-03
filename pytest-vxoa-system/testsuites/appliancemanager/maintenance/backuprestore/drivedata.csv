@@ -1,0 +1,5 @@
+monitoruser,monitor,monitor
+buttons,Remove Selected,Activate Selected,Revert,Save As,Save,Load
+conf_type_links,Save Configuration,Load Configuration
+save_opt_links,Local File,SCP (Secure Copy),FTP (File Transfer Protocol)
+load_opt_links,Local File,URL,SCP (Secure Copy),FTP (File Transfer Protocol)

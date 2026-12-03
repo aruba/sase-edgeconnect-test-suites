@@ -1,0 +1,4 @@
+lan_label,Voice,Data, None
+wan_label,MPLS1,INET1,LTE,MPLS2,INET2,None
+match_traffic,Overlay ACL,LAN Port,Appliance ACL
+alarm_msg,Interfaces with duplicate wan label exists: {} label is assigned to more than one wan interface

@@ -1,0 +1,228 @@
+# Preconfiguration Template for Deployment
+  # deploymentMode - deployment mode to set for this appliance
+  #                  Value: "inline-router" is the only valid value
+  #                  This filed is optional, default "inline-router"
+  # serverPerSegment - flag to set Distinct DHCP relay server per segment (true) or Common DHCP relay server (false).
+  #                  Value: [true, false], optional, default false
+  # totalOutboundBandwidth - total outbound system bandwidth in Kbps
+  #                          Value: integer[1-100,000,000], required
+  # totalInboundBandwidth - total inbound system bandwidth in Kbps
+  #                         Value: integer[1-100,000,000], required
+  # shapeInboundTraffic   - boolean value to set shape inbound traffic
+  #                         Value: [true/false], optional, default: true
+  # ipsecUdpPort         - customized port number used to build ipsec UDP
+  #                        tunnels originating from appliance
+  #                       Value : [1-65535], optional, default:12000
+  #                       NOTE: If configuring EdgeHA ensure that the
+  #                             IPsec UDP port is configured with a
+  #                             unique value per peer.
+  #                             example 12000 for EC-1 and 12010 for EC-2.
+  # passThroughShapedTraffic - this subsection is optional
+  #   outboundMaxBandwidth - maximum outbound bandwidth in Kbps to shape
+  #                          pass-through tunnel traffic
+  #                          Value: integer[0-10,000,000], Optional
+  #                          Default: 10000000
+  #
+  # deploymentInterfaces  - deployment interfaces
+  #                         Value: array of interfaces
+  #                         This subsection is required
+  #
+  #  interfaceName - interface name, If interface is a VLAN interface,
+  #                   append VLAN number to interface name.
+  #                   For example, lan0.100, or wan1.22
+  #                    Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                    tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                   This field is required
+  #
+  #  interfaceLabel - interface label from Orchestrator interface labels
+  #                   list to assign to this interface
+  #                     Value: string, required
+  #  interfaceType    - the side of network this interface is on.
+  #                    Value: [lan,wan], required
+  #  interfaceComment - comment regarding this interface
+  #                      Value: any string, optional, default empty
+  #  addressingMode - the addressing mode which should be considered for this interface
+  #                      Value: [static, dhcpv4, dhcpv6, slaac], optional, default empty
+  #                   in case of dhcpv4, dhcpv6 and slaac, ipAddressMask and nextHop should be left empty
+  #
+  #                   Dual Stack example for dhcpv4 and dhcpv6
+  #
+  #                    - interfaceName: wan1
+  #                       interfaceLabel: INET
+  #                       interfaceType: wan
+  #                       addressingMode: dhcpv4
+  #                       ipAddressMask:
+  #                       nextHop:
+  #                       inboundMaxBandwidth: 5000
+  #                       outboundMaxBandwidth: 5000
+  #                       firewallMode: statefulSNAT
+  #                       behindNAT: "none"
+  #
+  #                    - interfaceName: wan1
+  #                       interfaceLabel: INET1
+  #                       interfaceType: wan
+  #                       addressingMode: dhcpv6
+  #                       ipAddressMask:
+  #                       nextHop:
+  #                       inboundMaxBandwidth: 5000
+  #                       outboundMaxBandwidth: 5000
+  #                       firewallMode: statefulSNAT
+  #                       behindNAT: "none"
+  #
+  #                    Dual stack with dhcpv6 and slaac is an invalid combination.
+  #                    With vlan greater than zero, we cannot have dual stack configuration.
+  #
+  #
+  #  ipAddressMask  -  IP/mask, in x.x.x.x/x format or x:y::z/w format
+  #                    leave this field empty if this interface
+  #                    uses DHCP to obtain IP address
+  #                    value: IPv4/IPv6 format
+  #                    required for lan interfaces only
+  #
+  #  nextHop        -  IP/mask, in x.x.x.x/x format or x:y::z/w format
+  #                    value: IPv4/IPv6 format
+  #                    required for wan interfaces only
+  #  inboundMaxBandwidth -  maximum shaped inbound bandwidth in Kbps
+  #                         Value: integer[0-100,000,000, exclusive]
+  #                         required for wan interfaces only
+  #  outboundMaxBandwidth - maximum shaped outbound bandwidth in Kbps
+  #                         Value: integer[0-100,000,000, exclusive]
+  #                         required for wan interfaces only
+  #  firewallMode - firewall mode
+  #                 Value:[All,stateful,statefulSNAT,harden]
+  #                 required for wan interfaces only
+  #  behindNat   -  field to config NAT settings
+  #                 Value: "auto" (behind a NAT),
+  #                        "none" (not behind a NAT)
+  #                        Ipv4/Ipv6 address (use ip for behindNat)
+  #                 this field is optional, default is none
+  #  segment    -  name of virtual routing and forwarding
+  #                Value: valid segment name, optional, default: Default
+  #                this field only available for EdgeOS releases >= <lab:ip_0386>
+  #  zone       -  firewall zone
+  #                 Value: a valid zone string, optional
+  #                 default without zone
+  #
+  # raInfo -  array of Router Advertisement
+  #           only available to interfaces with side set to "lan"
+  #           This section is optional.
+  #           Remove this section if RA feature is not needed
+  #
+  ##==========Below are options for Router Advertisement Configuration ===============##
+  #
+  #   raInterfaceName - interface you want to be applied with this
+  #                       RA config append VLAN number to interface name.
+  #                       For example, lan0.100, or wan1.22
+  #                       Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                       tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                       this field is required
+  #   hoplimit      -   hop limit
+  #                     Value: [0-255], required
+  #                     default would be 255 if not provided
+  #   linkmtu      -    link mtu
+  #                     Value: [1280-9000], required
+  #                     default would be 1500 if not provided
+  #   managedflag  -    managed flag
+  #                     Value:[true, false], default false, required
+  #
+  #   maxinterval  -    max interval
+  #                     Value: [4-1800], required
+  #                     default would be 600 if not provided
+  #   mininterval  -    min interval
+  #                     Value: [3-1350], required
+  #                     default would be 200 if not provided
+  #   otherconfigflag  -    other config flag
+  #                         Value: [true, false], default true, required
+  #
+  #   reachabletime      -  reachable time
+  #                         Value: [0-3600000], required
+  #                         default would be 30000 if not provided
+  #   retranstimer      -   retranstimer
+  #                         Value: [0-4294967295], required
+  #                         default would be 1000 if not provided
+  #   routerdeflifetime -   router defined life time
+  #                         Value: [0-9000], required
+  #                         default would be 0 if not provided
+  #   routerpreference  -   router preference
+  #                         Value: [medium, high, low], required
+  #                         default would be medium if not provided
+  #   sendadv           -   Enable router advertisement
+  #                         Value:[true, false], required, default false
+  #   prefix_id         -   List of prefix id
+  #
+  #         id            -             prefix id,
+  #                                     Value: [1-64], required
+  #         autonomous    -             autonomous flag
+  #                                     Value: [true, false], default true, required
+  #         onlink        -             onlink flag
+  #                                     Value: [true, false], default true, required
+  #         prefixvalidlifetime     -   prefix valid lifetime
+  #                                     Value: [0-4294967295], required
+  #                                     default would be 86400 if not provided
+  #         prfrdlifetime           -   preferred valid lifetime
+  #                                     Value: [0-4294967295], required
+  #                                     default would be 14400 if not provided
+
+deploymentInfo:
+  deploymentMode: inline-router
+  serverPerSegment: false
+  totalOutboundBandwidth: 200000
+  totalInboundBandwidth: 200000
+  ipsecUdpPort: 12000
+  passThroughShapedTraffic:
+    outboundMaxBandwidth: 10000000
+
+  deploymentInterfaces:
+    - interfaceName: lan0
+      interfaceLabel: Voice
+      interfaceType: lan
+      interfaceComment: lan interface
+      ipAddressMask: <lab:ip6_0088>/64
+      nextHop:
+
+    - interfaceName: lan1
+      interfaceLabel: Data
+      interfaceType: lan
+      interfaceComment: lan interface
+      ipAddressMask: <lab:ip_3288>/24
+      nextHop:
+
+    - interfaceName: wan0
+      interfaceLabel: MPLS1
+      interfaceType: wan
+      interfaceComment: wan interface
+      ipAddressMask: <lab:ip_3285>/24
+      nextHop: <lab:ip_3284>
+      outboundMaxBandwidth: 5000
+      inboundMaxBandwidth: 5000
+      firewallMode: all
+
+    - interfaceName: wan1
+      interfaceLabel: INET1
+      interfaceType: wan
+      interfaceComment: wan interface
+      ipAddressMask: <lab:ip_3287>/24
+      nextHop: <lab:ip_3286>
+      outboundMaxBandwidth: 5000
+      inboundMaxBandwidth: 5000
+      firewallMode: statefulSNAT
+  raInfo:
+    - raInterfaceName: lan0
+      sendadv: true
+      managedflag: false
+      otherconfigflag: true
+      linkmtu: '1500'
+      maxinterval: '4'
+      mininterval: '3'
+      hoplimit: '255'
+      routerpreference: medium
+      routerdeflifetime: '1800'
+      reachabletime: '30000'
+      retranstimer: '1000'
+      prefix_id:
+      - id: 1
+        autonomous: true
+        onlink: true
+        prefix: <lab:ip6_0084>/64
+        prefixvalidlifetime: 86400
+        prfrdlifetime: 14400

@@ -1,0 +1,24 @@
+port,2011,2012,0
+bridge_to_inlinerouter_lan0_ip,<lab:ip_0997>
+bridge_to_inlinerouter_tgdp_ip,<lab:ip_0998>
+bridge_to_inlinerouter_lan1_ip,<lab:ip_1001>
+bridge_to_inlinerouter_tgdp1_ip,<lab:ip_1002>
+bridge_to_inlinerouter_lan2_ip,<lab:ip_1011>
+bridge_to_inlinerouter_tgdp2_ip,<lab:ip_1012>
+inlinerouter_to_bridge_tgdp_ip,<lab:ip_0965>
+destinations,pass-through shaped,pass-through unshaped,drop
+flow_destinations,pass-through,pass-through-unshaped,Policy drop
+flow_destinations_USR,nexthop,nexthop,Policy drop
+protocols,tcp,udp,icmp
+client_tunnels,SP1_to_SP2_bvi0
+server_tunnels,SP2_to_SP1_bvi0
+vm_host,<lab:ip_2136>,443,root,<lab:root_password>
+vm_network_label,wan0-vxa,VM Network
+vm_name,auto-vxa
+new_mgmtip,<lab:ip_2138>
+server_to_inlinerouter_lan0_ip,<lab:ip_0988>
+server_to_inlinerouter_tgdp_ip,<lab:ip_0989>
+server_to_inlinerouter_lan1_ip,<lab:ip_0991>
+server_to_inlinerouter_tgdp1_ip,<lab:ip_0992>
+server_to_inlinerouter_lan2_ip,<lab:ip_0995>
+server_to_bridge_tdgp_ip,<lab:ip_0981>

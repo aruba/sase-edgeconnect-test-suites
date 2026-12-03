@@ -1,0 +1,1188 @@
+import json
+import urllib.request, urllib.error, urllib.parse
+import logging
+import time
+import re
+from api.common.globals import GmsTestGlobals
+
+logger = logging.getLogger(__name__)
+
+import ssl
+
+ssl._create_default_https_context = ssl._create_unverified_context
+GMS_CURRENT_VERSION = None
+
+class GmsRestURL(object):
+    ACTION_LIMITED = "action?limit=100&logLevel=1&username=&appliance=&_=%s"
+    ACTION_LIMITED_NEW = "action?limit=100&logLevel=1&username=&appliance=&startTime=%s&endTime=%s&_=%s"
+    ACTION_LIMITED_NEW1 = "action?limit=1000&logLevel=1&username=&appliance=&startTime=%s&endTime=%s&_=%s"
+    ADVANCED_PROPERTIES = "gms/advancedProperties"
+    ADVANCED_PROPERTIES_DEFAULT_VALUE = "gms/advancedProperties/defaultValue"
+    GMSSERVER_RESTART = "gmsserver/restart"
+    ADMIN_DISTANCE = "/appliance/adminDistance?nePk=%s&cached=true"
+    ACTION_STATUS = "action/status%s"
+    APPLIANCE = "appliance"
+    APPLIANCE_BGP_NEIGHBOR = "appliance/rest?nePk=%s&url=bgp/config/neighbor"
+    APPLIANCE_BGP_NEIGHBOR_NEIGHBORIP = "appliance/rest?nePk=%s&url=bgp/config/neighbor/%s"
+    APPLIANCE_ALARM = "alarm/appliance"
+    APPLIANCE_ALARM_VIEW_ALL_10 = "alarm/appliance?view=all&&&maxAlarms=10&&"
+    APPLIANCE_ALARM_VIEW_ALL_20 = "alarm/appliance?view=all&&&maxAlarms=20&&"
+    APPLIANCE_ALARM_VIEW_ALL_30 = "alarm/appliance?view=all&&&maxAlarms=30&&"
+    APPLIANCE_ALARM_VIEW_ALL_10000 = "alarm/appliance?view=all&&&maxAlarms=10000&&"
+    APPLIANCE_ALARM_VIEW_ALL_10000_TIME_FRAME = "alarm/appliance?view=all&&&maxAlarms=10000&from=%s&to=%s"    
+    APPLIANCE_ALARM_ACTIVE = "alarm/appliance?view=active"
+    APPLIANCE_ALARM_ACTIVE_MAX10 = "alarm/appliance?view=active&&&maxAlarms=10&&"
+    APPLIANCE_ALARM_ACTIVE_MAX5 = "alarm/appliance?view=active&&&maxAlarms=5&&"
+    ALARM_GMS = "alarm/gms"
+    ALARM_GMS_DESCRIPTION2 = "alarm/description2"
+    ALARM_GMS_ACTIVE = "alarm/gms?view=active&&&"
+    ALARM_GMS_ALL = "alarm/gms?view=all&&&"
+    ALAEM_SUMMARY = "alarm/summary"
+    ALARM_CUS_SEVERITY = "alarm/customization/severity"
+    ALARM_DELAYEMAIL = "alarm/delayEmail"
+    ALARM_NOTIFICATION = "alarm/notification"
+    APPLIANCE_BACKUP_NEID = "appliance/backup?nePk=%s"
+    APPLIANCE_CHANGEGROUP_ID = "appliance/changeGroup?groupPk=%s"
+    APPLIANCE_DELETEFORDISCOVERY_ID = "appliance/deleteForDiscovery?nePk=%s"
+    APPLIANCE_DENIED = "appliance/denied"
+    APPLIANCE_DENIED_DELETE = "appliance/denied/delete"                                                   
+    APPLIANCE_DISCOVERED = "appliance/discovered"
+    APPLIANCE_DISCOVERED_ADD_ID = "appliance/discovered/add?id=%s"
+    APPLIANCE_DISCOVERED_APPROVE_ID = "appliance/discovered/approve?id=%s"
+    APPLIANCE_EXTRAINFO_NEPK = "appliance/extraInfo?nePk=%s"
+    APPLIANCE_NEPK = "appliance?nePk=%s"
+    APPLIANCE_LOOPBACK = "appliance/rest?nePk=%s&url=virtualif/loopback"
+    APPLIANCE_VTI = "appliance/rest?nePk=%s&url=virtualif/vti"
+    APPLIANCE_PPPOE = "appliance/rest?nePk=%s&url=virtualif/pppoe/config"
+    APPLIANCE_PPPOE_DEL = "appliance/pppoe?nePk=%s&pppoeName=%s"
+    APPLIANCE_NETWORKROLEANDSITE = "appliance/networkRoleAndSite?nePk=%s"
+    APPLIANCE_NEW = "appliance/new"
+    APPLIANCE_REST_NEPK_DEPLOYMENT = "appliance/rest?nePk=%s&url=deployment"
+    APPLIANCE_REST_NEPK_DNSCACHE_CONFIG = "appliance/rest?nePk=%s&url=dnsCache/config"
+    APPLIANCE_REST_NEPK_AUTHENTICATION = "appliance/rest?nePk=%s&url=authentication"
+    APPLIANCE_REST_NEPK_SCALARS = "appliance/rest?nePk=%s&url=scalars"
+    APPLIANCE_REST_NEPK_WANNEXTHOPHEALTH_CONFIG = "appliance/rest?nePk=%s&url=wanNextHopHealth/config"
+    APPLIANCE_REST_NEPK_TUNGLOBALCONFIG = "appliance/rest?nePk=%s&url=tunGlobalConfig"
+    APPLIANCE_RESYNC = "applianceResync"
+    APPLIANCE_SW_VERSION = "appliancesSoftwareVersions?nePk=%s&cached=%s"
+    APPLIANCE_URL = "appliance?nePk=%s&url=%s"
+    AUTHENTICATION_LOGIN = "authentication/login"
+    AUTHENTICATION_LOGOUT = "authentication/logout"
+    AUTHENTICATION = "authentication"
+    APPLIANCE_STATSCONFIG = "appliance/statsConfig"
+    APPLIANCE_EXTRAINFOR_NEPK = "appliance/extraInfo?nePk=%s"
+    BANNERS_NEPK = "banners?nePk=%s&cached=%s"
+    BROADCASTCLI = "broadcastCli"
+    BRANDCUSTOMIZATION = "brandCustomization"
+    SECURITY_ADVANCED_SETTINGS = "security/advancedSettings"
+    SYSTEMINFO = "systemInfo?nePk=%s&cached=%s"
+    SYSTEMINFO_SYS = "systemInfo/system?nePk=%s&cached=%s"
+    SNMP = "snmp?nePk=%s&cached=%s"
+    REGIONS = "regions"
+    REGIONS_NAME = "regions"
+    REGIONS_APP = "regions/appliances"
+    REGION_DELETE = "regions?regionId=%s"
+    REGIONS_NEPK = "gms/regions/region/%s"
+    RBAC_ROLE = "rbac/role"
+    RBAC_ASSET = "rbac/asset"
+    RBAC_ASSET_DELETE = "rbac/asset/%s"
+    RBAC_ASSIGNMENT = "rbac/assignment"
+    BGPCONFIG = "bgp/config/system"
+    BGPSTATE = "bgp/state?nePk=%s"
+    DHCPCONFIG = "dhcpConfig"
+    #DHCPCONFIG_LEASES_NEPK = "dhcpConfig/leases/%s"
+    DHCPCONFIG_LEASES_NEPK = "dhcpConfig/leases?nePk=%s&cached=false"
+    DHCPCONFIG_STATE_FAILOVER_NEPK = "dhcpConfig/state/failover?nePk=%s&cached=false"
+    DEPLOYMENT_NEPK = "deployment?nePk=%s"
+    DEPLOYMENT_VALIDATE_NEPK = "deployment/validate?nePk=%s"
+    EXCEPTION_TUNNEL = "exception/tunnel"
+    EXCEPTION_TUNNEL_ID = "exception/tunnel"
+    FLOW = "flow?nePk=%s"
+    FLOW_GET="flow?nePk=%s&application=&applicationGroup=&protocol=&ip1=&ip2=&port1=&port2=&zoneEither=any&vlan=&dscp=any&bytes=last5m&mask1=&mask2=&ipEitherFlag=true&portEitherFlag=true&filter=all&edgeHA=false&builtIn=false&uptime=anytime&duration=any&maxFlows=10000&"
+    FLOW_ALL ="flow?nePk=%s&ipEitherFlag=true&portEitherFlag=true&&&&&dscp=any&&&&&&&filter=all&edgeHA=false&builtIn=false&&bytes=total&duration=any&"
+    FLOW_DETAILS2="flow/flowDetails2?nePk=%s&id=%s&seq=%s"
+    FLOW_BANDWIDTH_STATS = "flow/flowBandwidthStats?nePk=%s"
+    FLOW_RESET = "flow/flowReset?nePk=%s"
+    FLOW_BUILT = "flow?nePk=%s&ipEitherFlag=true&portEitherFlag=true&&&&&dscp=any&&&&&&&filter=all&edgeHA=false&builtIn=true&&bytes=total&duration=any&"
+    FLOWREDIRECTION_CONFIG = "flowRedirection/config"
+    GMSCONFIG_HEALTH_THRESHOLD_CONFIG = "gmsConfig/healthThresholdConfig"
+    GMSCONFIG_TREECONFIG = "gmsConfig/treeConfig?resourceKey=admin"
+    GMSCONFIG = "gmsConfig"
+    GMSSERVER_INFO = "gmsserver/info"
+    GMS_APPLIANCE_PRECONFIGURATION = "gms/appliance/preconfiguration"
+    GMS_APPLIANCE_PRECONFIGURATION_ID = "gms/appliance/preconfiguration?preconfigId=%s"
+    GMS_PRECONFIGURATION_VALIDATION = "gms/appliance/preconfiguration/validate"   
+    GMS_PRECONFIGURATION_APPLY_TEMPLATE = "gms/appliance/preconfiguration/apply?preconfigId=%d&nePk=%s"
+    GMS_PRECONFIGURATION_ID_APPLY = "gms/appliance/preconfiguration/apply?preconfigId=%s"
+    GMS_PRECONFIGURATION_APPLY_DISCOVERED = "gms/appliance/preconfiguration/apply/discovered?preconfigId=%s&discoveredId=%s"
+    GMSSERVER_BRIEFINFO='gmsserver/briefInfo'
+    GMS_APPLIANCEWIZARD_APPLY_ID = "gms/applianceWizard/apply?nePk=%s"
+    GMS_BACKUP_CONFIG = "gms/backup/config"
+    GMS_GROUP = "gms/group"
+    GMS_GROUP_NEW = "gms/group/new"
+    GMS_GROUP_DELETE = "gms/group?id=%s"
+    GMS_HOSTNAME = "gmsHostname"
+    GMS_INTERFACELABELS = "gms/interfaceLabels?active=true"
+    GMS_INTERFACELABELS_WAN = "gms/interfaceLabels?type=wan&active=true"
+    GMS_INTERFACELABELS_LAN = "gms/interfaceLabels?type=lan&active=true"
+    GMS_INTERFACElABELS_DEPENDENCY = "gms/interfaceLabels?deleteDependencies=true"
+    GMS_INTERNALSUBNETS = "gms/internalSubnets"
+    GMS_INTERNALSUBNETS2 = "gms/internalSubnets2"
+    GMS_IPSLA = "gms/ipslaRuleDestination"
+    GMS_IPSLA_MANAGER = "appliance/rest?nePk=%s&url=ipsla/config/managers"
+    IPSLA_STATE_MANAGERS = "ipsla/state/managers?nePk=%s&_="
+    GMS_JOB = "gms/job"
+    GMS_OVERLAYS_ASSOCIATION = "gms/overlays/association"
+    GMS_OVERLAYS_REMOVE = "gms/overlays/association/remove"
+    GMS_OVERLAYS_ASSOCIATION_ID_NEPK = "gms/overlays/association?overlayId=%s&nePk=%s"
+    GMS_OVERLAYS_CONFIG = "gms/overlays/config"
+    GMS_OVERLAYS_CONFIG_REGION = "gms/overlays/config/regions"                                                         
+    GMS_OVERLAYS_CONFIG_ID = "gms/overlays/config?overlayId=%s"
+    GMS_OVERLAYS_MANAGER_SETTINGS = "overlayManagerProperties"
+    GMS_OVERLAYS_PRIORITY = "gms/overlays/priority"
+    GMS_PORTFORWARDING = "appliance/rest?nePk=%s&url=portForwarding"
+    GMS_PORTFORWARDING2 = "appliance/rest?nePk=%s&url=portForwarding2"
+    GMS_TUNNEL_GROUPS = "gms/tunnelGroups/config"
+    GMS_TUNNEL_GROUPS_ID = "gms/tunnelGroups/config/%s"
+    GMS_TUNNEL_GROUPS_ASSOCIATION = "gms/tunnelGroups/association"
+    GMS_TUNNEL_GROUPS_ASSOCIATION_ID_NEPK = "gms/tunnelGroups/association/%s/%s"
+    GMS_TUNNEL_GROUPS_PROPERTIES = "gms/tunnelGroups/properties"
+    GMS_VERSIONS = "gms/versions"
+    GMS_REMOTE_AUTH = "gmsRemoteAuth"
+    GMS_REALTIMESTATS = "realtimeStats?nePk=%s"
+    GMS_GMSREGISTRATION2 = "gms/gmsRegistration2"
+    GMS_WAN_FLOW = "flow/flowDetails2?nePk=1.NE"
+    HAGROUPS = "haGroups"
+    HOSTNAME = "hostname/%s"
+    INTERFACELABELS_NEPK = "interfaceLabels?nePk=%s"
+    INTERFACESTATE_NEPK = "interfaceState?cached=false&nePk=%s"
+    LICENSE_PORTAL_APPLIANCE = "license/portal/appliance"
+    LICENSE_PORTAL_APPLIANCE_GRANT_NEPK = "license/portal/appliance/grant?nePk=%s"
+    LICENSE_PORTAL_APPLIANCE_REVOKE_NEPK = "license/portal/appliance/revoke?nePk=%s"
+    LICENSE_PORTAL_APPLIANCE_TOKEN_NEPK = "license/portal/appliance/license/token?nePk=%s"
+    LICENSE_PORTAL_EC_NEPK = "license/portal/ec?nePk=%s"
+    LICENSE_VX = "license/vx"
+    LOOPBACK_ORCH = "loopbackOrch"
+    NAT_MAP_DYNAMIC_NEID = "natMapsDynamic?nePk=%s&cached=false"
+    NAT = "nat?nePk=%s&cached=false"
+    NAT_POOLS = "nat/natPools?nePk=%s&cached=false"
+    MAINTENANCEMODE = "maintenanceMode"
+    NOTIFICATION="notification"
+    PORTPROFILES_CONFIG = "portProfiles/config"
+    PORTPROFILES_CONFIG_ID = "portProfiles/config?portProfileId=%s"
+    PEER_PRIORITY2 = "appliance/rest?nePk=%s&url=peerPriorityList2/config"
+    REACHABILITY_APPLIANCE_ID = "reachability/appliance?nePk=%s"
+    SESSION_ACTIVESESSIONS = "session/activeSessions"
+    SPPORTAL_CONFIG = "spPortal/config"
+    SPPORTAL_CONNECTIVITY = "spPortal/connectivity"
+    SPPORTAL_REGISTRATION = "spPortal/registration"
+    SPPORTAL_START_REGISTER_UUID_SERVICE = "spPortal/startRegisterUuidService"
+    SPPORTAL_STATUS = "spPortal/status"
+    SPPORTAL_COMPOUND_CLASSIFICATION = "spPortal/compoundClassification"
+    SPPORTAL_PORTPROTOCOL_CLASSIFICATION = "spPortal/portProtocolClassification"
+    SPPORTAL_COMPOUND_CLASSIFICATION_INFO = "spPortal/compoundClassification/info"
+    SPPORTAL_GET_REMOTE_ACCESS_INFO = "spPortal/getRemoteAccessInfo"
+    SQLEXECUTION = "sqlExecution"
+    SUBNET_CONFIG = "subnets/configured?nePk=%s"
+    SUBNETS_FALSE_NEPK = "subnets?cached=false&nePk=%s"
+    SUBNETS_OPTIONS = "subnets/setSubnetSharingOptions?nePk=%s"
+    SUBNETS_TRUE = "subnets?cached=true&nePk=%s"
+    SUBNETS_FALSE = "subnets?cached=false&nePk=%s"
+    STATS_COLLECTION = "gms/statsCollection"
+    STATS_AGGREGATE_LAST_RECORD_TIMESTAMP = "stats/aggregate/lastRecordTimestamp?granularity=%s&type=%s"
+    TEMPLATE_TEMPLATEGROUPS = "template/templateGroups"
+    DEFAULT_TEMPLATE_TEMPLATEGROUPS = "template/templateGroups?templateGroup=%s"
+    TEMPLATE_SELECTION_TEMPLATEGROUPS = "template/templateSelection?templateGroup=%s"
+    TEMPLATE_APPLY_TEMPLATEGROUPS = "template/templateApply/%s/%s/userApps"
+    TEMPLATE_CREATE = "template/templateCreate"
+    THIRDPARTYSERVICES_ZSCALER_ASSOCIATION = "thirdPartyServices/zscaler/applianceAssociation"                                           
+    THIRDPARTYSERVICES_ZSCALER_CONFIGURATION = "thirdPartyServices/zscaler/configuration"
+    THIRDPARTYSERVICES_ZSCALER_CONNECTIVITY = "thirdPartyServices/zscaler/connectivity"
+    THIRDPARTYSERVICES_ZSCALER_LOCATIONCONFIG = "thirdPartyServices/zscaler/locationConfig"
+    THIRDPARTYSERVICES_ZSCALER_ORCHESTRATEGATEWAYOPTIONS = "thirdPartyServices/zscaler/orchestrateGatewayOptions"
+    THIRDPARTYSERVICES_ZSCALER_POLLINGINTERVAL = 'thirdPartyServices/zscaler/pollingInterval'
+    THIRDPARTYSERVICES_ZSCALER_SUBSCRIPTION = "thirdPartyServices/zscaler/subscription"
+    THIRDPARTYSERVICES_ZSCALER_VPNLOCATIONENDPOINTEXCEPTIONSETTING = "thirdPartyServices/zscaler/vpnLocationEndpointExceptionSetting"
+    THIRDPARTYSERVICES_ZSCALER_PAUSEORCHESTRATION = "thirdPartyServices/zscaler/pauseOrchestration"
+    THIRDPARTYSERVICES_ZSCALER_REMOTEENDPOINTEXCEPTION = "thirdPartyServices/zscaler/remoteEndpointException?nePk=%s&labelId=%s"
+    THIRDPARTYSERVICES_ZSCALER_GATEWAYOPTIONSAPPLIANCE = "thirdPartyServices/zscaler/gatewayOptionsAppliance"
+    THIRDPARTYSERVICES_ZSCALER_IPSLASETTING = "thirdPartyServices/zscaler/ipslaSetting"
+    THIRDPARTYSERVICES_ZSCALER_IPSLARULE = "thirdPartyServices/zscaler/ipslaRuleDestination"
+    THIRDPARTYSERVICES_ZSCALER_INTERFACE_TUNNELSETTING ="thirdPartyServices/zscaler/interfaceTunnelSetting"
+    THIRDPARTYSERVICES_AZURE_SUBSCRIPTION = "thirdPartyServices/azure/subscription"
+    THIRDPARTYSERVICES_AZURE_CONNECTIVITY = "thirdPartyServices/azure/connectivity"
+    THIRDPARTYSERVICES_AZURE_STATUS = "thirdPartyServices/azure/connectionStatus?nePk=%s"
+    THIRDPARTYSERVICES_AZURE_INTERFACES = "thirdPartyServices/azure/interfaces"
+    THIRDPARTYSERVICES_AZURE_VIRTUALWAN = "thirdPartyServices/azure/virtualWanAssociation"
+    THIRDPARTYSERVICES_GMS_VTI_CIDR = "gms/vti/cidr"
+    THIRDPARTYSERVICES_BGP_ASN = "gms/bgp/asn/range"
+    #THIRDPARTYSERVICES_PASSTHROUGH_TUNNELS = "tunnels2/passThrough/%s?limit=5&matchingAlias=ThirdParty&&&&&&&&&&&&&&"
+    THIRDPARTYSERVICES_PASSTHROUGH_TUNNELS = "tunnels2/passThrough?nePk=%s&limit=100"
+    THIRDPARTYSERVICES_AZURE_CONFIGURATION="thirdPartyServices/azure/azureconfigurations"
+    THIRDPARTYSERVICES_TUNNEL_SETTING = "thirdPartyServices/azure/tunnelSetting"
+    THIRDPARTYSERVICES_PAUSE_ORCHESTRATION = "thirdPartyServices/azure/pauseOrchestration"
+    THIRDPARTYSERVICES_SERVICE_PROVIDERS = "thirdPartyServices/serviceOrchestration/serviceProviders"
+    THIRDPARTYSERVICES_SERVICE_ID_TO_NAME = "thirdPartyServices/serviceOrchestration/serviceIdToName"
+    THIRDPARTYSERVICES_ALL_REMOTE_END_POINTS_OF_SERVICE_ID = "thirdPartyServices/serviceOrchestration/remoteEndpoints?serviceId=%s"
+    THIRDPARTYSERVICES_ADD_REMOTE_ENDPOINT_TO_SERVICE_ID = "thirdPartyServices/serviceOrchestration/remoteEndpoints/addEndpoints?serviceId=%s"
+    THIRDPARTYSERVICES_REMOTE_ENDPINT_ASSOCIATIONS = "thirdPartyServices/serviceOrchestration/remoteEndPointAssociations?serviceId=%s"
+    THIRDPARTYSERVICES_ADD_INTERFACE_LABELS_TO_SERVICE_ID = "thirdPartyServices/serviceOrchestration/interfaces?serviceId=%s"
+    THIRDPARTYSERVICES_IPSLA_SETTINGS_TO_SERVICE_ID = "thirdPartyServices/serviceOrchestration/ipslaSetting?serviceId=%s"
+    THIRDPARTYSERVICES_TUNNEL_CONNECTION_STATUS = "thirdPartyServices/serviceOrchestration/serviceConfigurationEntries?serviceId=%s"
+    THIRDPARTYSERVICES_PAUSE_RESUME_ORCHESTRATION = "thirdPartyServices/serviceOrchestration/pauseOrchestration?serviceId=%s"
+    #THIRDPARTYSERVICES_TUNNEL_SETTING = "thirdPartyServices/serviceOrchestration/tunnelSetting?serviceId=%s"
+    THIRDPARTYSERVICES_BIO_SERVICES = "gms/thirdPartyServices"
+    THIRDPARTYSERVICES_ARUBACENTRAL_SUBSCRIPTION = "thirdPartyServices/arubaCentral/subscription"
+    THIRDPARTYSERVICES_ARUBACENTRAL_SUBSCRIPTION_DELETE="thirdPartyServices/arubaCentral/subscription"
+    THIRDPARTYSERVICES_ARUBACENTRAL_SITEMAPPING_INFO="thirdPartyServices/arubaCentral/sitesMapping"
+    THIRDPARTYSERVICES_ARUBACENTRAL_SITEMAPPING="thirdPartyServices/arubaCentral/sitesMapping?nePk=%s"
+    THIRDPARTYSERVICES_ARUBACENTRAL_STATUS="thirdPartyServices/arubaCentral/connectivity"
+    VIRTUALIF_VTI = "virtualif/vti?nePk=%s&cached=true"
+                                                                   
+    USER_APPS = "appliance/rest?nePk=%s&url=userApps"
+    UPGRADEAPPLIANCES = "upgradeAppliances"
+    USERS = "users"
+    GMS_LOG_LEVEL = "logger"
+    PROXY_CONFIG = "debugFiles/proxyConfig"
+    PAUSEORCHESTRATION = "pauseOrchestration"
+    APPLICATION_GROUP = "application/builtin"
+    APP_DEFINITION_COMPOUND_GET = "applicationDefinition?base=compoundClassification&resourceKey=userDefined"
+    APP_DEFINITION_COMPOUND_POST = "applicationDefinition/compoundClassification?id=%s"
+    APP_DEFINITION_COMPOUND_DELETE = "applicationDefinition/compoundClassification?id=%s"
+    APP_DEFINITION_PORT_PROTOCOL_CONFIG = "applicationDefinition/portProtocolClassification?port=%s&protocol=%s"
+    APP_DEFINITION_PORT_PROTOCOL_DELETE = "applicationDefinition/portProtocolClassification?port=%s&protocol=%s"
+    APP_DEFINITION_PORT_PROTOCOL_GET = "applicationDefinition?base=portProtocolClassification&resourceKey=userDefined&_=%s"
+    APP_DEFINITION_DOMAIN_NAME_GET = "applicationDefinition/dnsClassification?resourceKey=%s"
+    APP_DEFINITION_DOMAIN_NAME_POST = "applicationDefinition/dnsClassification?domain=%s"
+    APP_DEFINITION_DOMAIN_NAME_DELETE = "applicationDefinition/dnsClassification?domain=%s"
+    APP_DEFINITION_DOMAIN_NAME_POST2 = "applicationDefinition/dnsClassification2/domain"
+    APP_DEFINITION_DOMAIN_NAME_DELETE2 = "applicationDefinition/dnsClassification2/deleteDomain"                                                                                    
+    APP_DEFINITION_ADDRESS_MAP_GET = "applicationDefinition/ipIntelligenceClassification?resourceKey=%s"
+    APP_DEFINITION_ADDRESS_MAP_POST = "applicationDefinition/ipIntelligenceClassification?ipStart=%s&ipEnd=%s"
+    APP_DEFINITION_DPI_GET = "applicationDefinition/meterFlowClassification%s"
+    APP_DEFINITION_COMPOUND_REORDER_POST = "applicationDefinition/compoundClassification/reorder"
+    APP_DEFINITION_COMPOUND_WILDCARD_POST = "applicationDefinition/applications/wildcard"
+    APP_DEFINITION_METER_FLOW_GET = "applicationDefinition/meterFlowClassification?resourceKey=userDefined"
+    APP_DEFINITION_METER_FLOW_POST = "applicationDefinition/meterFlowClassification/MF/113"
+    APP_GROUPS_TAGS_ALL = "spPortal/applicationTags"
+    APP_GROUPS_TAGS_USER_DEFINITION = "applicationDefinition/applicationTags%s"
+    APP_GROUPS_TAGS_USER_DEFINITION_POST = "applicationDefinition/applicationTags"
+    ALLVRFZONES = "zones?allVRFZones=true"
+    ZONES_EE_ENABLE = "zones/eeEnable"
+    TEMPLATE_APP_ASSOCIATE = "template/applianceAssociation/"
+    TEMPLATE_APP_ASSOCIATE_NEPK = "template/applianceAssociation?nePk=%s"
+    APP_SYSTEM_DEPLOY_INFO = "systemInfo/system?nePk=%s?cached=false"
+    OVERLAY_SERVICE = "gms/services"
+    SCHED_TIMEZONE = "gms/scheduleTimezone"
+    ZONES = "zones?deleteDependencies=true"
+    ZONES_NEXT_ID = "zones/nextId"
+    ZONES_NEXTID = "zones/nextId"
+    STATS = "stats/aggregate/topTalkers?top=25&startTime=%s&endTime=%s&overlay=0"                                 
+    ZONES1 = "zones"
+    GET_UNDERLAY_TUNNELS = "appliance/rest?nePk=%s&url=getMultipleTunnels"
+    SET_UNDERLAY_TUNNELS = "appliance/rest?nePk=%s&url=addMultipleTunnels"
+    STA_UNDERLAY_TUNNELS = "appliance/rest?nePk=%s&url=getStateMultipleTunnels"
+    MGMT_SERVICES="appliance/rest?nePk=%s&url=mgmtServices"
+    APPLIANCE_REST_INTERFACELABELS="appliance/rest?nePk=%s&url=interfaceLabels"
+    APPLIANCE_NETWORK_INTERFACES="appliance/rest?nePk=%s&url=networkInterfaces"
+    APPLICATION_DEFINATION = "applicationDefinition/saasClassification?id=%s"
+    APPLICATION_DEFINATION_UDA = "applicationDefinition?base=saasClassification&resourceKey=userDefined"
+    PASSTHROUGH_TUNNELS = "tunnels2/passThrough?limit=%s&matchingAlias=%s&&&&&&&&&&&&&&&"
+    DSCP_OVERRIDE = "appliance/rest?nePk=%s&url=qosMaps/dscpOverride"
+    LINK_AGGREGATION = "linkAggregation/%s"
+    IDS_STATE = "ids/state"
+    IDS_CONFIG = "ids/config"
+    IDS_ALL_RULES = "ids/signatures/0/rules/search?filter=&onlywhitelisted=false"
+    IDS_IPS_RULES = "ids/signatures/rules?profile=%s&filter=%s&signatureAction=%s&classtype=%s&severity=%s&affected_products=%s&rule_category=%s"
+    IDS_SIGNATURES_PROFILES = "ids/signatures/profiles"
+    IDS_PROFILE_STATE = "ids/profilestate"
+    IDS_EVENTS = "appliance/rest?nePk=%s&url=idsips/events"
+    IDS_IPS_STATS = "appliance/rest?nePk=%s&url=idsips/stats"
+    IDS_IPS_UPDATE_SIGNATURES = "ids/updateSignatureFromPortal"
+    SECURITY_MAPS = "appliance/rest?nePk=%s&url=securityMaps"
+    SECURITY_MAPS_DELETE = "appliance/rest?nePk=%s&url=securityMaps/%s"
+    SECURITY_MAP_SETTINGS = "appliance/rest?nePk=%s&url=securityMapsSettings"
+    LINKINTIGRITYTEST_RUN = "linkIntegrityTest/run"
+    LINKINTIGRITYTEST_STATUS = "linkIntegrityTest/status?nePk=%s"
+    GET_TUNNELS = "tunnels2/getTunnelsBetweenAppliances?limit=%s&&&"
+    ADDRESS_GROUP = "ipObjects/addressGroup"
+    ADDRESS_GROUP_NAME = "ipObjects/addressGroup?name=%s"
+    ADDRESS_GROUP_DELETE = "ipObjects/addressGroup?name=%s"
+    GMS_ADDRESS_GROUP_GET = "ipObjects/addressGroup"
+    GMS_ADDRESS_GROUP_POST = "ipObjects/addressGroup"
+    GMS_ADDRESS_GROUP_DELETE = "ipObjects/addressGroup?name=%s"
+    GMS_ADDRESS_GROUP_MEMORY_CONSUMED_GET = "ipObjects/memoryConsumed?type=addressGroups"
+    GMS_BULK_ADDRESS_GROUP_POST = "ipObjects/addressGroups"
+    GMS_SERVICE_GROUP_GET = "ipObjects/serviceGroup"
+    GMS_SERVICE_GROUP_POST = "ipObjects/serviceGroup"
+    GMS_SERVICE_GROUP_DELETE = "ipObjects/serviceGroup?name=%s"
+    GMS_BULK_SERVICE_GROUP_POST = "ipObjects/serviceGroups"
+    GMS_ACL_GET = "acls?nePk=%s"
+    GMS_ACL_POST = "appliance/rest?nePk=%s&url=acls"
+    GMS_ROUTE_POLICY_GET = "routeMaps?nePk=%s"
+    GMS_ROUTE_POLICY_POST = "appliance/rest?nePk=%s&url=routeMaps"
+    GMS_QOS_POLICY_GET = "qosMaps?nePk=%s"
+    GMS_QOS_POLICY_POST = "appliance/rest?nePk=%s&url=qosMaps"
+    GMS_PHYSICAL_TUNNEL = "tunnels2/physical?limit=10&&&&&&&&&&&&&&"                               
+    GMS_TUNNEL_UNDERLAY_STATUS = "tunnels2/physical/%s?limit=1&&"
+    GMS_TUNNEL_UNDERLAY_STATUS_POST = "tunnels/physical/state"
+    GMS_TUNNEL_UNDERLAY_TUNNELS_IDS = "tunnels/physical/tunnelIds?state=&nePk=%s"
+    GMS_TUNNEL_UNDERLAY_TUNNELS_CONFIG = "tunnels/physical/config/getBatch?nePk=%s"
+    APPLIANCE_REST_NEPK_SYSTEM = "appliance/rest?nePk=%s&url=system"
+    MULTICAST_CONFIG = "multicast/config/%s?cached=true"
+    MULTICAST_ENABLE = "multicast/enable/%s?cached=true"
+    GMS_VRRP_NEPK = "vrrp?nePk=%s&cached=%s"
+    APPLIANCE_REST_NEPK_VRRP = "appliance/rest?nePk=%s&url=vrrp"
+    OVERLAYS_CONFIG_REGIONS = "gms/overlays/config/regions"
+    OVERLAYS_CONFIG = "gms/overlays/config/"
+    OVERLAYS_CONFIG_WITH_ID = "gms/overlays/config/%s"
+    NETFLOW_APPLIANCE = "netFlow?nePk=%s&cached=true"
+    UISETTINGS = "uiSettings"
+    PROGRESSALL = "orchestration/progress/all"
+    AUDITLOG = "action?startTime=%s&endTime=%s&limit=500&logLevel=0&&"
+    AUDITLOG1 = "action?startTime=%s&endTime=%s&limit=1000&logLevel=0&&"
+    IKELESSCONFIG = "ikeless/config"
+    IKELESSHISTORY = "ikeless/seedHistory"
+    IKELESSSEEDSTATUS = "ikeless/seedStatus"
+    SCHEDULEDJOBS2 = "gms/job?jobCategory=%s&"
+    VRF = "vrf/config"
+    VRF_ENABLE = "vrf/config/enable"
+    VRF_SEGMENTS = "vrf/config/segments"
+    VRF_DNAT = "vrf/config/maps?srcSegmentId=%s"
+    VRF_SNAT = "vrf/config/snatMaps"
+    VRF_ZONES_MAP = "zones/vrfZonesMap"
+    VRF_SECURITY_POLICY_MAP = "vrf/config/securityPolicies?map=%s"
+    GMS_SECURITY_SETTINGS = "security/advancedSettings"
+    BGP_CONFIG_VRF = "vxoaChannel/%s/rest/json/bgp/config/vrfs/%s/system"
+    VRF_SEGMENTS_ID = "vrf/config/segments?id=%s"
+    VRF_ZONES = "zones?allVRFZones=true"
+    VRF_SEGMENTS_Overlays = "vrf/config/segOverlay?_"
+    VRF_Overlay_seg = "vrf/config/segOverlay"	
+    SHELL_ACCESS_SETTING = "appliance/rest?nePk=%s&url=shell/shellAccessSetting"
+    TCPDUMP_STATUS = "tcpdump/status?nePk=%s"
+    BUILT_IN_POLICY = "saMap?nePk=%s"
+    APPLIANCE_LINK_BONDING = "appliance/rest?nePk=%s&url=virtualif/linkBonding/config"
+    STATS_COLLECTOR_ENABLE_ADVANCE = "statsCollector/enableAdvanceStatsCollection"
+    STATS_COLLECTOR_DISABLE_LEGACY = "statsCollector/disableLegacyStatsCollection"
+    STATS_COLLECTOR_CONFIG = "statsCollector/config"
+    STATS_COLLECTOR_STATUS = "statsCollector/status"
+    STATS_COLLECTOR_MIGRATION_STATUS = "statsCollector/migrationStatus"
+    STATS_COLLECTOR_UNSUPPORTED_APPLIANCES = "statsCollector/unsupportedAppliances"
+    STATS_COLLECTOR_MAX_APPLIANCES = "statsCollector/maxAppliances"
+    STATS_COLLECTOR_REACHABLE_DEP_ID = "statsCollector/reachable/%s"    #deploymentID
+    STATS_COLLECTOR_SIGNING_KEY_PUBLIC = "statsCollector/signingKey/public"
+    LOGGING = "logging?nePk=%s"
+    VRF_SEGMENT_ZONES_MAP = "zones/vrfSegmentZonesMap"
+    PROTECTION_PROFILE = "appliance/rest?nePk=%s&url=security/ddos/protectionProfile"
+    ScheduledJobs2 = "gms/job?id=%s"
+    BGP_CONFIG_GLOBAL = "bgp/config/system/global"
+    OSPF_CONFIG_VRF = "vxoaChannel/%s/rest/json/ospf/config/vrfs/%s/system"
+
+def createGmsRestSession():
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + GmsRestURL.AUTHENTICATION_LOGIN
+    data = json.dumps({"user": host["login"], "password": host["password"]}).encode('utf-8')
+    request = urllib.request.Request(url, data, {'Content-Type': 'application/json'})
+    response = urllib.request.urlopen(request)
+    # cookie = response.info().dict['set-cookie']
+    cookie = ""
+    for item in response.headers.items():
+        if "Set-Cookie" in item:
+            cookie = cookie + "," + item[1]
+    if 'orchCsrfToken' in cookie:
+        orch_csrf_token = re.findall(r'orchCsrfToken=.*?;', cookie)[0]
+        gms_session_id = re.findall(r'(gmsSessionID=.*?);', cookie)[0]
+        cookie = orch_csrf_token + gms_session_id
+    logger.info("Login to GMS Rest. Cookie: %s" % cookie)
+    return cookie
+
+
+def closeGmsRestSession(cookie):
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + GmsRestURL.AUTHENTICATION_LOGOUT
+    request = urllib.request.Request(url)
+    request.add_header('Cookie', cookie)
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+        request.add_header('Content-Type', 'application/json; charset=utf-8')
+    response = urllib.request.urlopen(request)
+    logger.info("Logout GMS Rest.")
+
+
+def getGmsRestSession(tail_url):
+    global GMS_CURRENT_VERSION
+    if not GMS_CURRENT_VERSION:
+        getGmsVersion()
+    logger.info("GMS version is: %s" % GMS_CURRENT_VERSION['current'])
+    cookie = createGmsRestSession()
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + tail_url
+    logger.info("Get data from GMS Rest. URL:%s. Cookie:%s." % (url, cookie))
+    request = urllib.request.Request(url)
+    request.add_header('Cookie', cookie)
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+        request.add_header('Content-Type', 'application/json; charset=utf-8')
+    response = urllib.request.urlopen(request)
+    results = json.loads(response.read().decode())
+    closeGmsRestSession(cookie)
+    return results
+
+def getGmsVersion():
+    cookie = createGmsRestSession()
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + GmsRestURL.GMS_VERSIONS
+    logger.info("Get data from GMS Rest. URL:%s. Cookie:%s." % (url, cookie))
+    request = urllib.request.Request(url)
+    request.add_header('Cookie', cookie)
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+    response = urllib.request.urlopen(request)
+    global GMS_CURRENT_VERSION
+    GMS_CURRENT_VERSION = json.loads(response.read())
+    closeGmsRestSession(cookie)
+
+def postGmsRestSession(tail_url, post_data):
+    cookie = createGmsRestSession()
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + tail_url
+    data = json.dumps(post_data).encode("utf-8")
+    logger.info("Post data to GMS Rest. URL:%s. Cookie:%s. Data:%s." % (url, cookie, data))
+    request = urllib.request.Request(url, data, {'Content-Type': 'application/json', 'Cookie': cookie})
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+        request.add_header('Content-Type', 'application/json; charset=utf-8')
+    response = urllib.request.urlopen(request)
+    response_read = response.read().decode()
+    try:
+        results = json.loads(response_read)
+        logging.info(" here is try... ")
+    except Exception as e:
+        logging.info(" except after json.load ... ")
+        results = ""
+    closeGmsRestSession(cookie)
+    return results
+
+
+def putGmsRestSession(tail_url, put_data):
+    cookie = createGmsRestSession()
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + tail_url
+    data = json.dumps(put_data).encode("utf-8")
+    logger.info("Put data to GMS Rest. URL:%s. Cookie:%s. Data:%s." % (url, cookie, data))
+    request = urllib.request.Request(url, data, {'Content-Type': 'application/json', 'Cookie': cookie})
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+        request.add_header('Content-Type', 'application/json; charset=utf-8')
+    request.get_method = lambda: 'PUT'
+    response = urllib.request.urlopen(request)
+    closeGmsRestSession(cookie)
+
+
+def deleteGmsRestSession(tail_url):
+    cookie = createGmsRestSession()
+    host = GmsTestGlobals.getGMSHost()
+    if host['mgmt_addr'] == '0.0.0.0':
+        tbparams = GmsTestGlobals.getTestbed()
+        host['mgmt_addr'] = tbparams.testbed['parameters']['orchestrator']
+    url = "https://" + host['mgmt_addr'] + "/gms/rest/" + tail_url
+    logger.info("Delete data from GMS Rest. URL:%s. Cookie:%s." % (url, cookie))
+    request = urllib.request.Request(url)
+    request.add_header('Cookie', cookie)
+    if 'orchCsrfToken' in cookie:
+        x_xsrf_token = re.findall(r'orchCsrfToken=(.*?);', cookie)[0]
+        request.add_header('X-XSRF-Token', x_xsrf_token)
+        request.add_header('Content-Type', 'application/json; charset=utf-8')
+    request.get_method = lambda: 'DELETE'
+    response = urllib.request.urlopen(request)
+    closeGmsRestSession(cookie)
+
+
+def doJsonSQL(sql, sqltype="select"):
+    """
+    gets sql result on GMS server's database.
+    sqltype : "select" or "execute"
+    sql : the SQL to be eexcuted
+    return: when sqltype is "select", it returns a list of records.
+            when sqltype is "execute", it returns the number of affected records
+    """
+    return postGmsRestSession(GmsRestURL.SQLEXECUTION, {"type": sqltype, "sql": sql})
+
+
+class GmsRest(object):
+    ###########################################
+    #
+    #         Interface Labels Rest Apis
+    #
+    ###########################################
+    def getWANLabels(self, namekey=True):
+        """
+        return a dict of wan labels:
+        namekey=True : {"MPLS":"1","Internet":"2","LTE":"3"}
+        namekey=False: {"1":"MPLS","2":"Internet","3":"LTE"}
+        """
+        results = {}
+        rest = getGmsRestSession(GmsRestURL.GMS_INTERFACELABELS)
+        for label in rest['wan']:
+            if rest['wan'][label]['active']:
+                if namekey:
+                    results[rest['wan'][label]['name']] = label
+                else:
+                    results[label] = rest['wan'][label]['name']
+        return results
+
+    def getLANLabels(self, namekey=True):
+        """
+        return a dict of lan labels:
+        namekey=True : {"Voice":"4","Data":"5"}
+        namekey=False: {"4":"Voice","5":"Data"}
+        """
+        results = {}
+        rest = getGmsRestSession(GmsRestURL.GMS_INTERFACELABELS)
+        for label in rest['lan']:
+            if rest['lan'][label]['active']:
+                if namekey:
+                    results[rest['lan'][label]['name']] = label
+                else:
+                    results[label] = rest['lan'][label]['name']
+        return results
+
+    def pushLabels(self, nepk=None):
+        """
+        Push the active interface labels on Orchestrator to appliance
+        nepk: Appliance primary key
+              None, push to all appliances
+        """
+        if nepk == None:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+        else:
+            nepks = [nepk]
+        for n in nepks:
+            postGmsRestSession(GmsRestURL.INTERFACELABELS_NEPK % n, {})
+
+    def changeInterfaceLabel(self, cur_setting, label_cfg, new_wan_label=None, new_lan_label=None):
+        labels_dict = self.getLANLabels()
+        wan_labels = self.getWANLabels()
+        labels_dict.update(wan_labels)
+        if cur_setting['sysConfig']['mode'] == 'bridge':
+            for cfg in label_cfg:
+                cur_setting['modeIfs'][0]["applianceIPs"][0]["brifs"][cfg]["label"] = labels_dict[labe_cfg[cfg]]
+        if cur_setting['sysConfig']['mode'] == 'router':
+            for mif in cur_setting['modeIfs']:
+                if mif['ifName'] in list(label_cfg.keys()):
+                    if label_cfg[mif['ifName']] == 'None':
+                        mif['applianceIPs'][0]['label'] = '0'
+                    else:
+                        mif['applianceIPs'][0]['label'] = labels_dict[label_cfg[mif['ifName']]]
+        return cur_setting
+
+    def renameInterfaceLabels(self, exp_labels=None):
+        exp_labels = ['MPLS', 'Internet', 'LTE', 'Voice', 'Data'] if exp_labels == None else exp_labels
+        act_labels = list(self.getWANLabels().keys()) + list(self.getLANLabels().keys())
+        if sorted(exp_labels) != sorted(act_labels):
+            set_labels = {'wan': {}, 'lan': {}}
+            for i, label in enumerate(exp_labels):
+                interface = 'wan' if i <= 2 else 'lan'
+                set_labels[interface].update({str(i + 1): {'name': label, 'active': True}})
+            postGmsRestSession(GmsRestURL.GMS_INTERFACELABELS, set_labels)
+            self.pushLabels()
+
+    ###########################################
+    #
+    #         Overlay Rest Apis
+    #
+    ###########################################
+    def addOverlay(self, data):
+        """
+        Add an overlay
+        data: a dict, e.g. {"name": "test", "match": {"interfaceLabel": "4"}, "wanPorts": {"primary": ["1"],"backup": ["2"]},
+                            "tunnelUsagePolicy": {"1": {"condition": 1,"links": ["1-1"]},"2": {"condition": 2,"links": ["1-1"]},
+                                                  "3": {"condition": 1,"links": ["2-2"]},"4": {"condition": 2,"links": ["2-2"]}}}
+              set name as "test", lan interface label as "Voice"(4), primary wan interface label as "MPLS"(1), backup wan interface label as "Internet"(2)
+        return: id of the ovelay
+
+        """
+        def_data = {'name': data['name'],  # overlay name
+                    'topology': {'topologyType': 1, 'hubs': []},  # topologyType: Mesh:1 ; Hub and Spoke:2
+                    'match': {'interfaceLabel': '4'},  # interfaceLabel - label id; acl - acl name
+                    'brownoutThresholds': {'loss': 0, 'latency': 0, 'jitter': 0},
+                    'wanPorts': {'primary': [], 'backup': []},  # label id
+                    'useBackupOnBrownout': False,  # Blackout:False ; Brownout:True
+                    'crossConnect': False,
+                    'bondingPolicy': 1,  # High availability:1 ; High quality:2 ; High throughput:3 ; High efficiency:4
+                    'overlayFallbackOption': 3,  # Pass Through:1 ; Pass Through Unshaped:2 ; Drop:3
+                    'trafficClass': '1',
+                    'boostTraffic': False,
+                    'internetPolicy': {}
+                    }
+        for key, d in list(data.items()):
+            def_data[key] = d
+        logging.info(def_data)
+        id = postGmsRestSession(GmsRestURL.GMS_OVERLAYS_CONFIG, def_data)
+        return id
+
+    def getOverlays(self, id=None):
+        """
+        Get overlay(s)
+        id: id of the overlay, return: a dict
+            None, return: a list of overlays dict
+        """
+        if id == None:
+            results = getGmsRestSession(GmsRestURL.GMS_OVERLAYS_CONFIG)
+        else:
+            results = getGmsRestSession(GmsRestURL.GMS_OVERLAYS_CONFIG_ID % id)
+        return results
+
+    def updateOverlay(self, id, data):
+        """
+        Update an overlay
+        id: id of the overlay
+        data: a dict
+        """
+        curData = self.getOverlays(id)[0]
+        for key, d in list(data.items()):
+            curData[key] = d
+        putGmsRestSession(GmsRestURL.GMS_OVERLAYS_CONFIG_ID % id, curData)
+
+    def delOverlays(self, id=None):
+        """
+        Delete overlay(s)
+        id: id of the overlay, delete the specific overlay
+            None, delete all existing overlays
+        """
+        if id == None:
+            ols = self.getOverlays()
+            ids = [x['id'] for x in ols]
+        else:
+            ids = [id]
+        for i in ids:
+            deleteGmsRestSession(GmsRestURL.GMS_OVERLAYS_CONFIG_ID % i)
+
+    def setOverlayManager(self, mode=0):
+        if mode:
+            enabl = True
+        else:
+            enabl = False
+
+        data = {"enable": enabl, "autoReclassifyValues": 60, "resetAllFlows": False,
+                "tunnelMode": "", "ipsecPresharedKey": "", "pollingInterval": 300}
+        url = GmsRestURL.GMS_OVERLAYS_MANAGER_SETTINGS
+        postGmsRestSession(url, data)
+
+    def setIpslaRuleOrchestration(self, status=False):
+        cur_cfg = getGmsRestSession(GmsRestURL.GMS_OVERLAYS_MANAGER_SETTINGS)
+        cur_cfg['enableIpslaRuleOrchestration'] = status
+        postGmsRestSession(GmsRestURL.GMS_OVERLAYS_MANAGER_SETTINGS, cur_cfg)
+
+    ###########################################
+    #
+    #         Apply Overlays Rest Apis
+    #
+    ###########################################
+    def addApplyOverlays(self, nepk=None, overlayid=None):
+        """
+        Add an Apply overlay
+        overlayid is str or None
+        nepk is str or None
+        """
+        if nepk == None:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+        else:
+            nepks = nepk if isinstance(nepk, list) else [nepk]
+
+        if overlayid == None:
+            ols = self.getOverlays()
+            ids = [x['id'] for x in ols]
+            overlay_data = [{"nePk": x, "overlayId": y} for x in nepks for y in ids]
+        else:
+            overlay_data = [{"nePk": x, "overlayId": overlayid} for x in nepks]
+        postGmsRestSession(GmsRestURL.GMS_OVERLAYS_ASSOCIATION, overlay_data)
+
+    def getApplyOverlays(self):
+        """
+        Get Apply overlay(s)
+        """
+        results = getGmsRestSession(GmsRestURL.GMS_OVERLAYS_ASSOCIATION)
+        return results
+
+    def removeApplyOverlay(self, nepk=None, overlayid=None):
+        """
+        Delete Apply overlay(s)
+        overlayid is str or None
+        nepk is str 0r None
+        """
+        if overlayid == None and nepk == None:
+            overlays_dic = self.getApplyOverlays()
+            for key in list(overlays_dic.keys()):
+                for nepk in overlays_dic[key]:
+                    deleteGmsRestSession(GmsRestURL.GMS_OVERLAYS_ASSOCIATION_ID_NEPK % (key, nepk))
+        else:
+            deleteGmsRestSession(GmsRestURL.GMS_OVERLAYS_ASSOCIATION_ID_NEPK % (overlayid, nepk))
+        time.sleep(10)
+
+    ###########################################
+    #
+    #         Deployment Profiles Rest Apis
+    #
+    ###########################################
+    def getDeploymentProfiles(self, name):
+        profile = [x for x in getGmsRestSession(GmsRestURL.PORTPROFILES_CONFIG) if x['name'] == name][0]
+        wanlabels = self.getWANLabels(namekey=False)
+        lanlabels = self.getLANLabels(namekey=False)
+        wanlabels[''] = 'None'
+        lanlabels[''] = 'None'
+        hdn_map = {'0': 'Allow All', '1': 'Harden', '2': 'Stateful'}
+        nat_map = {'auto': True, 'none': False}
+        results = []
+        if profile['config']['sysConfig']['mode'] == 'bridge':
+            for ifs in profile['config']['modeIfs']:
+                if_entry = []
+                for ips in ifs['applianceIPs']:
+                    vlan = ips['vlan'] if 'vlan' in ips else ''
+                    for key in ips['brifs']:
+                        if ips['brifs'][key]['lanSide']:
+                            lan_label = lanlabels[ips['brifs'][key]['label']]
+                            lanif = key
+                        if ips['brifs'][key]['wanSide']:
+                            wan_label = wanlabels[ips['brifs'][key]['label']]
+                            wanif = key
+                            hdn = hdn_map[ips['brifs'][key]['harden']]
+                            nat = ips['brifs'][key]['behindNAT']
+                            if nat in list(nat_map.keys()): nat = nat_map[ips['brifs'][key]['behindNAT']]
+                    if_entry.append([lanif, lan_label, vlan, wan_label, hdn, nat, wanif])
+                results.append(if_entry)
+        elif profile['config']['sysConfig']['useMgmt0']:
+            results.append(wanlabels[profile['config']['modeIfs'][0]['applianceIPs'][0]['label']])
+            results.append(nat_map[profile['config']['modeIfs'][0]['applianceIPs'][0]['behindNAT']])
+        else:
+            lan_side = []
+            wan_side = []
+            for ifs in profile['config']['modeIfs']:
+                for ips in ifs['applianceIPs']:
+                    ifname = ifs['ifName']
+                    vlan = str(ips['vlan']) if 'vlan' in ips else ''
+                    if 'wanSide' in ips and ips['wanSide']:
+                        label = wanlabels[ips['label']]
+                        hdn = hdn_map[ips['harden']]
+                        nat = ips['behindNAT']
+                        if nat in list(nat_map.keys()): nat = nat_map[ips['behindNAT']]
+                        wan_side.append([ifname, vlan, label, hdn, nat])
+                    else:
+                        label = lanlabels[ips['label']]
+                        lan_side.append([ifname, vlan, label])
+            results = [lan_side, wan_side]
+        return results
+
+    def delDeploymentProfile(self):
+        """
+        Delete deploymentprofile(s)
+        idname: id of the deployment profile
+        """
+        idname = [x['id'] for x in getGmsRestSession(GmsRestURL.PORTPROFILES_CONFIG)]
+        logger.info("get the idname: %s" % idname)
+        for i in idname:
+            deleteGmsRestSession(GmsRestURL.PORTPROFILES_CONFIG_ID % i)
+
+    def addDeploymentProfile(self, name, config=None):
+        if config:
+            cfg = config
+        else:
+            cfg = {"sysConfig": {"mode": "router", "bonding": False, "tenG": False, "maxBW": "", "maxInBW": "",
+                                 "useMgmt0": False, "propagateLinkDown": False, "singleBridge": False, "inline": True,
+                                 "license": {"ecPlus": False, "ecBoost": False, "ecBoostBW": ""}}, "modeIfs": [
+                {"devNum": "rtr0", "ifName": "lan0", "applianceIPs": [
+                    {"ip": "", "mask": "", "vlan": "", "subif": None, "wanNexthop": "", "wanSide": False,
+                     "lanSide": True, "dhcp": False, "harden": 0, "behindNAT": "none", "label": "",
+                     "maxBW": {"inbound": "", "outbound": ""}, "dhcpd": {"type": "", "server": {"prefix": "", "mask": 0,
+                                                                                                "startOffset": 0,
+                                                                                                "endOffset": 0,
+                                                                                                "ipStart": "",
+                                                                                                "ipEnd": "",
+                                                                                                "defGwEnable": False,
+                                                                                                "gw": [""], "dns": [],
+                                                                                                "ntpd": [],
+                                                                                                "netbios": [],
+                                                                                                "netbiosNodeType": "",
+                                                                                                "maxLease": 0,
+                                                                                                "defaultLease": 0,
+                                                                                                "options": {},
+                                                                                                "host": {}},
+                                                                         "relay": {"dhcpserver": [""],
+                                                                                   "option82": False,
+                                                                                   "option82_policy": ""}}}]},
+                {"devNum": "rtr1", "ifName": "wan0", "applianceIPs": [
+                    {"ip": "", "mask": "", "vlan": "", "subif": None, "wanNexthop": "", "wanSide": True,
+                     "lanSide": False, "dhcp": False, "harden": 1, "behindNAT": "none", "label": "",
+                     "maxBW": {"inbound": "", "outbound": ""}, "dhcpd": {"type": "", "server": {"prefix": "", "mask": 0,
+                                                                                                "startOffset": 0,
+                                                                                                "endOffset": 0,
+                                                                                                "ipStart": "",
+                                                                                                "ipEnd": "",
+                                                                                                "defGwEnable": False,
+                                                                                                "gw": [""], "dns": [],
+                                                                                                "ntpd": [],
+                                                                                                "netbios": [],
+                                                                                                "netbiosNodeType": "",
+                                                                                                "maxLease": 0,
+                                                                                                "defaultLease": 0,
+                                                                                                "options": {},
+                                                                                                "host": {}},
+                                                                         "relay": {"dhcpserver": [""],
+                                                                                   "option82": False,
+                                                                                   "option82_policy": ""}}}]}],
+                   "dpRoutes": []}
+        postGmsRestSession(GmsRestURL.PORTPROFILES_CONFIG, {"id": "", "name": name, "config": cfg})
+
+    ###########################################
+    #
+    #         Tunnel groups Rest Apis
+    #
+    ###########################################
+    def removeApplyTunnelGroups(self, nepk=None, tgid=None):
+        if tgid == None and nepk == None:
+            tg_dic = getGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION)
+            for key in list(tg_dic.keys()):
+                for nepk in tg_dic[key]:
+                    deleteGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION_ID_NEPK % (key, nepk))
+        else:
+            deleteGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION_ID_NEPK % (tgid, nepk))
+        time.sleep(10)
+
+    def addApplyTunnelGroups(self, nepk=None, tgid=None):
+        if tgid == None and nepk == None:
+            tg_dic = getGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION)
+            for key in list(tg_dic.keys()):
+                for nepk in tg_dic[key]:
+                    postGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION_ID_NEPK % (key, nepk))
+        else:
+            postGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ASSOCIATION_ID_NEPK % (tgid, nepk))
+        time.sleep(10)
+
+    def delTunnelGroups(self, tgid=None):
+        if tgid == None:
+            ids = [x['id'] for x in getGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS)]
+        else:
+            ids = [tgid]
+        for i in ids:
+            deleteGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS_ID % i)
+
+    def addTunnelGroup(self, data):
+        """
+        Add a tunnel group
+        data: a dict, e.g.
+            data = { "name": "",
+                "topology": {"topologyType": 1,"hubs": []},
+                "crossConnect": False,
+                "useAllAvailableInterfaces": False,
+                "wanPorts": ["1","2"]}
+        return: id of the ovelay
+        """
+        def_data = {'name': data['name'],
+                    'topology': {'topologyType': 1, 'hubs': []}, 'crossConnect': False,
+                    'useAllAvailableInterfaces': False, 'wanPorts': ["1", "2"]}
+        # set def_data with data
+        for key, d in list(data.items()):
+            def_data[key] = d
+        postGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS, def_data)
+        tgList = getGmsRestSession(GmsRestURL.GMS_TUNNEL_GROUPS)
+        return tgList[0]['id']
+
+    ###########################################
+    #
+    #         Upgrade Appliance Rest Apis
+    #
+    ###########################################
+    def upgradeAppliances(self, version, ne_list=None, url=False):
+        if ne_list:
+            nepks = ne_list
+        else:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+        if url:
+            image = "http://<lab:ip_0494>/builds/latest/image-" + version + ".img"
+        else:
+            image = 'image-%s.img' % version
+        data = {'neList': nepks, 'installOption': 'install_reboot', 'imageName': image, 'version': version,
+                'fromPortal': False, "usingUrl": url}
+        task = postGmsRestSession(GmsRestURL.UPGRADEAPPLIANCES, data)
+        logger.info("Upgrade task: %s" % task)
+        i = 0
+        while i < 20:
+            time.sleep(60)
+            info = getGmsRestSession(GmsRestURL.ACTION_STATUS % '?key=' + task['clientKey'])
+            logger.info("Upgrade status info: %s" % info)
+            completeApps = [x for x in info if x['completionStatus']]
+            if len(completeApps) >= len(nepks):
+                logger.info("All %s appliances upgraded" % len(nepks))
+                break
+            i += 1
+        return i < 20
+
+    # use GMS rest API to send appliance Rest API command
+    def switchAppliancesImageByUrl(self, ne_list=None):
+        imageVersion = []
+        if ne_list:
+            nepks = ne_list
+        else:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+
+        # get appliance next_boot partition, switch and reboot
+        for nepk in nepks:  # APPLIANCE_URL = "/appliance/%s/%s"
+            url = "softwareVersions"
+            task = getGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url))
+            for tA in task:
+                if tA['active'] == False:
+                    imageVersion.append(tA['build_version'])
+                    partitionId = tA['partition']
+            url = "switchPartition/%s" % partitionId
+            data = {}
+            task = postGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url), data)
+
+            if 0:
+                # Reset the appliance
+                url = "reboot"
+                data = {"clear_nm": True, "delay": 1, "empty_db": False,
+                        "empty_db_err": False, "next_partition": False,
+                        "reboot_type": "Normal", "save_db": False,
+                        "applyBeforeReboot": {"hostname": ""}
+                        }
+                task = postGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url), data)
+            else:
+                task = self.rebootApplianceByUrl(nepk)
+        logger.info("Upgrade task: %s" % task)
+        # Fixme EK, bug returning final not the initial version
+        return imageVersion
+
+    def rebootApplianceByUrl(self, nepk):
+        # Reset the appliance
+        url = "reboot"
+        data = {"clear_nm": True, "delay": 1, "empty_db": False,
+                "empty_db_err": False, "next_partition": False,
+                "reboot_type": "Normal", "save_db": False,
+                "applyBeforeReboot": {"hostname": ""}
+                }
+        task = postGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url), data)
+        return task
+
+    def appliancePortalStatus(self, ne_list=None):
+
+        portalKey = []
+        if ne_list:
+            nepks = ne_list
+        else:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+
+        # get appliance next_boot partition, switch and reboot
+        for nepk in nepks:  # APPLIANCE_URL = "/appliance/%s/%s"
+            url = "spPortal/status"
+            try:
+                task = getGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url))
+                if len(task['portalReachability']) > 1:
+                    for tA in task:
+                        portalKey.append(tA['uuid'])
+            except:
+                logger.info("Appliance %s not up yet" % nepk)
+                pass
+        return portalKey
+
+    def getApplianceAlarmById(self, nepk):
+        # nepk is list of appliance IDs
+        data = {"nePks": [nepk]}
+        alarms = postGmsRestSession(GmsRestURL.APPLIANCE_ALARM_ACTIVE_MAX5, data)
+        return alarms
+
+    ###########################################
+    #
+    #         Flows Rest Apis
+    #
+    ###########################################
+    def getAllApplianceFlows(self):
+
+        appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+        nepks = [x['nePk'] for x in appliances]
+        hNames = [x['hostName'] for x in appliances]
+        for nepk, hname in zip(nepks, hNames):
+            af1 = getGmsRestSession(GmsRestURL.FLOW % nepk)
+            logger.info("Flow stats for %s: %s" % (hname, af1))
+        return
+
+    def getApplianceFlows(self, nepk):
+        af1 = getGmsRestSession(GmsRestURL.FLOW % nepk)
+        return af1
+
+
+
+    def resetApplianceFlows(self, nepk, fId):
+        data = {"spIds": [fId]}
+        postGmsRestSession(GmsRestURL.FLOW_RESET % nepk, data)
+
+    def getAppliancesNepk(self, hName):
+        appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+        for app in appliances:
+            if app['hostName'] == hName:
+                nepk = app['nePk']
+        return nepk
+
+    def getAllApplianceImageVersions(self):
+        imageVersion = []
+        appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+        hNames = [x['hostName'] for x in appliances]
+        nepks = [x['nePk'] for x in appliances]
+        for nepk, hname in zip(nepks, hNames):
+            iVer = getGmsRestSession(GmsRestURL.APPLIANCE_SW_VERSION % (nepk, False))
+            # app['hostName']
+            for iV in iVer:
+                if iV['active'] == True:
+                    imageVersion.append(iV['build_version'])
+            logger.info("Image stats for %s: %s" % (hname, iVer))
+        return imageVersion
+
+    def waitForApplianceBackOnline(self, totalHosts, ne_list=None):
+        imageVersion = []
+        i = 0
+        while i < 20:
+            dCnt = 0
+            time.sleep(60)
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+            # get appliance next_boot partition, switch and reboot
+            for nepk in nepks:  # APPLIANCE_URL = "/appliance/%s/%s"
+                url = "hello"
+                try:
+                    task = getGmsRestSession(GmsRestURL.APPLIANCE_URL % (nepk, url))
+                    if len(task['hostname']) > 1:
+                        logger.info("Appliance %s id up" % nepk)
+                        dCnt += 1
+                except:
+                    logger.info("Appliance %s not up yet" % nepk)
+                    pass
+            if dCnt >= totalHosts:
+                logger.info("All %s appliances upgraded" % totalHosts)
+                break
+            logger.info("Wait 60 sec and check again")
+            i += 1
+
+
+
+
+    def resyncAppliances(self, ne_list=None):
+        if ne_list:
+            nepks = ne_list
+        else:
+            appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+            nepks = [x['nePk'] for x in appliances]
+        data = {"ids": [nepks]}
+        task = postGmsRestSession(GmsRestURL.APPLIANCE_RESYNC, data)
+        logger.info("Resync task: %s" % task)
+        i = 0
+        dCnt = 0
+        totalApps = len(nepks)
+        while i < 20:
+            time.sleep(60)
+            info = getGmsRestSession(GmsRestURL.ACTION_STATUS % '?key=' + task['clientKey'])
+            logger.info("Upgrade info: %s" % info)
+            for inst in info:
+                if inst['completionStatus']:
+                    dCnt += 1
+            if dCnt >= totalApps:
+                logger.info("All %s appliances upgraded" % totalApps)
+                break
+            i += 1
+        return i < 20
+
+    ###########################################
+    #
+    #         Subnets Rest Apis
+    #
+    ###########################################
+    # subnet=<lab:ip_0043>/24
+    # local, advert, exclude=true or false
+    # metric=interger 0 to 666
+    def setApplianceSubnet(self, nepk, subnet, local, advert, exclude, metric, comment="Added by Selenium"):
+        data = {"ipv4": {
+            subnet: {"local": local, "advert": advert, "exclude": exclude, "metric": metric, "comment": comment}}}
+        postGmsRestSession(GmsRestURL.SUBNET_CONFIG % nepk, data)
+
+    # local, auto = true or false
+    def setApplianceGlobalSubnets(self, nepk, use, local):
+        data = {"auto_subnet": {"self": use, "add_local": local}}
+        postGmsRestSession(GmsRestURL.SUBNETS_OPTIONS % nepk, data)
+
+    ##########################################
+    #
+    # Template groups APIs
+    #
+    ##########################################
+    @staticmethod
+    def clearAllTemplate():
+        cur_temps = getGmsRestSession(GmsRestURL.TEMPLATE_APP_ASSOCIATE)
+        for app_temp in list(cur_temps.keys()):
+            if cur_temps[app_temp] != []:
+                postGmsRestSession(GmsRestURL.TEMPLATE_APP_ASSOCIATE + app_temp, {"templateIds": []})
+
+    @staticmethod
+    def applyDefaultTemplate():
+        cur_temps = getGmsRestSession(GmsRestURL.TEMPLATE_APP_ASSOCIATE)
+        for app_temp in list(cur_temps.keys()):
+            detail_url = GmsRestURL.TEMPLATE_APP_ASSOCIATE + app_temp
+            if cur_temps[app_temp] != []:
+                postGmsRestSession(detail_url, {"templateIds": []})
+            postGmsRestSession(detail_url, {"templateIds": ["Default Template Group"]})
+
+    ##########################################
+    #
+    # Remote Authentication
+    #
+    ##########################################
+    def removeAllAuthentication(self):
+        auth = getGmsRestSession(GmsRestURL.GMS_REMOTE_AUTH)
+        if 'RADIUS' in auth:
+            deleteGmsRestSession(GmsRestURL.GMS_REMOTE_AUTH + '/RADIUS')
+        if 'TACACS+' in auth:
+            deleteGmsRestSession(GmsRestURL.GMS_REMOTE_AUTH + '/TACACS+')
+        for oid in auth['OAuth']:
+            deleteGmsRestSession(GmsRestURL.GMS_REMOTE_AUTH + '/OAuth/' + oid)
+
+    ##########################################
+    #
+    # RBAC
+    #
+    ##########################################
+    def removeAllRbac(self):
+        rbac_asgn = getGmsRestSession(GmsRestURL.RBAC_ASSIGNMENT)
+        for asgn in rbac_asgn:
+            deleteGmsRestSession(GmsRestURL.RBAC_ASSIGNMENT + '/' + asgn['username'])
+        rbac_asset = getGmsRestSession(GmsRestURL.RBAC_ASSET)
+        for asset in rbac_asset:
+            deleteGmsRestSession(GmsRestURL.RBAC_ASSET + '/' + asset)
+        rbac_role = getGmsRestSession(GmsRestURL.RBAC_ROLE)
+        for role in rbac_role:
+            deleteGmsRestSession(GmsRestURL.RBAC_ROLE + '/' + role)
+

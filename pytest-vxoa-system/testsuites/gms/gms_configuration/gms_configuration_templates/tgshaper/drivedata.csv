@@ -1,0 +1,12 @@
+checkbox,Templates
+viewmenu,Tabs
+tree_root,Ecorg Systems
+default_Temp_group,Default Template Group
+templates,Optimization Map,Preposition,Shaper,Threshold Crossing Alert,User Defined Apps,Web Configuration
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Close,Apply,Delete
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+web_max_session_default_value,10
+shaper_ID1_priority_default_value,5
+preposition_max_clients_default_value,5
+success_prompt,Shaper settings applied successfully.
+monitor_user,monuser,monuser

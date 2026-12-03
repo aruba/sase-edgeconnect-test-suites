@@ -1,0 +1,83 @@
+help_content,xpath,//*[@role="tablist"]/div
+help_link,xpath,//*[@role="tablist"]
+
+# login.py
+input_username,name,user_name
+input_password,name,user_password
+button_login,name,login
+text_login_banner,id,view_banner
+text_banner_user,id,headerUser
+
+# logout.py
+text_login_msg,class name,loginMsg
+link_logout,link text,[logout]
+
+# system date time
+text_sys_date_time,id,headerDateTime
+
+#   saveChanges
+button_savechange,id,headerSaveChanges
+dialog_waiting,id,waitingDialog
+
+#confnat.py
+nat_rule_sum,xpath,//*[@id="AdvancedSettingsContent"]/div[2]
+
+# Shaper
+table_tc,xpath,//table[@id='TC_table']//tbody
+button_apply_shaper,xpath,//form[@id='form1']//button[@type='submit']
+button_cancel_shaper,xpath,//form[@id='form1']//button[@type='reset']
+link_restore_default_shaper,link text,Restore Defaults
+link_QoS_Policy_shaper,link text,View QoS Policy
+table_TC_shaper,xpath,//*[@id="TC_table"]/tbody
+link_switch_kbps,id,kbps
+link_switch_mbps,id,mbps
+max_wan_bw_shaper,id,wanbandwidth
+status_message_shaper,id,globalMsg
+passthrough_max_shaper,name,ko_unique_62
+passthrough_min_shaper,name,ko_unique_63
+text_max_wan_bw_shaper,xpath,//*[@id="form1"]/div/i
+text_passthrough_max_shaper,id,passthrough_max
+text_passthrough_min_shaper,id,passthrough_min
+status_message,id,globalMsg
+shaper_failure_msg,id,failureMessage
+
+# Current Flows
+currflow_detail_dlg,id,flowDetails
+currflow_diagnose_flow_alert,id,flowCorrectionDlg
+
+# data dashboard
+dashbrd_chart_title,xpath,//div[@class='widgetTitle']
+dashbrd_flow_data,xpath,//table[@id='top_flows_table']/tbody
+dashbrd_flow_hdr,xpath,//table[@id='top_flows_table']/thead/tr
+dashbrd_view_type,xpath,//div[@id='radioViewTypes']/label
+dashbrd_time_period,xpath,//div[@id='radioTimePeriods']/label
+dashbrd_app_list,xpath,//div[@id='velocity-apps-list']/div
+dashbrd_trf_list,xpath,//div[@id='velocity-traffictype-list']/div
+dashbrd_opt_btn,id,dash_opt_btn
+dashbrd_opt_confirm,id,dialog-confirm
+dashbrd_opt_btn_ok,xpath,//button/span[text()='OK']
+dashbrd_flow_link,xpath,//div[@id='flowInfo']/span/a
+dashbrd_flow_txt,id,flowInfo
+dashbrd_day_msg_icon,id,messageID
+dashbrd_day_msg_text,class name,t_Content
+
+# Subnets
+subnets_help_link,xpath,//div[@id='help-subnet-tmp']/span
+subnets_help_content,xpath,//div[@id='help-subnet-tmp']/div
+subnets_checkbox_enable_sharing,id,autoSubnet
+subnets_checkbox_auto_share,id,addLocal
+subnets_set_metric,id,addLocalMetric
+subnets_button_all,xpath,//div[@id='filterRadio']/label[1]
+subnets_button_configured,xpath,//div[@id='filterRadio']/label[2]
+subnets_button_learned,xpath,//div[@id='filterRadio']/label[3]
+subnets_button_add,id,subnet-add
+subnets_button_apply,id,subnet-apply
+subnets_button_cancel,id,subnet-cancel
+subnets_table,id,userAppGrid
+subnets_table_header,xpath,//div[@class='slick-header-columns']
+subnets_table_content,xpath,//div[@class='grid-canvas']
+subnets_validation_msg_apply,id,globalMsgTxt
+subnets_validation_msg_metric,xpath,//span[@class='validationMessage']
+subnets_validation_msg_table,id,globalMsgTxt
+subnets_filter_buttons,xpath,//div[@id='filterRadio']/label
+subnets_failed_msg,id,globalMsgTxt

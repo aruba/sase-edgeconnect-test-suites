@@ -1,0 +1,13 @@
+lan_labels,Data,Voice
+wan_labels,MPLS1,INET1,LTE
+wan_labels_2,MPLS,Internet,LTE
+
+offshore6-ecvb_lan0,<lab:ip_1206>
+offshore6-ecvb_vlan,<lab:ip_1160>
+offshore6-ecvb_subnet,<lab:ip_1205>/24,<lab:ip_1159>/24
+
+offshore6-ecvd_lan0,<lab:ip_1214>
+offshore6-ecvd_vlan,<lab:ip_1163>
+offshore6-ecvd_subnet,<lab:ip_1213>/24,<lab:ip_1162>/24
+
+img_srv,hq-img-srv,img-server

@@ -1,0 +1,5 @@
+intlabels,lan0,MPLS1_wan0,INET1_wan1
+overlays,bestroutefb,dropfb,mplsfb,inetfb
+vrrp_priority,128
+vrrp_vip_address,<lab:ip_1645>
+HA_appliances,autofeat3-ecva,autofeat3-ecvb

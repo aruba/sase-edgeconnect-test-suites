@@ -1,0 +1,17 @@
+all_zones,Default,Default
+all_segments,Red,Blue
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,,MPLS2,INET1,LTE
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default
+dep_interfaces,bwan0,bwan1,blan0,blan1
+dep_labels,MPLS1,MPLS2,Data,Voice
+dep_vrfs,Default,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default
+BIO,Catchall
+vrs,VR5,VR6
+lan0_ips,<lab:ip_1255>,<lab:ip_1258>
+wan1_ips,<lab:ip_0577>,<lab:ip_0578>
+lan1_ips,<lab:ip_1279>,<lab:ip_1276>
+vr_ips,<lab:ip_1280>,<lab:ip_1277>,<lab:ip_1256>,<lab:ip_1259>
+vr_networks,<lab:ip_1278>,<lab:ip_1275>,<lab:ip_1254>,<lab:ip_1257>

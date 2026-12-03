@@ -1,0 +1,5 @@
+hostname,<lab:ip_0548>
+username,jenkins
+password,<lab:root_password>
+dire,/home/jenkins/backup/
+

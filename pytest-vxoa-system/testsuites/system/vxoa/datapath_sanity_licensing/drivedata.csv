@@ -1,0 +1,4 @@
+#portal_host,<redacted-ip>,443,portal-eng.speak.local
+portal_host,443,portal.example.com
+systest2_vxa_NAT_config,<lab:ip_0538>,admin,admin
+dns_ip,<lab:ip_2921>,<lab:ip_2922>

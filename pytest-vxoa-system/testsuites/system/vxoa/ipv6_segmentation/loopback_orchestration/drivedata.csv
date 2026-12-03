@@ -1,0 +1,18 @@
+all_zones,zone1,zone2
+all_segments,red,blue
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_vrfs,Default,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll,Stateful
+dep_zones,Default,Red,Green,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+dep_labels,MPLS1,INET1
+BIO,Catchall
+
+ipv6_loopback_pool,<lab:ip6_0933>,<lab:ip6_0936>,<lab:ip6_0937>
+ipv4_loopback_pool,<lab:ip_0449>, <lab:ip_2402>
+app_regions,test_region1,test_region2
+tgs,SQA-AUTO24-TGA1,SQA-AUTO24-TGB1
+
+

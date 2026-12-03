@@ -1,0 +1,338 @@
+templateGroups:
+  groups:
+  - Default Template Group
+# end of template group
+
+deploymentInfo:
+  deploymentMode: inline-router
+  totalOutboundBandwidth: 200000
+  totalInboundBandwidth: 200000
+  ipsecUdpPort: 12000
+  passThroughShapedTraffic:
+    outboundMaxBandwidth: 10000000
+
+  deploymentInterfaces:
+  - interfaceName: lan0
+    interfaceLabel: Voice
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1766>/24
+    nextHop:
+    segment: Default
+    zone:
+  - interfaceName: lan1
+    interfaceLabel: data
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1771>/24
+    nextHop:
+    segment: Default
+    zone:
+  - interfaceName: lan2
+    interfaceLabel: data
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1774>/24
+    nextHop:
+    segment: Default
+    zone:
+  - interfaceName: wan0
+    interfaceLabel: MPLS1
+    interfaceType: wan
+    interfaceComment: wan interface
+    ipAddressMask: <lab:ip_1764>/24
+    nextHop: <lab:ip_1763>
+    outboundMaxBandwidth: 4000
+    inboundMaxBandwidth: 4000
+    firewallMode: statefulSNAT
+    behindNat: auto
+
+  - interfaceName: wan1
+    interfaceLabel: INET1
+    interfaceType: wan
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: auto
+
+
+# end of deployment info
+
+  serverPerSegment: false
+localRoutes:
+  useSharedSubnetInfo: true
+  advertiseLocalLanSubnets: false
+  advertiseLocalWanSubnets: false
+  localMetric: 50
+  localCommunities: 100:101,102:103
+  redistOspfToSubnetShare: false
+  ospfRedistMetric: 0
+  ospfRedistTag: 0
+  filterRoutesWithLocalASN: false
+  redistToSDwanFabricRouteMap: default_rtmap_to_subsh
+
+  routes:
+  - routeIpSubnet: <lab:ip_0581>/24
+    nextHop: <lab:ip_3035>
+    interfaceName: lan0
+    metric: 50
+    advertise: true
+    advertiseToBgp: false
+    advertiseToOspf: false
+    tag: ANY
+    comment: local routes 1
+    routeLabel: Internet
+  - routeIpSubnet: <lab:ip_0582>/24
+    nextHop: <lab:ip_3035>
+    interfaceName:
+    metric: 50
+    advertise: false
+    advertiseToBgp: true
+    advertiseToOspf: false
+    tag: ANY
+    comment: local routes 2
+    routeLabel: Internet
+# end of Local Routes section
+
+
+# Preconfiguration Template for segment Local Routes
+# this module is similar to the localRoutes module.
+# but utilizes an array to configure local routes settings for each segment
+# if segmentLocalRoutes and localRoutes are present in the same YAML file,
+# then segmentLocalRoutes takes precedence and the localRoutes module is ignored.
+#
+#  segmentBgpSystems: a list to config local routes for segments
+##  segment    -  name of virtual routing and forwarding
+##                Value: valid segment name, optional, default: Default
+##                this field only available for EdgeOS releases >= <lab:ip_0386>
+#
+segmentLocalRoutes:
+- segment: Red
+  useSharedSubnetInfo: true
+  advertiseLocalLanSubnets: false
+  advertiseLocalWanSubnets: false
+  localMetric: 50
+  localCommunities: 100:101,102:103
+  redistOspfToSubnetShare: false
+  ospfRedistMetric: 0
+  ospfRedistTag: 0
+  filterRoutesWithLocalASN: false
+  redistToSDwanFabricRouteMap: default_rtmap_to_subsh
+
+  routes:
+  - routeIpSubnet: <lab:ip_0581>/24
+    nextHop: <lab:ip_3035>
+    interfaceName: lan0
+    metric: 50
+    advertise: true
+    advertiseToBgp: false
+    advertiseToOspf: false
+    tag: ANY
+    comment: local routes 1
+    routeLabel: Internet
+  - routeIpSubnet: <lab:ip_0582>/24
+    nextHop: <lab:ip_3035>
+    interfaceName:
+    metric: 50
+    advertise: false
+    advertiseToBgp: true
+    advertiseToOspf: false
+    tag: ANY
+    comment: local routes 2
+    routeLabel: Internet
+  # end of segment Local Routes section
+
+
+peerPriority:
+  peerPriorities:
+  - peerName: hostName1
+    priority: 1
+  - peerName: hostName2
+    priority: 2
+# end of Peer Priority section
+
+
+ipSlaRule:
+  ruleEntries:
+  - enable: true
+    samplingInterval: 30
+    comment: http/https monitor
+    ipslaMonitor:
+      monitorType: http/https
+      urls:
+      - www.google.com
+      - www.yahoo.com
+      proxyAddress: <lab:ip_3459>
+      proxyPort: 667
+      userAgent: Mozilla/5.0
+      httpRequestTimeout: 60
+      interfaceName: mgmt0
+      keepAlive: 1
+      samplingWindow: 300
+      monitorUpThreshold: 3
+      monitorDownThreshold: 30
+      monitorUpLossThreshold: 0
+      monitorDownLossThreshold: 0
+      monitorUpLatencyThreshold: 0
+      monitorDownLatencyThreshold: 0
+      metricCombination: metric-or
+    downAction:
+      downActionType: raiseAlarm
+    upAction:
+      upActionType: clearAlarm
+# end of IP SLA Rules
+
+inboundPortForwarding:
+  portForwardingRules:
+  - sourceIpSubnet: <lab:ip_0507>/32
+    destinationIpSubnet: <lab:ip_3060>/32
+    translate: true
+    destinationPortRange: 123-124
+    destinationProtocol: udp
+    translateIp: <lab:ip_3069>
+    translatePortRange: 125-126
+    sourceInterface: any
+    segment: Default
+    comment: portForwardingRules 1
+# end of Inbound Port Forwarding
+
+
+
+flowRedirection:
+  enable: true
+  waitTime: 50
+  interfaceName: mgmt1
+  peers:
+  - peerIp: <lab:ip_0514>
+  - peerIp: <lab:ip_0517>
+# end of Flow Redirection
+
+
+tunnelConfiguration:
+  tunnels:
+  - tunnelName: passthrough_tunnel_no_encap
+    tunnelType: passthrough
+    tunnelEncap: no_encap
+    admin: Up
+    localIp: <lab:ip_3022>
+    natMode: snat
+    peerName: internet_encap
+    enableAutoMaxBandwidth: true
+      #segment: Default
+# end of pass through tunnel
+
+
+
+
+loopbackInterface:
+  loopbacks:
+  - interfaceId: lo1
+    adminStatus: Up
+    ipAddressMask: <lab:ip_3022>/24
+    interfaceLabel: Voice
+    zone:
+    segment: Red
+
+  - interfaceId: lo2
+    adminStatus: Down
+    ipAddressMask: <lab:ip_3023>/24
+    interfaceLabel: Data
+    zone:
+    segment: Default
+# end of Loopback
+
+
+pppoe:
+  pppoeInterfaces:
+  - interfaceId: ppp0
+    userName: user
+    password: password
+    interfaceName: wan0
+    lcpFailCount: 3
+    lcpInterval: 20
+    dnsType: specify
+    dnsDomain1: 0.0.0.0
+    dnsDomain2: 0.0.0.0
+    connectTimeout: 30
+    connectPoll: 2
+    serviceName: service name
+    acName: ac name
+    defaultRoute: false
+# end of PPPoE
+
+
+
+
+# Preconfiguration Template for interfaceConfig
+# supports configuration of the EC interface speed and duplex mode
+#
+#
+# interfaces - a list of interfaces modification
+#  interfaceName - interface name, If interface is a VLAN interface,
+#                   append VLAN number to interface name.
+#                   For example, lan0.100, or wan1.22
+#                    Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+#                    tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+#                   This field is required
+#  interfaceSpeed - speed of interface
+#                   value:[10, 100, 1000, 10000,auto], optional
+#  interfaceDuplex - duplex mode of interface
+#                    value:[half, full, auto], optional
+#
+# Post-approval behavior: replace
+
+interfaceConfig:
+  interfaces:
+  - interfaceName: lan13
+    interfaceSpeed: 1000
+    interfaceDuplex: full
+  - interfaceName: lan14
+    interfaceSpeed: 1000
+    interfaceDuplex: full
+
+# Preconfiguration Template for Custom Appliance Tags
+#
+# customTags - A list of custom appliance tags configuration. Not defined tags will be remain the same.
+#
+#    tagId - The unique id of custom appliance tags.
+#                Value: [1-8], required
+#
+#    name - A user defined tag name
+#                Value: string, required
+#
+#    value - A user defined tag value
+#                Value: string, optional
+# Post-approval behavior: replace
+
+customApplianceTags:
+  customApplianceTagsInterfaces:
+  - tagId: 1
+    key: key1
+    value: value1
+# end of CustomApplianceTags
+
+# Preconfiguration Template for Link Aggregation
+#
+# linkAggregation - A list of bonded interfaces configuration.
+#
+#    channelGroup - The unique id of channel group.
+#                Value: blan#/bwan#, # is 0-1, required
+#
+#    interfaces - The list of interfaces will be bonded,
+#                  can be a mix of lan & wan interfaces,
+#                  up to four interfaces in one channel group,
+#                  orders doesn't matter
+#                Value: [lan2, lan3, lan4, lan5], required
+#
+#    mtu - The MTU for this channel group, min value is 700
+#                Value: string, required
+# Post-approval behavior: replace
+
+linkAggregation:
+  linkAggregationGroups:
+  - channelGroup: blan0
+    interfaces: lan7, lan8, lan9, lan10
+    mtu: 1500
+# end of linkAggregation

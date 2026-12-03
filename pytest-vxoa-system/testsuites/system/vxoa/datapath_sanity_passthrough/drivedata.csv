@@ -1,0 +1,5 @@
+aol_port,5191
+cvs_port,2401
+
+systest2_vxa_NAT_config,<lab:ip_2216>,admin,admin
+NATip_wanem,<lab:ip_2215>

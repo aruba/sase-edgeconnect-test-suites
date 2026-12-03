@@ -1,0 +1,4 @@
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+mode,ipsec
+status,Up - Active,Down

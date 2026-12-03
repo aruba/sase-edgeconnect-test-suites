@@ -1,0 +1,26 @@
+all_zones,blue_zone,red_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,INET1,LTE
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default
+dep_interfaces,wan0,lan0,lan1,lan2
+dep_labels,MPLS1,Data,Voice,NoLabel
+dep_vrfs,Default,blue,Default,red
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default
+local_tgs,ddaneswari-tga,ddaneswari-tga2,ddaneswari-tga3
+remote_tgs,ddaneswari-tgb,ddaneswari-tgb2,ddaneswari-tgb3
+BIO,Catchall
+apply_vrf_interface,lan0,lan2
+dnat_rule_id,20000
+port,5085
+eth0_gateway,<lab:ip_2154>
+mgmt_ip,<lab:ip_0013>,<lab:ip_1815>
+tunnel,to_ddaneswari-ecvb_INET1-INET1
+tx_action,pass-through-unshaped,Passthrough_MPLS1_Catchall,to_ddaneswari-ecvb_Catchall,pass-through
+radius_user,<lab:aaa_user>
+radius_passwd,<lab:aaa_password>
+tacacs_user,<lab:aaa_user>
+tacacs_passwd,<lab:aaa_password>
+mgmt_svcs_files,netflowd_vrf_name, ntpd_vrf_name, snmpd_vrf_name
+ntp_servers,time.nist.gov,time1.google.com,time2.google.com,time3.google.com

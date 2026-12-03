@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+from scapy.all import *
+
+src = "<lab:ip_3035>"  # Fake router IP
+dst = "<lab:ip_3039>"  # Host that should "receive" unreachable
+
+# Original packet that failed (IP+UDP header required inside)
+original = IP(src=dst, dst="<lab:ip_0450>")/UDP(sport=1234, dport=9999)
+
+icmp_du = IP(src=src, dst=dst)/ICMP(type=3, code=1)/original
+
+send(icmp_du, verbose=1)
+

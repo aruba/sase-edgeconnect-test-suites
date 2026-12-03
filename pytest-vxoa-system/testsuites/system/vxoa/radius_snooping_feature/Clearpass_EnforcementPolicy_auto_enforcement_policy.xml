@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Fri May 31 03:10:18 PDT 2024" version="6.11"/>
+  <AuthSources>
+    <AuthSource description="Authenticate users against Policy Manager local user database" name="[Local User Repository]" isAuthorizationSource="true" type="Local">
+      <NVPair value="300" name="cache_timeout"/>
+      <NVPair value="PostgreSQL" name="sql_driver"/>
+      <NVPair value="localhost" name="server"/>
+      <NVPair value="6432" name="port"/>
+      <NVPair value="tipsdb" name="db_name"/>
+      <NVPair value="appuser" name="login"/>
+      <NVPair value="" name="password"/>
+      <NVPair value="10" name="timeout"/>
+      <Filters>
+        <Filter paramValues="" filterQuery="SELECT user_credential(password) AS User_Password, user_credential(password_hash) AS Password_Hash,
+				user_credential(password_ntlm_hash) AS Password_Ntlm_Hash,
+				CASE WHEN enabled = FALSE THEN 225
+				WHEN ((expire_time is not null AND expire_time &lt;= now()) OR (passwordPolicy.expiry_days &gt; 0 AND
+				(PASSWORD_UPDATED_AT &lt;= (now() - interval '1 days' * passwordPolicy.expiry_days))) ) THEN 226
+				ELSE 0
+				END AS Account_Status,
+				tips_role.name as Role_Name,
+				case when enabled=true then 'true' else 'false' end as enabled,
+                                row_to_json((SELECT d FROM (SELECT
+                                CASE WHEN extract(DAY FROM (age(password_updated_at)))+1 &gt;= passwordPolicy.pwd_reminder_days THEN passwordPolicy.pwd_reminder_text                                ELSE '' END AS Show_Message,
+                                CASE WHEN tips_auth_local_users.change_pwd_next_login = TRUE THEN 'true'
+                                ELSE '' END AS Change_Password)d )) as Account_Actions
+                                FROM tips_auth_local_users JOIN tips_role ON
+				(tips_auth_local_users.user_role = tips_role.id), password_policy passwordPolicy WHERE
+				passwordPolicy.usertype='LOCAL_USERS' AND user_id = '%{Authentication:Username}'" filterName="Authentication">
+          <Attributes>
+            <Attribute isUserAttr="true" isRole="false" attrDataType="String" aliasName="Role_Name" attrName="role_name"/>
+            <Attribute isUserAttr="true" isRole="false" attrDataType="Boolean" aliasName="Enabled" attrName="enabled"/>
+          </Attributes>
+        </Filter>
+      </Filters>
+    </AuthSource>
+  </AuthSources>
+  <EnforcementPolicies>
+    <EnforcementPolicy description="" name="auto_enforcement_policy" policyType="RADIUS" defaultProfileName="auto_enforcement_1">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_engineering" value="auto_engineering" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_1" value="3001" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_hr" value="auto_hr" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_2" value="3002" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_newrole" value="auto_newrole" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_1" value="3001" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </EnforcementPolicy>
+  </EnforcementPolicies>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="auto_enforcement_1" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-User-Role" type="Radius:Aruba"/>
+        <Attribute displayValue="27" value="27" name="Aruba-User-Vlan" type="Radius:Aruba"/>
+        <Attribute displayValue="100" value="100" name="Aruba-AP-Group" type="Radius:Aruba"/>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-Admin-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="auto_enforcement_2" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-User-Role" type="Radius:Aruba"/>
+        <Attribute displayValue="200" value="200" name="Aruba-AP-Group" type="Radius:Aruba"/>
+        <Attribute displayValue="37" value="37" name="Aruba-User-Vlan" type="Radius:Aruba"/>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-Admin-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

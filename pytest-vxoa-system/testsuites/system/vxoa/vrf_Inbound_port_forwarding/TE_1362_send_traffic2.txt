@@ -1,0 +1,6 @@
+from scapy.all import *
+
+for x in range(1, 1000):
+    # send(IP(src=<differnt from TG interface IP but from same subnet>, dst="wanem IP")/ICMP(id=<recorded id>, seq=x))
+    send(IP(src="<lab:ip_3292>", dst="<lab:ip_1691>")/ICMP(id=5, seq=x))
+    time.sleep(1)

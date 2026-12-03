@@ -1,0 +1,53 @@
+bgpSystemConfig:
+  enable: true
+  asn: 65056
+  routerId: <lab:ip_3089>
+  enableGracefulRestart: false
+  maxRestartTime: 120
+  maxStalePathTime: 150
+  redistToEcorg: false
+  propagateAsPath: false
+  redistOspfToBgp: true
+  filterTag: 0
+
+  neighbors:
+    # example < rel8.2.1
+    - peerIpAddress: <lab:ip_3089>
+      enableImports: true
+      peerAsn: 65055
+      peerType: Branch
+      enableNeighbor: true
+      localPreference: 0
+      med: 0
+      asPrependCount: 0
+      nextHopSelf: false
+      sourceIpInterface: wan1
+      inputMetric: 0
+      keepAlive: 30
+      holdTime: 90
+      password:
+      localConfigured: true
+      learnViaSubnetSharing: true
+      learnFromBgpBranch: true
+      learnFromBgpBranchTransit: true
+      learnFromBgpPeRouter: true
+      remoteBgp: true
+      remoteBgpBranchTransit: true
+      learnFromLocalOspf: true
+      learnFromRemoteOspf: true
+# end of bgp System Config
+
+vrrp:
+  vrrpEntries:
+    - groupId: 1
+      interfaceName: lan0
+      admin: Up
+      virtualIpAddress: <lab:ip_1768>
+      advertisementTimer: 1
+      priority: 128
+      preemption: true
+      authenticationString:
+      description: vrrp 1
+      packetTrace:
+      holddownTimer: 10
+# end of Virtual Router Redundancy Protocol(VRRP) section

@@ -1,0 +1,3 @@
+group_name,grpTest
+app_and_port,cvs,2401
+destination,gms_,[drop]

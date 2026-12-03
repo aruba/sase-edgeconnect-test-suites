@@ -1,0 +1,7 @@
+vm_host,<lab:ip_2182>
+vm_user,root
+vm_pwd,<lab:vsphere_password>
+vm_name,bgp3-ecva
+vm_id,33
+vm_na_key_lan0,4002
+spirent_host,<lab:ip_2183>

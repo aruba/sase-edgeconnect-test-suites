@@ -1,0 +1,98 @@
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan1_zone,loopback_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,wan3,lan0,lan1,lan2
+dep_labels,MPLS1,MPLS2,NoLabel,INET1,NoLabel,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+traffic_src,fips3-tga,fips3-tgb
+traffic_dst,fips3-tgb,fips3-tga
+flow_src_ip,<lab:ip_0810>,<lab:ip_0812>
+flow_dst_ip,<lab:ip_0809>,<lab:ip_0808>
+dnat_dest_ip,<lab:ip_2036>/24,<lab:ip_2040>/24,<lab:ip_2730>/24,<lab:ip_2385>/24
+BIO,Catchall
+apply_vrf_interface,lan0,lan1
+ports,5781,1503,5631,2401
+setup_flag,False
+dnat_rule_id,20000
+snat_ip,<lab:ip_2037>,<lab:ip_2041>,<lab:ip_2730>,<lab:ip_2386>
+
+ssh_server_str,SSH server Ciphers,SSH server MACs
+cipher_cbc,aes256-cbc,aes192-cbc,aes128-cbc
+cipher_ctr,aes256-ctr,aes192-ctr,aes128-ctr
+cipher_gcm,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+non_default_ciphers,aes128-ctr,aes256-ctr,aes128-cbc,aes256-cbc,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+default_macs,hmac-sha1
+non_default_macs,hmac-sha2-256,hmac-sha2-512,hmac-sha1-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+vlan_inf,<lab:ip_2047>,<lab:ip_2048>
+sshPacketCapture,SQA-AUTO-FIPS3-ECXS,<lab:ip_2195>,fips3-tga,mgmt0,22
+
+mode,ipsec
+auth_algorithm,sha256,sha384,sha1,sha512
+crypto_algorithm,default,aes256,aes128
+preshare_key,ecorg,789456123
+anti_replay,1024,disable,8192,65536
+ipsec_stat,Up - Active,Down
+ipsec_enable,yes,
+ipsec_key,default
+status,Up - Active,Down
+fallback,pass-through,pass-through-unshaped,drop
+ports,6066
+
+
+port,2015,53
+propagat_value,LAN/WAN interface has been shutdown due to link propagation,LAN/WAN interfaces have different link carrier states
+compare_value,down (link propagation)
+sp_subnet,<lab:ip_0764>,<lab:ip_0767>
+bvi0_value,<lab:ip_0766>,<lab:ip_0769>
+auto1spa_bvi,<lab:ip_0766>
+auto1spb_bvi,<lab:ip_0769>
+auto1tga_eth1,<lab:ip_0765>
+auto3spa_wan0,<lab:ip_1138>
+auto3spb_wan0,<lab:ip_1139>
+auto5wanem1_eth1,<lab:ip_1301>
+auto5spa,<lab:ip_0501>
+auto5spb,<lab:ip_0502>
+auto5tgb_eth1,<lab:ip_1306>
+auto5tgb_address,<lab:ip_0504>
+auto5tga_address,<lab:ip_0503>
+ntpserver,<lab:ip_0527>
+
+
+snmpTrapRec,<lab:ip_2196>,root,<lab:root_password>
+snmpPacketCapture,SQA-AUTO-FIPS3-ECXS,<lab:ip_2195>,fips3-tga,mgmt0,161,162
+auth_type,sha,md5
+auth_pw,<lab:snmp_password>,customAuthPw
+pri_type,aes-128
+pri_pw,<lab:snmp_password>,customPriPw
+commStr,public
+userName,admin,tester01,tester02,tester03,testuser02
+snmpVersion,1,2c,3
+#auth is sha
+auth_lab_pw,''
+pri_lab_pw,''
+auth_custompw_pw,''
+pri_custompw_pw,''
+
+#auth is md5
+auth_md5_lab_pw,''
+pri_md5_lab_pw,''
+
+auto5spa_ip_address,<lab:ip_2259>
+auto5spa_bvi_address,<lab:ip_1303>,<lab:ip_1308>,<lab:ip_1311>
+
+sslPacketCapture,SQA-AUTO-FIPS3-ECXS,<lab:ip_2195>,fips3-tga,mgmt0,443
+ssl_ciphers,ECDHE-RSA-AES128-GCM-SHA256,ECDHE-RSA-AES256-GCM-SHA384
+
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+
+img_srv,hq-img-srv
+
+#========================= I =======================================
+name_icmp,icmp,ping.pcap
+
+Path_State,Long Idle,Idle

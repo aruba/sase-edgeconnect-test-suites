@@ -1,0 +1,4 @@
+BIO,Catchall
+server,login.microsoftonline.com,443
+application_definition,office365common
+boost_bandwidth,10

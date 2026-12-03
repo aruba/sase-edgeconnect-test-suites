@@ -1,0 +1,15 @@
+checkbox,Templates
+viewmenu,Tabs
+default_Temp_group,Default Template Group
+templates,Optimization Policies,Preposition,Shaper,Threshold Crossing Alert,User Defined Apps,Web Configuration,QoS Policies
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Close,Add Map,Delete Map,Rename Map,Add,Delete,Rename,Apply
+ap_buttons,Add,Apply,Remove QoS Map
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+invalid_ip,300.0.0.0/24
+success_prompt,Added 0 new map(s). Modified 1 existing map(s).
+success_prompt2,Added 0 new map(s). Modified 2 existing map(s).
+success_prompt_re,Added\s+\d+\s+new.*Modified\s+\d+\s+existing
+failed_prompt_re,Template\s+failed\s+to\s+apply
+ap_column_name,Priority
+default_priority_set,10000,10010,10020,10030
+success_prompt_reference,Added 0 new map(s). Modified 1 existing map(s). Deleted 0 existing map(s).

@@ -1,0 +1,116 @@
+import lab_credentials
+import pytest
+from api.common.cli_dependency import *
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.VRF_ipsla,
+    pytest.mark.test_ipsla_http_label_change_wan0_down_distunnel_up_entunnel_vrf
+]
+class TestIpslaHTTPLabelChangeWan0DownDistunnelUpENTunnelvrf(SystemVxoaIPSLAVRFHTTPTemp, TestCase):
+    """
+    Verify HTTP ping with changing labels with Default VRF.
+    author: Natasha
+    """
+
+    def init(self):
+        """
+       ip-tracking action DN_ACTION_subnet-rmv_4 attributes type=subnet-rmv;port-name=wan0
+       ip-tracking action UP_ACTION_tun-up_5 attributes type=tun-up;tun-alias=test_pt
+       ip-tracking manager MGR_http-monitor_2 attributes operation=OPR_http-monitor_3;up-action=UP_ACTION_tun-up_5;dn-action=DN_ACTION_subnet-rmv_4;interval=30
+       ip-tracking operation OPR_http-monitor_3 attributes type=http-monitor;http-monitor-url=www.google.com;http-timeout=30;ka=30;up-thresh=2;dn-thresh=3;port-name=wan0
+        """
+        self.attributes_type = self.drive_data['attributes_type'][4]
+        self.action_port = self.drive_data['action_port'][1]
+        self.dn_action = self.drive_data['down_action_http'][0]
+        self.mgr_http_monitor = self.drive_data['mgr_http_monitor'][0]
+        self.opr_http_monitor = self.drive_data['opr_http_monitor'][0]
+        self.up_action = self.drive_data['up_action_http'][0]
+        self.monitor_port = self.drive_data['monitor_port'][1]
+        self.monitor_type = self.drive_data['monitor_type'][3]
+        self.pt_name = "test_pt"
+        self.sess = self.spsessions[0]
+        self.route_sess = self.wanemsessions[0]
+
+    def setUp(self):
+        self.step = StepGenerator(self.__class__.__doc__)
+        self.drive_data = LoadDriveData.getDriveData(os.path.dirname(__file__)+"/drivedata.csv")
+        self.tgs_info = createSpecificTgInfos(['TGA2'], params_match_rule = 'full')
+        self.tga = self.tgs_info[0]  # Traffic Generator A
+        self.sps = [
+            ApMgmGlobals.getApplianceByIndex('a'),
+            ApMgmGlobals.getApplianceByIndex('c')
+        ]
+        self.spsessions = [ApplianceSession(x) for x in self.sps]
+        self.wanemsessions = [createWanemCliSession()]
+        self.tb_para = ApMgmGlobals.getTestbed().testbed['parameters']
+        self.tunnel_names = []
+
+        self.url = lab_credentials.get('ipsla_host')
+        self.testbed_eth0_gateway = (lab_credentials.get('ip_2197'))
+
+        self.http_request_timeout = 5
+        self.interface = None
+        self.keep_alive_interval = 30
+        self.mark_up_after_x_succeed = 2
+        self.mark_down_after_x_Failed = 1
+        self.monitor_sampling_interval = 30
+
+        self.down_action = None
+        self.up_action = None
+        self.comment = ""
+        self.metric_default = 50
+
+        self.tCli = TunnelsCli()
+        self.gmsrest = GmsRest()
+        self.gmsrest.removeApplyOverlay()
+        self.gmsrest.delOverlays()
+        #self.gmsrest.renameInterfaceLabels()
+
+        self.sess = self.spsessions[0]
+        self.route_sess = self.tga['tgsess'] # This configured for tga/wanem1 session which needs to configure post routing and forward
+        self.init()
+
+    def before(self):
+        self.createPassthroughTunnel(self.sess, from_ip=self.tb_para['ECVA-LAN2'], to_ip=("0.0.0.0"))
+
+    def do_additionalwork(self):
+        self.step.genStep("After create IPSLA on wan0, Change label of wan0.")
+        appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+        c_ne = [x for x in appliances if x['hostName'].endswith('a')][0]['id']
+        c_deployment = getGmsRestSession(GmsRestURL.APPLIANCE_REST_NEPK_DEPLOYMENT % c_ne)
+        for rtr in c_deployment['modeIfs']:
+            if rtr['devNum'] == "rtr2":
+                if rtr['applianceIPs'][0]['label'] == "2":
+                    rtr['applianceIPs'][0]['label'] = "1"
+                else:
+                    rtr['applianceIPs'][0]['label'] = "2"
+        postGmsRestSession(GmsRestURL.APPLIANCE_REST_NEPK_DEPLOYMENT % c_ne, c_deployment)
+
+    def checkDownResults(self):
+        for i in range(30):
+            response = self.sess.execute("show tunnel %s summary" % self.pt_name)
+            count = response.count("Down - IP SLA Disabled")
+            count1 = response.count("Up - IP SLA Disabled")
+            if count == 1 or count1 == 1:
+                self.step.genInfo("IP SLA disable the tunnel.")
+                return
+            else:
+                time.sleep(2)
+        assert_true(False, 'Disable tunnel failed.')
+
+    def checkUpResults(self):
+        for i in range(30):
+            response = self.sess.execute("show tunnel %s summary" % self.pt_name)
+            count = response.count("Up - Active")
+            if count == 1:
+                self.step.genInfo("Tunnels resotre to up/active.")
+                return
+            else:
+                time.sleep(2)
+        assert_true(False, 'Enable tunnel failed.')
+
+    def test_ipsla_http_label_change_wan0_down_distunnel_up_entunnel_vrf(self):
+        self.systemVxoaIPSLAVRFTemp()
+

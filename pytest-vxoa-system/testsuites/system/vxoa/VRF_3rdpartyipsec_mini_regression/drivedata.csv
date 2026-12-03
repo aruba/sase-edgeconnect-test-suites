@@ -1,0 +1,90 @@
+#Zscaler settings
+#URL: https://admin.zscalerbeta.net/#dashboard/1
+#Credential: <redacted-email>/<redacted>
+#https://ips.zscalerbeta.net/
+zen,<lab:ip_2674>,<lab:ip_2845>
+#<redacted-ip>
+zen_gre,<lab:ip_3099>,<lab:ip_2673>
+preshared_key,<lab:ipsec_psk>
+public_ip,<lab:ip_2595>,<lab:ip_2594>,<lab:ip_2596>
+fqdn,<redacted-email>,test1,<redacted-email>
+service,isp_primary,isp_backup,paloalto,symantec,zscaler
+service_id,service_1,service_2,service_3,service_4,service_5
+pt_tunnel,pt_tunnel_3rd_ipsec_primary_1,pt_tunnel_3rd_ipsec_secondary_1,pt_tunnel_3rd_ipsec_primary_2,pt_tunnel_3rd_ipsec_secondary_2
+overlay,3rd_party_ipsec
+internal_subnets,<lab:ip_3021>/16,<lab:ip_2905>/12,<lab:ip_0449>/8
+sub_location_names,Guest Wifi,Server,other
+lan_subnets,<lab:ip_1285>-<lab:ip_1287>,<lab:ip_1282>-<lab:ip_1283>,<lab:ip_0012>-<lab:ip_0035>,<lab:ip_0118>-<lab:ip_0121>,<lab:ip_0134>-<lab:ip_0136>
+#MPLS1,Voice,Data,Store
+label_id,1,4,5,9
+
+ike_auth,sha1,sha256,sha384,sha512
+ike_encryption,aes128,default,aes256
+ike_dh,2,14,5,15,16,17,18
+ike_lifetime,1440,60,360,480
+ike_dpd_delay,30,5,0,10
+ike_dpd_retry,5,0,3
+ike_identifier_type,ufqdn,address,fqdn
+ike_mode,aggressive,main
+ipsec_auth,sha1,sha256,sha384,sha512
+ipsec_encryption,null,aes256,,aes128
+ipsec_replay,1024,64,disable,auto
+ipsec_lifetime,480,60,360,1800,120
+ipsec_lifebytes,0,50
+ipsec_pfs,14,1,2,5,14,15,16,17,18,disable
+
+domain_name,http://www.baidu.com,http://www.weibo.com,http://www.google.com,http://www.bing.com
+
+#Palo Alto settings
+#URL: https://<redacted-ip>
+#Credential: admin/<redacted>
+#UI default settings:
+#General:
+#paloalto_mgmt,<redacted-ip>,admin,<redacted> # IP before migration to hpe
+paloalto_mgmt,<lab:ip_2162>,admin,<lab:paloalto_password>
+paloalto_remote_ip,<lab:ip_2533>,<lab:ip_2850>
+paloalto_auth,sha1,sha256,sha384,sha512
+paloalto_encry,aes-128-cbc,aes-256-cbc
+paloalto_default,sha1,group14,aes-128-cbc,1,sha1,aes-128-cbc,1,group14,50,main
+
+#symantec settings
+#URL: https://portal.threatpulse.com/login.jsp
+#Credential: <redacted-email>/<redacted>
+symantec_remote_ip,<lab:ip_3092>,<lab:ip_2849>
+#https://support.symantec.com/en_US/article.TECH242979.html
+#<redacted-ip>(Sunnyvale, California), <redacted-ip>(Hong Kong), <redacted-ip>(Toronto, Canada)
+#<redacted-ip>(New York, NY), <redacted-ip>(Dallas, Texas), <redacted-ip>(Miami, Florida)
+symantec_key,<lab:ipsec_psk>,<lab:lab_password>
+
+#forcepoint settings
+#URL: https://www.mailcontrol.com/login/login_form.mhtml
+#Credential: <redacted-email>/<redacted>
+#nslookup <lab:vpn_host>
+forcepoint_remote_ip,<lab:ip_2703>,<lab:ip_3125>
+forcepoint_ufqdn_id,<redacted-email>,<redacted-email>
+
+#McAfee settings
+#URL: https://login.mcafee.com/v1/Saml2SignIn
+#Credential: <redacted-email>/<redacted>
+#nslookup 1.network.c1189953626.saasprotection.com
+#nslookup 2.network.c1189953626.saasprotection.com
+mcafee_remote_ip,<lab:ip_2830>,<lab:ip_2965>
+
+#Netskope settings
+#URL: https://<lab:partner_host>
+#Credential: <redacted-email>/<redacted>
+netskope_source_identity,ecvaes128cbc,ecvaes256cbc,ecvnull,ecv3aes256cbc
+netskope_remote_ip,<lab:ip_2841>,<lab:ip_2842>
+
+#VRF Settings
+all_zones,Default,Default
+all_segments,Red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,LTE,INET1
+dep_interfaces,wan0,wan1,lan0,lan1
+dep_labels,MPLS1,INET1,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default
+appA_lan_interfaces,lan0,lan1
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default,Default

@@ -1,0 +1,3 @@
+conf_ints_url,/interfaces.php
+conf_routes_url,/subnet.php
+monitor_user,monitor,monitor

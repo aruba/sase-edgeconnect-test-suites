@@ -1,0 +1,31 @@
+
+pppoe:
+  pppoeInterfaces:
+    - interfaceId: ppp0
+      userName: user
+      password: password
+      interfaceName: wan0
+      lcpFailCount: 3
+      lcpInterval: 20
+      dnsType: specify
+      dnsDomain1: kkkkkk
+      dnsDomain2: 0.0.0.0
+      connectTimeout: 30
+      connectPoll: 2
+      serviceName: service name
+      acName: ac name
+      defaultRoute: false
+    - interfaceId: ppp1
+      userName: user
+      password: password
+      interfaceName: wan1
+      lcpFailCount: 3
+      lcpInterval: 20
+      dnsType: nochange
+      connectTimeout: 30
+      connectPoll: 2
+      serviceName: service name
+      acName: ac name
+      defaultRoute: true
+# end of PPPoE
+

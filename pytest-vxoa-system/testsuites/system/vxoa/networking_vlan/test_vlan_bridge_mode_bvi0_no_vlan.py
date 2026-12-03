@@ -1,0 +1,85 @@
+import pytest
+from api.common.apmgm_dependency import *
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_vlan_bridge,
+    pytest.mark.networking_vlan,
+    pytest.mark.TestVlanBridgeModeBvi0NoVlan
+]
+class TestVlanBridgeModeBvi0NoVlan(TestCase):
+    """
+    vxoa-3691:VLAN_Bridge_Mode_bvi0_no_vlan
+    SP <-> bvi0 (no vlan) -> traffic should not have tag
+    author: jhuang
+    """
+
+    def setUp(self):
+        self.step = StepGenerator(self.__class__.__doc__)
+        self.drive_data = LoadDriveData.getDriveData(os.path.dirname(__file__) + "/drivedata.csv")
+        self.sps = ApMgmGlobals.getApplianceByIndex('auto-vxc')
+        self.spsession = ApplianceSession(self.sps)
+        self.tgs = createSpecificTgInfos(['auto-tgc'])
+        self.wanemsession = createWanemCliSession(0)
+        self.tb_para = ApMgmGlobals.getTestbed().testbed['parameters']
+        self.tg_dp_ip = self.tb_para['TG3_DPIP']
+        self.sp_wan = self.tb_para['SP3_APPIP']
+        self.wanem_dp_ip = self.tb_para['WANEM_DPIP4']
+        # tcpdump tmp log, do NOT use word vlan in tmp file name otherwise the verify section will FAIL
+        self.tg_vlan_log = '/tmp/tg_tcpdump_tmp_log.txt'
+        self.wanem_vlan_log = '/tmp/wanem_tcpdump_tmp_log.txt'
+        # how many tcpdump count you want to capture
+        self.dump_cnt = 10
+
+    def test_VlanBridgeModeBvi0NoVlan(self):
+        # Erase system network memory
+        self.step.genStep("Use the system network-memory command to erase system network memory.")
+        self.spsession.execute("system network-memory erase")
+        self.step.genInfo("Sleep 5 seconds.")
+        time.sleep(5)
+
+        # Send tagged traffic from tgc eth1 to wanem1 eth4
+        self.step.genStep("Send tagged traffic: ping wanem1 eth4 from tgc eth1")
+        self.tgs[0]['tgsess'].execute("ping %s > /dev/null &" % self.wanem_dp_ip)
+
+        # Capture tagged traffic on spc lan side
+        self.step.genStep("Capture tagged traffic on tgc eth1")
+        self.tgs[0]['tgsess'].execute("rm -f %s" % self.tg_vlan_log)
+        self.tgs[0]['tgsess'].execute("tcpdump -i eth1 icmp -n -e -c %s -w %s &" % (self.dump_cnt, self.tg_vlan_log))
+        # Capture tagged traffic spc wan side
+        self.step.genStep("Capture tagged traffic on wanem1 eth4")
+        self.wanemsession.execute("rm -f %s" % self.wanem_vlan_log)
+        self.wanemsession.execute("tcpdump -i eth4 icmp -n -e -c %s -w %s &" % (self.dump_cnt, self.wanem_vlan_log))
+        # Sleep 30 seconds
+        self.step.genStep("Sleep 30 seconds")
+        time.sleep(30)
+
+        # Verify lan side tag
+        self.step.genStep("Verify tagged traffic on tgc")
+        tg_log = self.tgs[0]['tgsess'].execute("tcpdump -i eth1 -n -e -r %s" % self.tg_vlan_log)
+        time.sleep(5)
+        self.step.genStep("Lan side traffic should not have vlan tag")
+        assert_false("vlan" in tg_log)
+        # Verify wan side tag
+        self.step.genStep("Verify tagged traffic on wanem1")
+        wanem_log = self.wanemsession.execute("tcpdump -i eth4 -n -e -r %s" % self.wanem_vlan_log)
+        time.sleep(5)
+        self.step.genStep("Wan side traffic should not have vlan tag")
+        assert_false("vlan" in wanem_log)
+
+        self.step.genStep("Abort tagged traffic")
+        pingAbort(self.tgs[0])
+
+    def tearDown(self):
+        try:
+            self.step.genStep('Restore settings.')
+            pingAbort(self.tgs[0])
+
+            self.step.genStep('Close tg')
+            clearAllTgInfos(self.tgs)
+
+            self.step.genStep('Close wanem')
+            closeWanemCliSession(self.wanemsession)
+
+            self.spsession.close()
+        except Exception as e:
+            self.step.genWarning("Exception: %s" % e)

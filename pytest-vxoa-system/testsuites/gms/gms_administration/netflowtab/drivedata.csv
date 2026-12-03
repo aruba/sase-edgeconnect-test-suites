@@ -1,0 +1,9 @@
+show,All,10,25,50,100
+rm_downloads,rm -rf ~/Downloads/*
+ls_downloads,ls ~/Downloads/
+cat_downloads,cat ~/Downloads/*
+query_time,date
+time_fmt,%a %b %d %H:%M:%S %Y
+report_name,netFlowReport-%m-%d-%Y.csv
+export_time_regex,Exported on:.*?(\d+:\d+:\d+ \b[apmAPM]*\b),%I:%M:%S %p
+title,NetFlow Report

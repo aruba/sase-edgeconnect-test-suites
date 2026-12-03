@@ -1,0 +1,11 @@
+test_Gms_Group_template,ekundel
+checkbox,Templates
+viewmenu,Tabs
+tree_root,Ecorg Systems
+generate_udas,0
+success_prompt,Request performed successfully
+groupName,GroupMaxEntries
+# Want to do 200 or so, over 10 and it chokes
+totalGroups,6
+# the number of apps to add in the group, 0 for select all
+appsPerGroup,2

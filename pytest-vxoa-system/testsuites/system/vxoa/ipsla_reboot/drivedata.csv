@@ -1,0 +1,4 @@
+interval,1,30
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default

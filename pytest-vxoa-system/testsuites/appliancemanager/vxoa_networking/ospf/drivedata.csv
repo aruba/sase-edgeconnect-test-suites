@@ -1,0 +1,17 @@
+urls,/subnet.php,/bgp.php,/peerPriorityList.php,/adminDistance.php
+monitor_user,monitor,monitor
+intf_ip,lan0,<lab:ip_0680>
+nb_ip,<lab:ip_0681>
+br_nb_ip,<lab:ip_0654>
+va_nh,<lab:ip_0654>
+test_apps,a,b
+peer_route,<lab:ip_0652>/24
+vb_wan_sub,<lab:ip_0686> /24
+va_lan_sub,<lab:ip_0652> /24
+vb_wan_nh,<lab:ip_0687>
+va_lan_ip,<lab:ip_0653>
+vb_wan_ip,<lab:ip_0688>
+area_id,<lab:ip_0001>
+
+
+

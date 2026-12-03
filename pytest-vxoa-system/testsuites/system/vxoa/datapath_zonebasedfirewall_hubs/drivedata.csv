@@ -1,0 +1,5 @@
+zones,Zone_LAN,Zone_WAN
+zone_ids,1,2
+acls,acl_yotan
+overlays,ol_yotan
+labels,Data,Voice,INET1,MPLS1

@@ -1,0 +1,24 @@
+port,2401
+app,cvs
+
+application_3_ip,<lab:ip_2538>,outlook.office365.com
+segment_id,0,1,2
+sub_interfaces,<lab:ip_1919>,<lab:ip_1921>,<lab:ip_1923>,<lab:ip_1925>,<lab:ip_1927>,<lab:ip_1929>,<lab:ip_1931>,<lab:ip_1933>,<lab:ip_1935>,<lab:ip_1937>,<lab:ip_1939>,<lab:ip_1941>,<lab:ip_1943>,<lab:ip_1945>,<lab:ip_1947>,<lab:ip_1949>,<lab:ip_1951>,<lab:ip_1953>,<lab:ip_1955>,<lab:ip_1957>,<lab:ip_1959>,<lab:ip_1961>,<lab:ip_1963>,<lab:ip_1965>,<lab:ip_1967>,<lab:ip_1969>,<lab:ip_1971>,<lab:ip_1973>,<lab:ip_1975>,<lab:ip_1977>,<lab:ip_1979>,<lab:ip_1981>
+peer_ip,<lab:ip_1920>,<lab:ip_1922>,<lab:ip_1924>,<lab:ip_1926>,<lab:ip_1928>,<lab:ip_1930>,<lab:ip_1932>,<lab:ip_1934>,<lab:ip_1936>,<lab:ip_1938>,<lab:ip_1940>,<lab:ip_1942>,<lab:ip_1944>,<lab:ip_1946>,<lab:ip_1948>,<lab:ip_1950>,<lab:ip_1952>,<lab:ip_1954>,<lab:ip_1956>,<lab:ip_1958>,<lab:ip_1960>,<lab:ip_1962>,<lab:ip_1964>,<lab:ip_1966>,<lab:ip_1968>,<lab:ip_1970>,<lab:ip_1972>,<lab:ip_1974>,<lab:ip_1976>,<lab:ip_1978>,<lab:ip_1980>,<lab:ip_1982>
+vlan,10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,310,320
+
+#Base Version,mm_dd_yy
+<lab:ip_0393>_90052,_01_10_24
+<lab:ip_0410>_92772,_11_17_25
+<lab:ip_0410>_92772,_03_25_26
+<lab:ip_0419>_95007,_09_07_24
+<lab:ip_0419>_95025,_11_20_25
+<lab:ip_0425>_96694,_10_09_24
+<lab:ip_0428>_96913,_04_07_26
+<lab:ip_0438>_100297,_04_15_26
+
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_labels,MPLS1,INET1,INET2,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default

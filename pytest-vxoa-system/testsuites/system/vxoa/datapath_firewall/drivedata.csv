@@ -1,0 +1,4 @@
+port,2401
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+image_url,http://mi3/builds/latest

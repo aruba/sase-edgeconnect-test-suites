@@ -1,0 +1,19 @@
+dep_labels,MPLS1,INET1
+dep_interfaces,wan0,lan0,lan1,lan2,wan1,wan2,wan3
+all_zones,blue_zone,red_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,PUBLIC_any,HUB_SPOKE
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default
+dep_vrfs,Default,blue,Default,red,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,StatefulSNAT
+dep_zones,Default,Default,Default,Default,Default,Default,Default
+
+#NAT scale Automation
+spirent1,<lab:ip_2229>
+spirent2,<lab:ip_2230>
+spirent3,<lab:ip_2231>
+sub_intf_ip_start_a1,<lab:ip_1223>
+sub_intf_ip_start_a2,<lab:ip_1222>
+sub_intf_ip_start_b,<lab:ip_1289>
+spirent_names,autors-STCv1,autors-STCv2,autors-STCv3

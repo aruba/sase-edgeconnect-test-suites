@@ -1,0 +1,5 @@
+cert_files,ca_1024_md5,ca_1024_sha1,ca_2048_md5,ca_2048_sha1
+monitor_user,monitor,monitor
+password,<lab:ssl_cert_password>
+urls,/cloudapp_config.php
+ex_files,expire

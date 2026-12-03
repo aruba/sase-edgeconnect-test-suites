@@ -1,0 +1,34 @@
+appliances,offshore9-ecva,offshore9-ecvb,offshore9-ecvc
+tgs,offshore9-tga,offshore9-tgb,offshore9-tgc,offshore9-wanem,offshore9-tga2
+lan_labels,Data,Voice
+wan_labels,MPLS,Internet,LTE
+port,2481
+dep_vrfs,Default,Default,Default,Default
+all_zones,Default,Default,Default
+all_segments,Blue,Red,Green
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,INET1
+dep_interfaces,wan0,wan1,lan0,lan1
+dep_labels,MPLS1,INET1,NoLabel,NoLabel
+appA_lan_interfaces,lan0,lan1
+min_max_action,log,aggressive-ageing,drop-excess,blacklist-source
+classification,source-ip,aggregate
+metric,concurrent-flows,new-flows,embryonic-flows
+protocol,tcp,udp,icmp,ip,all
+logging_severity_level,None,Emergency,Alert,Critical,Error,Warning,Notice,Info,Debug
+facilities_config,system,auditlog,flow,ids
+udp_ports,222
+tcp_ports,333
+tcp_ssl,38867
+default_port,514
+log_protocol,UDP,TCP,TCP SSL
+base_vrfs,Default,Default,Default,Default
+base_zones,Default,Default,Default,Default
+port_range,1,65535,0,65536
+authmode,"anon","certvalid","name",fingerprint
+app_definition_type,IP Protocol,UDP Port,TCP Port,Domain Name,Address Map,DPI
+
+

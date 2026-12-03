@@ -1,0 +1,11 @@
+size_range,1,50
+file_num_range,1,100
+log_receiver_data_cols, 0,1,2
+log_viewer_alarm,Not Available
+log_viewer_event_notice,Please login as an administrator to view the event log.
+log_viewer_alarm_notice,Please login as an administrator to view the alarm log.
+log_viewer_audit_notice,Please login as an administrator to view the audit log.
+monitor_account,monitor,monitor
+severity,None,Emergency,Alert,Critical,Error,Warning,Notice,Info,Debug
+facility,local0,local1,local2,local3,local4,local5,local6,local7
+receiver_close_icon_col,3

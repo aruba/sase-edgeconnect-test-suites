@@ -1,0 +1,11 @@
+mode,ipsec
+auth_algorithm,sha256,sha384,sha1,sha512
+crypto_algorithm,default,aes256,aes128
+preshare_key,ecorg,789456123
+anti_replay,1024,disable,8192,65536
+ipsec_stat,Up - Active,Down
+ipsec_enable,yes,
+ipsec_key,default
+status,Up - Active,Down
+fallback,pass-through,pass-through-unshaped,drop
+ports,6066

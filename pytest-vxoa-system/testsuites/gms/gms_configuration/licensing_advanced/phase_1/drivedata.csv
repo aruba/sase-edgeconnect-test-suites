@@ -1,0 +1,9 @@
+account,LicensingUItest
+key,""
+email,<redacted-email>
+alarm_no_registered,Critical,Appliance is not registered. Please check account name or key. They may be invalid.
+alarm_no_lease,Critical,Appliance could not get license lease.
+alarm_no_approved,Critical,Appliance is registered but not approved. You must approve the appliance from your Orchestrator.
+alarm_no_granted,Critical,EdgeConnect Base/Mini license not granted. You must approve the appliance from Orchestrator to grant it a base/mini license. You may also get this alarm if you are out of total number of EdgeConnect licenses.
+alarm_no_lease_no_base,Critical,Appliance could not get license lease: Appliance not granted base/mini
+alarm_no_lease_no_approved,Critical,Appliance could not get license lease: Appliance is not approved

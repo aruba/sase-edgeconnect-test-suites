@@ -1,0 +1,8 @@
+monitoruser,monitor,monitor
+monitor,Interface,Ping,VRRP Monitor,HTTP/HTTPS,Select Monitor
+down_action,Enable Tunnel,Disable Tunnel,Advertise Subnets,Decrease VRRP Priority,Disable Subnet Sharing,Increase VRRP Priority,Modify Subnet Metric,Remove Auto Subnets,Raise Alarm Only,Select Down Action
+up_action,Enable Tunnel,Disable Tunnel,Decrease VRRP Priority,Increase VRRP Priority,Default Subnet Action,VRRP Default,Clear Alarm Only,Select Up Action
+interface,bvi0,mgmt0
+address,<lab:ipsla_host>
+cmds,ip-tracking action DN_ACTION_subnet-share_1 attributes type=subnet-share,ip-tracking operation OPR_port-monitor_2 attributes type=port-monitor;port-name=lan0,ip-tracking manager MGR_port-monitor_3 attributes operation=OPR_port-monitor_2;up-action=def-subnet;dn-action=DN_ACTION_subnet-share_1;interval=30,ip-tracking manager MGR_port-monitor_3 comment MGR_port-monitor_3
+cmd_rule,Yes,Up,"Interface = lan0, Interval=30",Disable Subnet Sharing,Subnet Action: Default,MGR_port-monitor_3

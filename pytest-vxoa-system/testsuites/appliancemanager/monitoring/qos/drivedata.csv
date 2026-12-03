@@ -1,0 +1,5 @@
+urls,/qos_map.php,/shaper.php
+ping_params,-Q 224
+dscp,cs7,63,be
+tc,1 - default
+monitor_user,monitor,monitor

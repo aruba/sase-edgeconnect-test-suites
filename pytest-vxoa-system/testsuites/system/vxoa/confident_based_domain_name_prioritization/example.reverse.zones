@@ -1,0 +1,30 @@
+$TTL 1D
+@       IN SOA  nithya.example.com. root.nithya.example.com. (
+                                        0       ; serial
+                                        1D      ; refresh
+                                        1H      ; retry
+                                        1W      ; expire
+                                        3H )    ; minimum
+        IN NS   nithya.example.com.
+        IN NS nithya1.example.com.
+        IN NS nithya2.example.com.
+        IN NS nithya3.example.com.
+        IN NS nithya4.example.com.
+        IN NS nithya5.example.com.
+        IN NS try1.nithya.com.
+        IN NS try2.nithya.com.
+        IN NS try3.nithya.com.
+        IN NS try4.nithya.com.
+        IN NS try5.nithya.com.
+
+20       IN PTR         nithya.example.com.
+20       IN PTR         nithya1.example.com.
+20       IN PTR         nithya2.example.com.
+20       IN PTR         nithya3.example.com.
+20       IN PTR         nithya4.example.com.
+20       IN PTR         nithya5.example.com.
+20       IN PTR         try1.nithya.com.
+20       IN PTR         try2.nithya.com.
+20       IN PTR         try3.nithya.com.
+20       IN PTR         try4.nithya.com.
+20       IN PTR         try5.nithya.com.

@@ -1,0 +1,14 @@
+auto5wanem1_eth1,<lab:ip_1301>
+auto5wanem1_eth2,<lab:ip_1305>
+auto5spa,<lab:ip_0501>
+auto5spb,<lab:ip_0502>
+auto5tgb_eth1,<lab:ip_1306>
+auto5tga_eth1,<lab:ip_1302>
+auto5tgb_address,<lab:ip_0504>
+auto5tga_address,<lab:ip_0503>
+ntpserver,<lab:ip_0527>
+lan_labels,Data,Voice
+wan_labels,MPLS1,INET1,LTE
+tunnel,tunnel_1
+sp1_cli_lan0,wan0
+

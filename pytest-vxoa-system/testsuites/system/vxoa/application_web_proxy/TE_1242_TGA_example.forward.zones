@@ -1,0 +1,10 @@
+$TTL 1D
+@       IN SOA  myserver.com. root.myserver.com. (
+                                        0       ; serial
+                                        1D      ; refresh
+                                        1H      ; retry
+                                        1W      ; expire
+                                        3H )    ; minimum
+        IN NS   myserver.com.
+myserver    IN A  <lab:ip_1344>
+myproxy IN  A  <lab:ip_1346>

@@ -1,0 +1,323 @@
+# Preconfiguration Template for Deployment
+  # deploymentMode - deployment mode to set for this appliance
+  #                  Value: "inline-router" is the only valid value
+  #                  This filed is optional, default "inline-router"
+  # totalOutboundBandwidth - total outbound system bandwidth in Kbps
+  #                          Value: integer[1-100,000,000], required
+  # totalInboundBandwidth - total inbound system bandwidth in Kbps
+  #                         Value: integer[1-100,000,000], required
+  # shapeInboundTraffic   - boolean value to set shape inbound traffic
+  #                         Value: [true/false], optional, default: true
+  # ipsecUdpPort         - customized port number used to build ipsec UDP
+  #                        tunnels originating from appliance
+  #                       Value : [1-65535], optional, default:12000
+  # passThroughShapedTraffic - this subsection is optional
+  #   outboundMaxBandwidth - maximum outbound bandwidth in Kbps to shape
+  #                          pass-through tunnel traffic
+  #                          Value: integer[0-10,000,000], Optional
+  #                          Default: 10000000
+  #
+  # deploymentInterfaces  - deployment interfaces
+  #                         Value: array of interfaces
+  #                         This subsection is required
+  #
+  #  interfaceName - interface name, If interface is a VLAN interface,
+  #                   append VLAN number to interface name.
+  #                   For example, lan0.100, or wan1.22
+  #                    Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                    tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                   This field is required
+  #
+  #  interfaceLabel - interface label from Orchestrator interface labels
+  #                   list to assign to this interface
+  #                     Value: string, required
+  #  interfaceType    - the side of network this interface is on.
+  #                    Value: [lan,wan], required
+  #  interfaceComment - comment regarding this interface
+  #                      Value: any string, optional, default empty
+  #
+  #  ipAddressMask  -  IP/mask, in x.x.x.x/x format or x:y::z/w format
+  #                    leave this field empty if this interface
+  #                    uses DHCP to obtain IP address
+  #                    value: IPv4/IPv6 format
+  #                    required for lan interfaces only
+  #
+  #  nextHop        -  IP/mask, in x.x.x.x/x format or x:y::z/w format
+  #                    value: IPv4/IPv6 format
+  #                    required for wan interfaces only
+  #  inboundMaxBandwidth -  maximum shaped inbound bandwidth in Kbps
+  #                         Value: integer[0-100,000,000, exclusive]
+  #                         required for wan interfaces only
+  #  outboundMaxBandwidth - maximum shaped outbound bandwidth in Kbps
+  #                         Value: integer[0-100,000,000, exclusive]
+  #                         required for wan interfaces only
+  #  firewallMode - firewall mode
+  #                 Value:[All,stateful,statefulSNAT,harden]
+  #                 required for wan interfaces only
+  #  behindNat   -  field to config NAT settings
+  #                 Value: "auto" (behind a NAT),
+  #                        "none" (not behind a NAT)
+  #                        Ipv4/Ipv6 address (use ip for behindNat)
+  #                 this field is optional, default is none
+  #  segment    -  name of virtual routing and forwarding
+  #                Value: valid segment name, optional, default: Default
+  #                this field only available for EdgeOS releases >= <lab:ip_0386>
+  #  zone       -  firewall zone
+  #                 Value: a valid zone string, optional
+  #                 default without zone
+  #
+  # haConfig - High availability cluster configuration
+  #            NOTE: The values of below four attributes have to be
+  #                  same otherwise HA connections would be incorrect
+  #            this subsection is optional
+  #            [haIPPool, haSubnetMask, haVlanStart, haInterfaceOrder]
+  #
+  #  haPeerSerial or haPeerHostname must be specified for the peer appliance,
+  #
+  #
+  #  You could use either haPeerSerial or haPeerHostname to peer other appliance
+  #  And for those virtual appliances which may not have serial number
+  #  please use haPeerHostname instead of haPeerSerial to peer
+  #
+  #   haPeerSerial   - serial number of the other side appliance
+  #                    Value: 12 characters
+  #   haPeerHostname - host name of the other side appliance
+  #                    Value: String
+  #                    either field 'haPeerSerial' or 'haPeerHostname'
+  #                    have to be provided
+  #
+  #   haIpPool       - addresses pool for being used to establish
+  #                  each peer vlan/physical connection.
+  #                  Value: IPv4 format, required
+  #   haSubnetMask - subnet mask for each vlan/physical interfaces
+  #                  Value: positive integer, required
+  #   haVlanStart  - vlan start number
+  #                  Value: integer:1-4000, required
+  #   haInterface  - name of interface used to build HA connection
+  #                  Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                       tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                  this field is required
+  #
+  #   haInterfaceOrder - list of interface labels used to identify
+  #                  which interfaces need creating HA connection.
+  #                  all wan side labels of either side appliance
+  #                  have to be included
+  #                  Value: labels concatenated with comma
+  #                  this field is required
+  #   haPeerInterfaceInfo - submodule to config specific attributes
+  #                         wan side labels used for the other side appliance
+  #     interfaceLabel  - wan label of the other side appliance
+  #                       Value: string, required
+  #     outbound        - size of outbound bandwidth
+  #                       Value: positive integer, required
+  #     inbound         - size of inbound bandwidth
+  #                       Value: positive integer, required
+  #  segment    -  name of virtual routing and forwarding
+  #                Value: valid segment name, optional, default: Default
+  #                this field only available for EdgeOS releases >= <lab:ip_0386>
+  #     zone            -  firewall zone
+  #                       Value: a valid zone string, optional
+  #                       default without zone
+  #
+  #
+  #
+  # dhcpInfo - array of DHCP server,
+  #           only available to interfaces with side set to "lan"
+  #           This section is optional.
+  #           Remove this section if DHCP feature is not needed
+  #
+  ##==========Below are options for DHCP server settings ===============##
+  #
+  #   dhcpInterfaceName - interface you want to be applied with this
+  #                       DHCP config append VLAN number to interface name.
+  #                       For example, lan0.100, or wan1.22
+  #                       Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                       tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                       this field is required
+  #
+  #   dhcpType      -   dhcp type
+  #                     Value:[server], required
+  #   dhcpAddressMask - IPv4 dhcp address with mask
+  #                     Value:IPv4 address with mask, required
+  #   startIpAddress -  the first ip address to do allocation
+  #                     Value:IPv4 address, optional
+  #                     default would be empty if not provided
+  #   endIpAddress -    the last IP address to do allocation
+  #                     Value:IPv4 address, optional, default empty
+  #                     default would be empty if not provided
+  #   iPRanges -        Additional list of IP address pool ranges, each with a starting and ending IP address.
+  #                     Value: list of IP address ranges.
+  #                       - startIp: IPv4 address,
+  #                         endIp: IPv4 address
+  #                       - startIp: IPv4 address,
+  #                         endIp: IPv4 address
+  #                     This field is optional.
+  #   gatewayIpAddress - this is the default gateway IP address
+  #                      Value:IPv4 address, optional, default empty
+  #   dnsServers -      list of DNS server IP addresses
+  #                     Value: list of IPv4 address, optional, default empty
+  #   ntpServers -      list of NTP server IP addresses
+  #                     Value: list of IPv4 address, optional, default empty
+  #   netbiosNameServers - list of NetBIOS name server IP addresses
+  #                        Value:list of IPv4 address, optional, default empty
+  #   netbiosNodeType - NetBIOS node type
+  #                       Value:  B - Broadcast
+  #                               P - Peer
+  #                               M - Mixed
+  #                               H - Hybrid
+  #                     This field is optional, default is B
+  #   maximumLease - number in hours, expired time for addresses allocated
+  #                   Value: positive integer, optional, default:0
+  #   defaultLease - number in hours, default expired time
+  #                   Value: positive integer, optional, default:0
+  #   options     - dhcp configuration options
+  #                 which is an integer between 0 to 255
+  #                 Value: top 10 examples
+  #                        1 - subnet-mask
+  #                        4 - time-servers
+  #                        7 - log-servers
+  #                        8 - cookie-servers
+  #                        12 - host-name
+  #                        15 - domain-name
+  #                        16 - swap-server
+  #                        33 - static-routes
+  #                        69 - smtp-server
+  #                        72 - www-server
+  #                 this subsection is optional
+  #       option  -  option type, option type should be unique
+  #                   Value: 0-255, required
+  #       value   -   value of option
+  #                    Value: any string consistent with the option
+  #                         (eg, IPv4 address)
+  #                    this filed is required
+  #   staticIpAssignments - static IP addresses for specific devices
+  #                          Value: list items of assignment
+  #                          this subsection is optional
+  #     hostname   -   host name
+  #                    Value: any string represented host
+  #                    This field is required
+  #     macAddress -   mac address
+  #                    Value: any string represented MAC
+  #                    This field is required
+  #     ipAddress  -   IP address
+  #                    Value: IPv4 address, required
+  #
+  #dhcpFailover - configure the following settings to apply to your
+  #               DHCP failover server (applicable for EdgeHA deployments)
+  #               DHCP server settings must match on both ECs.
+  #               Failover settings options only need to be configured
+  #               once per physical interface.
+  #               Failover Settings are shared by all VLANs on a physical interface
+  #               NOTE: If multiple LAN interfaces are defined with the same
+  #               dhcpFailoverRole specified, only the last one will apply.
+  #   dhcpFailoverRole   - config as either Primary or Secondary server.
+  #                     Value:["primary", "secondary"], required
+  #   ipAddress       - the IP address of the LAN interface
+  #                     supporting the Primary role
+  #                     Value:IPv4 address, required
+  #   ipAddressPort   - the port number of the LAN interface
+  #                     supporting the Primary role
+  #                     Value: [1-65535], required
+  #   peerIpAddress   - the IP address of the DHCP peer
+  #                     supporting the Secondary role
+  #                     Value:IPv4 address, required
+  #   peerIpAddressPort   - the port number of the DCHP peer
+  #                       supporting the Secondary role
+  #                       Value: [1-65535], required
+  #   maxResponseDelay   - seconds the DHCP server may pass without receiving
+  #                       a message from its failover peer before it assumes
+  #                       the connection has failed.
+  #                       Value: [0-4294967295], optional, default: 10
+  #   maxUnackedUpdates   - the maximum BNDUPD messages that can be sent
+  #                         before it receives a BNDACK from the local system
+  #                         Value: [0-4294967295], optional, default: 10
+  #   loadBalanceMaxSeconds   -  allows you to configure a cutoff after which
+  #                           load balancing is disabled. The cutoff is based
+  #                           on the number of seconds since the client sent
+  #                           its first DHCPDISCOVER or DHCPREQUEST message.
+  #                           Value: [0-4294967295], optional, default:5
+  #   mclt   -            maximum lease time in seconds allowed
+  #                       while out of contact with peer
+  #                       Value: [1-4294967295], optional, default:3600
+  #   split   -           a way to determine which peer (primary/secondary)
+  #                       should process the DHCP requests.
+  #                       A value of 128 puts both Primary and Secondary into
+  #                       load balancing mode ( 50%/50%).
+  #                       A value of 256 makes Primary take 100% of the load.
+  #                       A value of 0 makes Secondary take 100% of the load.
+  #                       Value: [0-256], optional, default:128
+
+
+  ##==========Below are options for DHCP relay settings ===============##
+  #
+  #   dhcpInterfaceName - interface you want to be applied with this
+  #                       DHCP config append VLAN number to interface name
+  #                       For example, lan0.100, or wan1.22
+  #                       Value:[wan0, wan1, wan2, lan0, lan1, lan2, tlan0,
+  #                       tlan1, twan0, twlan0, blan0, blan1, bwan0, bwan1]
+  #                       this field is required
+  #
+  #   dhcpType      -   dhcp type
+  #                     Value:[relay], required
+  #   dhcpProxyServers - array of DHCP IP address
+  #                       Value: IPv4 address
+  #                       this filed is required
+  #   enableOptions82  - policy, only valid when dhcpType="relay"
+  #                      Value:[true, false], optional, default false
+  #   options82Policy  - policy, only valid type="relay"
+  #                       Values: [append,replace,forward,discard]
+  #                       this filed is optional, default append
+  #
+  # Post-approval behavior: replace
+deploymentInfo:
+  deploymentMode: inline-router
+  totalOutboundBandwidth: 200000
+  totalInboundBandwidth: 200000
+  ipsecUdpPort: 12000
+  passThroughShapedTraffic:
+    outboundMaxBandwidth: 10000000
+
+  deploymentInterfaces:
+  - interfaceName: lan0
+    interfaceLabel: Voice
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1766>/24
+    nextHop:
+    segment: Default
+    zone:
+
+  - interfaceName: lan1
+    interfaceLabel: Data
+    interfaceType: lan
+    ipAddressMask: <lab:ip_1771>/24
+    nextHop:
+  - interfaceName: lan2
+    interfaceLabel: data
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1774>/24
+    nextHop:
+    segment: Default
+    zone:
+  - interfaceName: wan0
+    interfaceLabel: MPLS1
+    interfaceType: wan
+    interfaceComment: wan interface
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 4000
+    inboundMaxBandwidth: 4000
+    firewallMode: All
+    behindNat: none
+
+  - interfaceName: wan1
+    interfaceLabel: INET1
+    interfaceType: wan
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: none
+  serverPerSegment: false

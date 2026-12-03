@@ -1,0 +1,6 @@
+login_expired_msg,Your session has expired - you have been logged out.
+buttons,Apply
+timeout_range,0,60
+max_ses_range,5,50
+monitor_account,monitor,monitor
+protocols,HTTPS,HTTP,Both

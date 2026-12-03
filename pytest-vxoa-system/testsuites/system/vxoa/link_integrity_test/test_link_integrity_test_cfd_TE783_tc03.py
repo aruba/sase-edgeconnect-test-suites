@@ -1,0 +1,46 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.link_integrity_test,
+    pytest.mark.CFD_TE783,
+    pytest.mark.test_link_integrity_test_cfd_TE783_tc03
+]
+class TestLinkIntegrityTestCFDTE783TC03(SystemVxoaLinkIntigrityTesttemp, TestCase):
+    """
+    Jira ID: VXOA-60393
+    CFD automation, TE-783
+    Verify link integrity iperf test between the appliances works for pass-through-unshaped tunnels.
+    author:Daneswari
+    """
+    def init(self):
+        self.app1,self.app2 = self.appliance_nepks
+        self.iperf_port = 5001
+        self.tunnel = "Passthrough_" + self.source_interface_label + "_" + self.source_interface
+        self.expected_flow_details = [
+            # Configured Tx Action Passthrough_MPLS1_wan0
+            {'section': 'General', 'sub_section': 'Route', 'flow_field': 'Configured Tx Action', 'value': "pass-through"},
+            {'section': 'General', 'sub_section': 'Route', 'flow_field': 'Tx Action', 'value': 'pass-through-unshaped'},
+            {'section': 'General', 'sub_section': 'Route', 'flow_field': 'Tx Reason', 'value': 'policy pass-through-unshaped'},
+            {'section': 'General', 'sub_section': 'Route', 'flow_field': 'Map Name', 'value': self.map_name},
+            {'section': 'General', 'sub_section': 'Route', 'flow_field': 'Priority in Map', 'value': self.priority_map}
+        ]
+        #self.spsessionA = ApplianceSession(self.sp1)
+
+    def test_link_integrity_test_cfd_TE783_tc03(self):
+        self.step.genInfo("check status of link integrity test")
+        self.wait_to_complete_test()
+        self.resetFlows()
+        time.sleep(60)
+        self.run_link_integrity_test(bw="1000",duration="10",testprogram="iperf",path="pass-through-unshaped",dscp="any")
+        #self.wait_to_complete_test()
+        self.verifyBuiltinPolicy(pthru_unshaped='TRUE', pthru_shaped='FALSE')
+        self.verifyTunbugOutput(self.spsessionA, pthru_unshaped=1, pthru_shaped="no")
+        self.get_result_iperf(self.app2)
+        time.sleep(10)
+        self.step.genStep("Verify Flow details")
+        self.flow_count = 2
+        self.flow_index = -1
+        assert_true(self.verifyFlowDetail(src_ip=self.appa_ip, dst_ip=self.appb_ip, sp=self.sp1, port=self.iperf_port,
+                                    multiple_details=True, expected_flow_details=self.expected_flow_details))

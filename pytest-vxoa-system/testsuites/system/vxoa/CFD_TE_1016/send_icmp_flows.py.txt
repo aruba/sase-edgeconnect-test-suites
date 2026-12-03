@@ -1,0 +1,14 @@
+from scapy.all import IP, ICMP, sr1
+import time
+
+target = "<lab:ip_0385>"
+
+# ICMP Echo
+echo_pkt = IP(dst=target)/ICMP(type=8)
+resp1 = sr1(echo_pkt, timeout=2)
+print("ICMP Echo Reply:", resp1.summary() if resp1 else "No reply")
+
+# ICMP Timestamp
+ts_pkt = IP(dst=target)/ICMP(type=13)   # 13 = Timestamp Request
+resp2 = sr1(ts_pkt, timeout=2)
+print("ICMP Timestamp Reply:", resp2.summary() if resp2 else "No reply")

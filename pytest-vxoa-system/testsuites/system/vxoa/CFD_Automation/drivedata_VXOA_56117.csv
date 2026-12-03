@@ -1,0 +1,9 @@
+HA_appliances,autovrf-ecva,autovrf-ecvb
+traffic_endpoints,autovrf-tga2,autovrf-tgc2,autovrf-tga
+flow_ips,<lab:ip_1700>,<lab:ip_1710>
+flow_ips1,<lab:ip_1699>
+vrrp_ip,<lab:ip_1694>
+vrf2_HA1_appliances,autovrf2-ecva,autovrf2-ecvb
+vrf2_traffic_endpoints,autovrf2-tga2,autovrf2-tgc2
+vrf2_vrrp_ip,<lab:ip_1882>
+vrf2_flow_ips,<lab:ip_1885>,<lab:ip_1887>

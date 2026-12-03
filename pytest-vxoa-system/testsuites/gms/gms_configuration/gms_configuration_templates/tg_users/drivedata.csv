@@ -1,0 +1,3 @@
+defaultuser,admin,monitor
+temp_pwd,<lab:test_user_temp_password>,<lab:test_user_temp_password_alt>
+valid_pwd,<lab:test_user_password>,<lab:test_user_password_alt>

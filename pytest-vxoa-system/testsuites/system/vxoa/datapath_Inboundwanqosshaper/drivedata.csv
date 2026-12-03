@@ -1,0 +1,15 @@
+error_max_bandwidth,Bad value "%s".  Value must be between 0 and 100000000
+error_accuracy,Bad value "%s".  Value must be between 0 and 1000000,Value must be a number between 0 and 4000,Value must be a number between 1 and 1000000000
+error_traffic_class,Bad value "%s".  Value must be between 1 and 10
+error_priority,Bad value "%s".  Value must be between 1 and 10
+error_min_bw,Bad value "%s".  Value must be between 0 and 100
+error_excess_weight,Bad value "%s".  Value must be between 1 and 10000
+error_max_bw,Bad value "%s".  Value must be between 0 and 100
+error_max_wait,Bad value "%s".  Value must be between 0 and 1000000
+trafficClass,2,3
+ports,5191,2401
+apps,aol,cvs
+byteCount,10000000000000
+flowTime,120
+flowRate,5000000
+testTime,90

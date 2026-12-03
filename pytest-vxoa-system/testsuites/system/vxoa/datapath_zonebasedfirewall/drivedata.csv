@@ -1,0 +1,16 @@
+zones,Store,Wireless,Corporate,Business,Catchall,Breakout,Default,Intra
+zone_ids,1,2,3,4,5,6,0,8
+acls,acl_business,acl_store_to_corporate
+overlays,Business,Catchall,Business2
+ports_business,10116,4125,3785
+ports_store_to_corporate,443,21,80
+ports_for_negative,1,2,3
+ports_for_allow_all,100,101,102
+internal_subnets,<lab:ip_0013>/32
+labels,Data,Voice,INET1,MPLS1
+service_name,user_defined
+spoofing_ip,<lab:ip_0013>,<lab:ip_0120>
+vlan_id,10,11
+pppoe_auth,jenkins,<lab:lab_password>
+ppp0_ip,<lab:ip_1587>
+dhcp_wan0_ip,<lab:ip_1587>

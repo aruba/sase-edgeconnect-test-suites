@@ -1,0 +1,10 @@
+confidence,0,100,50
+protocol,Icmp,tcp/udp,Tcp,6
+port,0,440-444,80,466-9
+#ip,<redacted-ip>/32,<redacted-ip>-3,<redacted-ip>,<redacted-ip>-255
+ip,<lab:ip_3112>/32,<lab:ip_3111>-245,<lab:ip_3112>,<lab:ip_0558>-255
+domain,*.<redacted-domain>,<redacted-domain>,*
+interface,wan0,lan0
+dscp,be,af11,11
+geo_location,United States of America,*
+address_map,Pantheon (davidstrauss.net),*

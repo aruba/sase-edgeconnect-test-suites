@@ -1,0 +1,68 @@
+_ip":"<lab:ip_1342>/24","application":"Ftp"},"misc":{"rule":"enable","logging":"disable","logging_priority":0},"comment":"","gms_marked":false,"set":{"action":"allow"}},"65535":{"match":{"acl":""},"misc":{"rule":"enable","logging":"disable","logging_priority":0},"comment":"","gms_marked":false,"set":{"action":"allow"}}}}}},"options":{"merge":false,"templateApply":false}}
+
+https://<lab:ip_3335>/gms/rest/appliance/rest?nePk=0.NE&url=securityMaps  -- POST
+
+
+data":{"map1":{"0_0":{"prio":{"65535":{"match":{"acl":""},"misc":{"rule":"enable","logging":"disable","logging_priority":0},"comment":"","gms_marked":false,"set":{"action":"allow"}}}}}},"options":{"merge":false,"templateApply":false}}
+
+https://<lab:ip_3335>/gms/rest/appliance/rest?nePk=0.NE&url=securityMaps   -- POST for deleting
+
+
+ curl --ftp-ssl --user newuser:<usrpwd> ftp://<lab:ip_1344>/folder/
+ 
+ 
+ use exactly same command
+ 
+ bouncer attack:
+ 
+[root@offshore9-tgb ~]# curl ftp://newuser:<usrpwd>@<lab:ip_1344>/file1.txt --ftp-port <lab:ip_1358>:6666 --disable-eprt
+adding file to test ftp server for ddos feature
+[root@offshore9-tgb ~]#
+[root@offshore9-tgb ~]#
+
+send with wrong client ip
+
+[root@offshore9-tgb ~]# curl ftp://newuser:<usrpwd>@<lab:ip_1344>/file1.txt --ftp-port <lab:ip_3280>:6666 --disable-eprt
+
+
+
+Firewall Protection
+DoS Monitored
+Yes
+Embryonic
+No
+Error Codes
+(0x0 0x40):FTP bounce attack drop;
+(0x0 0x40):FTP bounce attack drop;
+
+
+Enter command "ls "227 Entering Passive Mode (10,27,84,20,176,200)"" under FTP prompt: to do fake client attack.
+
+[root@offshore9-tgb ~]# ftp <lab:ip_1344>
+Connected to <lab:ip_1344> (<lab:ip_1344>).
+220 Welcome to blah FTP service.
+Name (<lab:ip_1344>:root): newuser
+331 Please specify the password.
+Password:
+230 Login successful.
+Remote system type is UNIX.
+Using binary mode to transfer files.
+ftp> ls "227 Entering Passive Mode (10,27,84,20,176,200)"
+227 Entering Passive Mode (10,19,205,20,118,189).
+
+Firewall Protection
+DoS Monitored
+Yes
+Embryonic
+No
+Error Codes
+(0x0 0x80):FTP fake client attack drop;
+(0x0 0x80):FTP fake client attack drop;
+
+
+
+WAN routing
+Policy Drop
+
+
+

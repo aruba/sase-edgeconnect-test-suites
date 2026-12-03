@@ -1,0 +1,46 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+from testsuites.system.common.system_helpers import FlowsHelpers
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_interfaces,
+    pytest.mark.historical_wan_interfaces_stats,
+    pytest.mark.TestWan0BytesTXPassThrough
+]
+class TestWan0BytesTXPassThrough(SystemVxoaHistoricalWanInterfacesStatsTemp, FlowsHelpers, TestCase):
+    """
+    VXOA-28081: WAN0 - Verify Passthrough traffic
+    author: ytan
+    """
+
+    def init_sps(self):
+        self.spa = "a"
+        self.spb = "b"
+
+    def init(self):
+        if self.tb_para['testbed_type'] == 'hardware':
+            self.tgs = createSpecificTgInfos(["autopfb-tga1", "autopfb-tgb1"], params_match_rule="full")
+            self.interface_name = "twan0"  # wan0, wan1, lan0, lan1 ...
+
+        else:
+            self.tgs = createSpecificTgInfos(["autoul-tga1", "autoul-tgb1"], params_match_rule="full")  # This name is from Components section
+            self.interface_name = "wan0"  # wan0, wan1, lan0, lan1 ...
+        #self.tgs = createSpecificTgInfos(["autoul-tga1", "autoul-tgb1"], params_match_rule="full")  # This name is from Components section
+        self.tunnel_mode = "tcp"
+        #self.interface_name = "wan0"  # wan0, wan1, lan0, lan1 ...
+        self.protocol_type = "udp"  # ping, tcp, udp
+        # optimized, pass-through, pass-through-unshaped
+        self.traffic_type = "pass-through"
+        # bytes_tx,bytes_rx,pkts_tx,pkts_rx,ohead_bytes_tx,ohead_bytes_rx,ohead_pkts_tx,ohead_pkts_rx,fwdrops_bytes_tx,fwdrops_bytes_rx,fwdrops_pkts_tx,fwdrops_pkts_rx
+        self.verify_field = "bytes_tx"
+        self.duration = 60
+
+    def before(self):
+        pass
+
+    def test_Wan0BytesTXPassThrough(self):
+        self.systemVxoaHistoricalWanInterfacesStatsTemp()
+
+

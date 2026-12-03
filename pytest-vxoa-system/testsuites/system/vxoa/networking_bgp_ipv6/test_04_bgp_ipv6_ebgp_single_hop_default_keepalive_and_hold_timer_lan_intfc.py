@@ -1,0 +1,43 @@
+import pytest
+from templates.vxoa.system_vxoa_bgp_ipv6_temp import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_bgp_ipv6,
+    pytest.mark.test_04_bgp_ipv6_ebgp_single_hop_default_keepalive_and_hold_timer_lan_intfc
+]
+class Test04BgpIPv6EBgpSingleHopDefaultKeepaliveAndHoldTimerLanIntfc(SystemVxoaBgpIPv6, TestCase):
+    """
+    Bring up IPv6 BGP over Single hop Peer Adjacency [EBGP] with default Keepalive and Hold Timer on lan interface
+
+    Test bed: SQA_Auto_VRF6
+    BGP session between ECVB lan2 and VR5 g1, default segment
+
+    Category/group: Routing
+    Feature: BGP IPv6
+    author: npadala
+    """
+
+    def init(self):
+        self.vr_names = [self.drive_data['vrs'][4]]
+        self.vrs = createSpecificVRInfo(self.vr_names)
+        self.sp = self.ecvb
+        self.segment = self.default_segment
+        self.sp_asn = 100
+        self.peer_ip = self.drive_data['vr5_g1_ipv6'][0].split("/")[0]
+        self.peer_local_interface = 'lan2'
+        self.peer_asn = 200
+        self.peer_keep_alive_timer = 30
+        self.peer_hold_timer = 90
+        self.peer_md5_pwd = ''
+        self.exp_sp_bgp_peers = [self.drive_data['vr5_g1_ipv6'][0].split("/")[0]]
+        self.exp_sp_bgp_rts = self.exp_sp_sdwan_bgp_rts = self.vr5_ipv6_static_rts
+        self.bgp_vr = self.vrs[0]
+        self.vr_bgp_neighbor = self.drive_data['ecvb_lan2_ipv6'][0].split("/")[0]
+        self.vr_asn = 200
+        self.vr_remote_as = 100
+        self.exp_vr_bgp_rts = self.ecvb_default_seg_ipv6_static_rts
+
+    def test_04_bgp_ipv6_ebgp_single_hop_default_keepalive_and_hold_timer_lan_intfc(self):
+        self.systemVxoaBgpIPv6()
+

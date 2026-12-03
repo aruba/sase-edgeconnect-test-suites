@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Tue Oct 29 01:05:21 PDT 2024" version="6.11"/>
+  <RadiusEnforcementServices>
+    <RadiusEnforcementService description="802.1X Wired Access Service" name="NAC_Dot1x_wired_service" useCachedResults="false" stripRulesCsv="" stripUsername="false" monitor="false" enabled="true" acctProxyTargets="false" profilerEnabled="false" auditEnabled="false" postureEnabled="false">
+      <RuleExpression displayOperator="MATCHES_ALL" operator="and">
+        <AttributeList>
+          <RuleAttribute displayValue="Ethernet (15)" value="15" operator="EQUALS" name="NAS-Port-Type" type="Radius:IETF"/>
+          <RuleAttribute displayValue="Login-User (1), Framed-User (2), Authenticate-Only (8)" value="1,2,8" operator="BELONGS_TO" name="Service-Type" type="Radius:IETF"/>
+        </AttributeList>
+      </RuleExpression>
+      <ServiceTemplate>IBNS_WIRED</ServiceTemplate>
+      <AuthMethodNameList>
+        <string>[EAP PEAP]</string>
+        <string>[EAP TTLS]</string>
+        <string>[EAP TLS]</string>
+      </AuthMethodNameList>
+      <AuthSourceNameList>
+        <string>[Endpoints Repository]</string>
+      </AuthSourceNameList>
+      <EnfPolicyNameList>
+        <string>NAC_Dot1x_Policy</string>
+      </EnfPolicyNameList>
+    </RadiusEnforcementService>
+  </RadiusEnforcementServices>
+  <AuthMethods>
+    <AuthMethod description="Default settings for PAP" name="[PAP]" methodType="PAP">
+      <NVPair value="auto" name="encryption_scheme"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for MSCHAP" name="[MSCHAP]" methodType="MSCHAP">
+      <NVPair value="Challenge" name="pass_reset_flow"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-TLS" name="[EAP TLS]" methodType="EAP-TLS">
+      <NVPair value="false" name="override_cert_url"/>
+      <NVPair value="none" name="ocsp_enable"/>
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="true" name="autz_required"/>
+      <NVPair value="none" name="certificate_comparison"/>
+      <NVPair value="6" name="session_timeout"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-TTLS" name="[EAP TTLS]" methodType="EAP-TTLS">
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="6" name="session_timeout"/>
+      <InnerMethodNames>
+        <string>[PAP]</string>
+        <string>[EAP TLS]</string>
+        <string>[EAP GTC]</string>
+        <string>[EAP MSCHAPv2]</string>
+        <string>[MSCHAP]</string>
+        <string>[CHAP]</string>
+      </InnerMethodNames>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-PEAP" name="[EAP PEAP]" methodType="EAP-PEAP">
+      <NVPair value="true" name="allow_fast_reconnect"/>
+      <NVPair value="true" name="nap_support_enable"/>
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="false" name="eap_peap_skip_auth"/>
+      <NVPair value="6" name="session_timeout"/>
+      <NVPair value="none" name="enforce_crypto_binding"/>
+      <InnerMethodNames>
+        <string>[EAP MSCHAPv2]</string>
+        <string>[EAP TLS]</string>
+        <string>[EAP GTC]</string>
+      </InnerMethodNames>
+    </AuthMethod>
+    <AuthMethod description="Default settings for CHAP" name="[CHAP]" methodType="CHAP"/>
+    <AuthMethod description="Default settings for EAP-MSCHAPv2" name="[EAP MSCHAPv2]" methodType="EAP-MSCHAPv2">
+      <NVPair value="3" name="no_of_retries"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-GTC" name="[EAP GTC]" methodType="EAP-GTC">
+      <NVPair value="Password: " name="challenge"/>
+    </AuthMethod>
+  </AuthMethods>
+  <AuthSources>
+    <AuthSource description="Authenticate endpoints against Policy Manager local database" name="[Endpoints Repository]" isAuthorizationSource="true" type="Local">
+      <NVPair value="300" name="cache_timeout"/>
+      <NVPair value="PostgreSQL" name="sql_driver"/>
+      <NVPair value="localhost" name="server"/>
+      <NVPair value="tipsdb" name="db_name"/>
+      <NVPair value="appuser" name="login"/>
+      <NVPair value="" name="password"/>
+      <NVPair value="10" name="timeout"/>
+      <Filters>
+        <Filter paramValues="" filterQuery="SELECT mac_address AS User_Password FROM tips_endpoints WHERE mac_address = LOWER('%{Connection:Client-Mac-Address-NoDelim}') AND status = 'Known'" filterName="Authentication"/>
+        <Filter paramValues="" filterQuery="SELECT t1.status,t1.mac_vendor, (case when t2.device_family is NULL then 'false' else 'true' end) as is_profiled  FROM tips_endpoints t1 LEFT OUTER JOIN tips_endpoint_profiles t2 ON (t1.mac_address = t2.mac) WHERE t1.mac_address = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Status">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Status" attrName="status"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="MAC Vendor" attrName="mac_vendor"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="IsProfiled" attrName="is_profiled"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT  hostname,(case when static_ip is false then 'false' else 'true' end) as static_ip, device_category, device_family, device_name, other_category, other_family, other_name, (case when conflict is false then 'false' else 'true' end) as conflict FROM tips_endpoint_profiles WHERE mac = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Profile">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Hostname" attrName="hostname"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="StaticIp" attrName="static_ip"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Category" attrName="device_category"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="OS Family" attrName="device_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Device Name" attrName="device_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other Category" attrName="other_category"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other OS Family" attrName="other_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other Device Name" attrName="other_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="Conflict" attrName="conflict"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT fingerprint, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'app_id' as app_id, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'app_group' as app_group, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'user_agent' as user_agent, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'dst_conns' as dst_conns, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'ports' as open_port,CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'device' as nmap_device_name, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_family' as nmap_device_family, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_type' as nmap_device_type, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_vendor' as nmap_device_vendor, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_gen' as nmap_device_os_version FROM tips_endpoint_profiles WHERE mac = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Fingerprint">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Fingerprint" attrName="fingerprint"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Application ID" attrName="app_id"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Application Group" attrName="app_group"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="User Agent" attrName="user_agent"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Destination Connections" attrName="dst_conns"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Open Ports" attrName="open_port"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Name" attrName="nmap_device_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Type" attrName="nmap_device_type"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Family" attrName="nmap_device_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device OS Vendor" attrName="nmap_device_vendor"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device OS Version" attrName="nmap_device_os_version"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT COUNT(te.id) + 1 AS num_endpoints FROM tips_endpoints as te WHERE LOWER( te.attributes-&gt;&gt;'Username') = LOWER( '%{Authentication:Username}') and te.mac_address != '%{Connection:Client-Mac-Address-NoDelim}'" filterName="MAC Caching">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Integer" aliasName="Unique-Device-Count" attrName="num_endpoints"/>
+          </Attributes>
+        </Filter>
+      </Filters>
+    </AuthSource>
+  </AuthSources>
+  <EnforcementPolicies>
+    <EnforcementPolicy description="" name="NAC_Dot1x_Policy" policyType="RADIUS" defaultProfileName="NAC_Default_Profile">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="sqa_auto_user2" value="sqa_auto_user2" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="NAC_Dot1x_Profile" value="3043" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="sqa_auto_user" value="sqa_auto_user" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="NAC_Dot1x_Profile" value="3043" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </EnforcementPolicy>
+  </EnforcementPolicies>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="NAC_Default_Profile" action="Reject">
+      <AttributeList>
+        <Attribute displayValue="NAC_Default_Role" value="NAC_Default_Role" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="NAC_Dot1x_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="auto_engineering" value="auto_engineering" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

@@ -1,0 +1,16 @@
+def_local_preference,100
+def_med,0
+def_enable_imports,Yes
+def_as_prepend_count,0
+def_ka_timer,30
+def_hold_timer,90
+def_input_metric,0
+def_next_hop_self,No
+test_apps,a,b
+routes_num,17
+vb_wan_sub,<lab:ip_0686> /24
+va_lan_sub,<lab:ip_0652> /24
+vb_wan_nh,<lab:ip_0687>
+va_lan_ip,<lab:ip_0653>
+vb_wan_ip,<lab:ip_0688>
+va_nh,<lab:ip_0654>

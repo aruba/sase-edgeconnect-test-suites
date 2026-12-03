@@ -1,0 +1,102 @@
+"""
+Hostname REST API wrapper functions.
+
+Auto-generated from EdgeConnect OpenAPI specification.
+Tag: hostname
+
+This module provides framework-integrated wrapper functions that use
+the EdgeConnect REST session helpers for authentication, logging,
+retry logic, and error handling.
+
+Functions:
+    - get_hostname_appliance: Get the Hostname of the Appliance.
+    - set_hostname_appliance_this_requires: Set the Hostname of the Appliance. This requires a manual restart of nodejs
+"""
+
+import logging
+from typing import Optional, List, Dict, Any
+from api.common.appliancerestsession import (
+    RestURL,
+    applianceGetBySp,
+    appliancePostBySp,
+    applianceRestDeleteBySp
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+def get_hostname_appliance(
+    appliance: dict,
+) -> dict:
+    """
+    Get the Hostname of the Appliance.
+    
+    
+    Returns:
+        dict: API response
+    
+    Example:
+        >>> get_hostname_appliance(appliance)
+    """
+    logger.debug(f"get_hostname_appliance(appliance={appliance})")
+    
+    url = RestURL.HOSTNAME
+    
+    return applianceGetBySp(url, appliance)
+
+
+def set_hostname_appliance_this_requires(
+    appliance: dict,
+    data: dict,
+) -> dict:
+    """
+    Set the Hostname of the Appliance. This requires a manual restart of nodejs
+    
+    Args:
+        appliance: Appliance dict object with session
+        data: Request payload dict (schema uses dynamic keys)
+    
+    Returns:
+        dict: API response
+    
+    Example:
+        >>> set_hostname_appliance_this_requires(appliance)
+    """
+    logger.debug(f"set_hostname_appliance_this_requires(appliance={appliance})")
+    
+    url = RestURL.HOSTNAME
+    
+    
+    return appliancePostBySp(url, data, appliance)
+
+
+# ============================================================================
+# HELPER FUNCTIONS - Common usage patterns
+# ============================================================================
+
+
+def configure_hostname(appliance: dict, config: Dict[str, Any]) -> dict:
+    """
+    Configure hostname with provided config.
+    
+    Convenience wrapper that handles common configuration patterns.
+    
+    Args:
+        appliance: Appliance dict object with session
+        config: Configuration dictionary
+    
+    Returns:
+        dict: API response
+    
+    Example:
+        >>> config = {"name": "MyResource", "enabled": True}
+        >>> configure_hostname("<redacted-ip>", config)
+    """
+    logger.info(f"Configuring hostname on appliance {appliance}: {config.get('name', '<unnamed>')}")
+    
+    # Use available create/update function
+    # This is a template - customize based on actual API endpoints
+    logger.warning("configure_hostname is a template - customize for your use case")
+    return {}
+

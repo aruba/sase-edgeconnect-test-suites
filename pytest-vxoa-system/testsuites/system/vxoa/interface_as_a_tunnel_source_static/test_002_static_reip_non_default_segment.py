@@ -1,0 +1,97 @@
+import pytest
+import time
+import unittest
+
+from api.common.gms_dependency import *
+from api.common.temp_dependency import *
+from api.common.gmsrestsession import *
+from api.common.appliancerestsession import RestURL, applianceGetBySp, appliancePostBySp
+
+pytestmark = [
+    pytest.mark.system_test_vxoa_interface_as_tunnel_source,
+    pytest.mark.system_test_vxoa_interface_as_tunnel_source_static,
+    pytest.mark.test_002_static_reip_non_default_segment
+]
+
+class test_002_static_reip_non_default_segment(InterfaceAsTunnelSourceTemp, unittest.TestCase):
+    """
+    Test Case to verify Static Re-ip on WAN interface configured as Tunnel Source in Non-Default Segment
+    Supported Version: <redacted-ip>+
+    Category/group: Tunnel
+    Feature: Interface as Tunnel Source
+
+    author: nikhitha
+
+    steps:
+    1. Enable Segmentation
+    2. Add new Segment
+    3. Create Firewall zone policy for new Segment
+    4. Configure Inter Segment Routing and DNAT
+    5. Change Segment in deployment page of appliance A to new Segment
+    6. Get initial Tunnel ID and Appliance IP from CLI
+    7. Send Traffic and verify flows are going through
+    8. Re-ip WAN0 interface with different Static IP
+    9. Verify Tunnel has same Tunnel ID and the given Static IP
+    10. Verify NATD status is Completed
+    11. Send Traffic and verify flows are going through
+
+    """
+
+    def init(self):
+        self.src_tg = 'TGA1'
+        self.dst_tg = 'TGB1'
+        self.tgs_name = [self.src_tg, self.dst_tg]
+        self.vrf_segment = 'Red'
+        self.intf_mode = 'static'
+
+    def before(self):
+        """
+        Configure Non-Default Segment related settings before test execution
+        """
+        self.enable_vrf()
+        self.add_segments(segments=[self.vrf_segment])
+        self.addSecurityPolicy_vrf(src_zone="Default", dst_zone="Default", src_segment=self.vrf_segment,
+                                   dst_segment="Default")
+        ip_parts = self.tb_params[self.dst_tg + '-ETH1'].split('.')
+        dest_seg_ip = '.'.join(ip_parts)
+        self.addIntersegment_DNAT(src_segment=self.vrf_segment, dst_segment="Default", dst_ip=dest_seg_ip)
+        self.enableSubnetSharing_vrf(sps=[self.sps[0]])
+        self.update_deployment_profile_vrf(sp=self.sps[0], only_vrf_update=True, all_update=False, zone_update=True,
+                                           interfaces=["lan0"], vrfs=[self.vrf_segment], zones=["Default"])
+        self.expected_flow_details = [
+            {'section': 'General',
+             'sub_section': 'Route',
+             'flow_field': 'Overlay',
+             'value': 'newoverlay'
+             },
+            {'section': 'General',
+             'sub_section': 'Route',
+             'flow_field': 'Tx Action',
+             'value': 'to_SQA-AUTO11-ECVB_newoverlay'
+             },
+            {'section': 'General',
+             'sub_section': 'Segments',
+             'flow_field': 'Source Segment',
+             'value': self.vrf_segment + " (" + str(self.get_segment_id(segment=self.vrf_segment)) + ")"
+             },
+            {'section': 'General',
+             'sub_section': 'Segments',
+             'flow_field': 'Dest Segment',
+             'value': 'Default (0)'
+             }
+        ]
+
+    def restore(self):
+        """
+        Restore Non-Default Segment related settings after test execution
+        """
+        self.delete_segments()
+        self.disable_vrf()
+        self.config_static_ip_on_wan_intf(sp=self.sps[0], ip=self.tb_params["ECVA-WAN0"], nexthop=self.tb_params["ECVA-WAN0-NEXTHOP"], wan_intf='wan0', version=4, label='MPLS1')
+        time.sleep(200)
+
+    def test_002_static_reip_non_default_segment(self):
+        self.InterfaceAsTunnelSourceTemp()
+
+
+

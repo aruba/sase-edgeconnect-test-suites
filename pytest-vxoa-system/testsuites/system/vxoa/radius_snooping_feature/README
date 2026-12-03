@@ -1,0 +1,69 @@
+Testbed: https://jira.example.com/wiki/path/to/testbed
+
+Topology Utilized:
+
+Windows VM1 ---- Access Point -----(lan1)ECVA(Wan0) ---- WANEM1 ----- (Wan0)ECVC(lan0) ------ CX-6300-C ---- TGC1
+                 /                                                              (lan2)
+                /                                                                   \
+               /                                                                     \
+        Windows VM2                                                                 ClearPass Server
+
+Credentials:
+TGs, Wanems: root\<redacted>
+Ecvs : admin\admin
+Access point: admin\<redacted>
+Windows10: root\<redacted>
+Orchestrator: admin\<redacted>
+CX-switch: admin\<redacted>
+VR: root/<redacted>
+Clearpass: admin/<redacted>
+
+Configuration Backup files:
+Access point configuration backup for RADIUS SNOOPING SUITE : https://hpe.sharepoint.com/:t:/r/teams/EcorgTrainings/Shared%20Documents/Testbed_Backup/testbed_backup_24april/backup/sqa-auto9/access_point_RADIUS_SNOOPING_config_backup.txt?csf=1&web=1&e=jdMWfe
+Clearpass configuration snapshots: https://hpe.sharepoint.com/:f:/r/teams/EcorgTrainings/Shared%20Documents/Testbed_Backup/testbed_backup_24april/backup/sqa-auto9/ClearPass_Configuration_Backup_Radius_Snooping?csf=1&web=1&e=e4Psh5
+
+
+Access point is assigned ip <redacted-ip> by dhcp server configured on lan1 interface of ecva. There is no management ip access for Access Point.
+Access point is accessible via windows VM or ecva appliance.
+
+Windows VM:
+1. Disable windows Firewall. Ping packets were not going with firewall enabled on windows VM, if destination was windows VM.
+
+2. Installing openssh on windows:
+To install the OpenSSH components on Windows 10 devices:
+
+    Open Settings, select System, then select Optional Features.
+
+    Scan the list to see if the OpenSSH is already installed. If not, at the top of the page, select Add a feature, then:
+        Find OpenSSH Client, then select Install
+        Find OpenSSH Server, then select Install
+
+    Open the Services desktop app. (Select Start, type services.msc in the search box, and then select the Service app or press ENTER.)
+
+    In the details pane, double-click OpenSSH SSH Server.
+
+    On the General tab, from the Startup type drop-down menu, select Automatic and then select Ok.
+
+    To start the service, select Start.
+
+
+3. Download and copy iperf3 to directory C:\Automation.
+
+4. Issue: while netsh wlan connect is issued over openssh, Even though command shows successful but the wifi network doesn't get connected still
+with error "Reason: Unable to identify a user for 802.1X authentication."
+in WLAN-Autoconfig logs.
+
+Resolution: Manually add Network and save credentials on Windows.
+Steps:
+Control Panel --> Network and Internet --> Network and Sharing Center -->
+"Setup a new connection or network" --> Manually connect to a wireless network
+
+Enter "Network Name" as Clearpass_Automation.
+Select "Security Type" as WPA2-Enterprise
+Uncheck "Start this connection automatically"
+
+Once "Successfully added Network" page is displayed
+
+Click on "Change Connection Settings", click Tab "Security", Click on "Advanced Settings"
+Under 802.1x tab, Check "Specify authentication mode" select "User Authentication" from the dropdown.
+Click on "Save Credentials", enter "Username" and "Password".

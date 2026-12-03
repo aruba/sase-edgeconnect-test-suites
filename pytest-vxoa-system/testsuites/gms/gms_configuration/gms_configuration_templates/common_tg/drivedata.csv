@@ -1,0 +1,10 @@
+checkbox,Templates
+viewmenu,Configuration
+readonly_tabs,Route Policies,Optimization Policies,QoS Policies,Shaper,User Defined Applications,Tunnels,Subnets,SSL Certificates,Access Lists,Application Groups
+default_Temp_group,Default Template Group
+templates,Optimization Policies,Preposition,Shaper,Threshold Crossing Alerts,User Defined Apps
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Delete
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+web_max_session_default_value,10
+shaper_ID1_priority_default_value,5
+preposition_max_clients_default_value,5

@@ -1,0 +1,64 @@
+import lab_credentials
+import pytest
+# coding=utf-8
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_branch_nat,
+    pytest.mark.datapath_branch_nat,
+    pytest.mark.test_enable_nat_on_interface_configure_dhcp_server_on_same_interface
+]
+class TestEnableNATOnInterfaceConfigureDHCPServerOnSameInterface(SystemVxoaBranchNatTemp, TestCase):
+    """
+    VXOA-53383:Enable NAT on lan interface and configure DHCP server on the same LAN interface
+    author: Roxanne
+    """
+    def init(self):
+        self.dst_subnet = self.tga['datapath_ip']+'/32'
+        self.trans_src = (lab_credentials.get('ip_2396') + "/32")
+        self.trans_dst = ""
+
+    def test_enable_nat_on_interface_configure_dhcp_server_on_same_interface(self):
+        self.createTunnels()
+        self.configSubnetSharing()
+        self.addStaticRoute()
+
+        self.setupDHCPServerOnLanInterfaces()
+        self.enableDHCPInterfaceOnTG(tg=self.tgb, interfaceNO=1)
+        dhcp_ip = self.verifyIPAllocationOnTG(tg=self.tgb, interfaceNO=1, ipaddr=self.tgb['datapath_ip'])
+        self.src_subnet = dhcp_ip + '/32'
+
+        self.configNATRule(self.sps[0])
+        self.checkRuleCreatedByTunbug(self.spsessions[0])
+        self.sendTraffic()
+        self.checkNatTranslationByTunbug()
+        self.verifyFlow()
+
+    def setupDHCPServerOnLanInterfaces(self):
+        self.step.genStep("Configure DHCP Server on Lan Interfaces")
+        json_data = applianceGet(RestURL.DEPLOYMENT, self.sps[0])
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"] = {}
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["type"] = "server"
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["server"] = {}
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["relay"] = {}
+
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["server"]["prefix"] = (lab_credentials.get('ip_1597') + "/24")
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["server"]["ipStart"] = (lab_credentials.get('ip_1598'))
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["server"]["ipEnd"] = (lab_credentials.get('ip_1600'))
+
+        self.step.genInfo(json_data)
+        appliancePostBySp(RestURL.DEPLOYMENT, json_data, self.sps[0])
+
+    def restoreDHCP(self):
+        self.step.genStep("Set dhcp server on appliance to none.")
+        json_data = applianceGet(RestURL.DEPLOYMENT, self.sps[0])
+        self.step.genInfo(json_data)
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["type"] = "none"
+        json_data["modeIfs"][0]["applianceIPs"][0]["dhcpd"]["server"] = {}
+        appliancePostBySp(RestURL.DEPLOYMENT, json_data, self.sps[0])
+
+    def after(self):
+        self.restoreDHCP()
+        self.restoreStaticInterfaceOnTG(tg=self.tgb, interfaceNO=1)

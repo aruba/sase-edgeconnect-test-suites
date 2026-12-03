@@ -1,0 +1,12 @@
+all_zones,BIO_zone
+all_segments,Red
+all_lan_labels,Voice
+all_wan_labels,MPLS1
+dep_interfaces,lan1
+dep_labels,MPLS1
+dep_vrfs,Default
+dep_fwmodes,AllowAll
+dep_zones,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default,Default
+appliance,ecva,lan1
+vr,vr5,GigabitEthernet1

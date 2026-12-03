@@ -1,0 +1,3 @@
+optimization_button,ON,OFF
+monitor_user_msg,"The request cannot be completed: you do not have sufficient privileges."
+account,monitor,monitor

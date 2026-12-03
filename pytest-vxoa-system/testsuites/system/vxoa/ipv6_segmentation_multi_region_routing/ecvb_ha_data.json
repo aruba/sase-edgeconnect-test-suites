@@ -1,0 +1,96 @@
+[    {
+      "devNum": "rtr4",
+      "ifName": "lan1",
+      "applianceIPs": [
+        {
+          "ip": "<lab:ip6_0831>",
+          "mask": 126,
+          "wanNexthop": "::",
+          "dhcp": false,
+          "lanSide": true,
+          "wanSide": false,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {},
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "vlan": 100
+        }
+      ]
+    },
+    {
+      "devNum": "rtr5",
+      "ifName": "lan1",
+      "applianceIPs": [
+        {
+          "ip": "<lab:ip6_0832>",
+          "mask": 126,
+          "wanNexthop": "<lab:ip6_0833>",
+          "dhcp": false,
+          "lanSide": false,
+          "wanSide": true,
+          "label": "1",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000,
+            "outbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "vlan": 101,
+          "intf_mode": "static"
+        },
+        {
+          "ip": "<lab:ip6_0834>",
+          "mask": 126,
+          "wanNexthop": "<lab:ip6_0835>",
+          "dhcp": false,
+          "lanSide": false,
+          "wanSide": true,
+          "label": "2",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000,
+            "outbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "vlan": 102,
+          "intf_mode": "static"
+        },
+        {
+          "ip": "<lab:ip_2854>",
+          "mask": 30,
+          "wanNexthop": "<lab:ip_2855>",
+          "dhcp": false,
+          "lanSide": false,
+          "wanSide": true,
+          "label": "6",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000,
+            "outbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "vlan": 103,
+          "intf_mode": "static"
+        }
+      ]
+    }]

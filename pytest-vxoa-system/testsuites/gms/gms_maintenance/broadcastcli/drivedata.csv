@@ -1,0 +1,6 @@
+maintenancemenu,Maintenance
+link,Broadcast CLI
+tree_root,Ecorg Systems
+cli_buttons,Send Commands,Cancel,Close
+default_cmd,enable,config terminal
+cli_commands,show version concise,show system disk brief

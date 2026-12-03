@@ -1,0 +1,17 @@
+test_Gms_UDA_template,ekundel
+checkbox,Templates
+viewmenu,Tabs
+tree_root,Ecorg Systems
+templates,User Defined Apps,Web Configuration
+default_Temp_group,Default Template Group
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Close,Apply,Delete
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+# the number of entries is 400 or less, over 10 and it chokes
+numberOfEntries,6
+# total Apps = is less than Number of entries and integer divisable 
+totalApps,2
+# rulesPerApp = numberOfEntries/totalApps - must be an int
+groupName,UdaEntries
+destIps,<lab:ip_0122>-240
+sourceIps,<lab:ip_0151>-240
+portRange,555-559

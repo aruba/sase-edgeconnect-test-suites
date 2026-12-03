@@ -1,0 +1,11 @@
+Testbed_name,SQA-BGP3
+Gms_root_passwd,root_pwd
+Gms_ui_resources,resources/GMSUIComponents.csv
+ui_elements,resources/UIElements.conf
+Apmgm_ui_resources,resources/ApmgmUIComponents.csv
+Selenium_server,<lab:ip_2727>
+Selenium_user,jenkins
+Selenium_passwd,sel_pwd
+Selenium_browser,CHROME
+Selenium_appliance,0
+Topo_mappath,/home/gms/gms/webcontent/webclient/img/maps/uploaded/

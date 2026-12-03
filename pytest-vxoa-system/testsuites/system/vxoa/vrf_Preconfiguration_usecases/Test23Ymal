@@ -1,0 +1,81 @@
+deploymentInfo:
+  deploymentMode: inline-router
+  serverPerSegment: false
+  totalOutboundBandwidth: 200000
+  totalInboundBandwidth: 200000
+  ipsecUdpPort: 12000
+  passThroughShapedTraffic:
+    outboundMaxBandwidth: 10000000
+  deploymentInterfaces:
+  - interfaceName: lan0
+    interfaceLabel: Voice
+    interfaceType: lan
+    interfaceComment: lan interface
+    ipAddressMask: <lab:ip_1766>/24
+    nextHop: <lab:ip_1769>
+    segment: Default
+    zone:
+
+  - interfaceName: lan1
+    interfaceLabel: Data
+    interfaceType: lan
+    ipAddressMask: <lab:ip_1771>/24
+    nextHop: <lab:ip_1772>
+
+  - interfaceName: lan2
+    interfaceLabel: Data
+    interfaceType: lan
+    ipAddressMask: <lab:ip_1774>/24
+    nextHop: <lab:ip_1775>
+
+  - interfaceName: wan0
+    interfaceLabel: MPLS1
+    interfaceType: wan
+    interfaceComment: wan interface
+    ipAddressMask: <lab:ip_1764>/24
+    nextHop: <lab:ip_1763>
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: none
+
+  - interfaceName: wan1
+    interfaceLabel: INET1
+    interfaceType: wan
+    interfaceComment: wan interface
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: none
+
+  - interfaceName: wan2.50
+    interfaceLabel: INET2
+    interfaceType: wan
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: <lab:ip_3460>
+
+  - interfaceName: wan3
+    interfaceLabel: MPLS2
+    interfaceType: wan
+    ipAddressMask:
+    nextHop:
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: none
+
+  - interfaceName: wan4.100
+    interfaceLabel: LTE
+    interfaceType: wan
+    ipAddressMask: <lab:ip_3058>/24
+    nextHop: <lab:ip_3444>
+    outboundMaxBandwidth: 5000
+    inboundMaxBandwidth: 5000
+    firewallMode: statefulSNAT
+    behindNat: none

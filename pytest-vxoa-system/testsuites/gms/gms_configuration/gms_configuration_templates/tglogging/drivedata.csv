@@ -1,0 +1,15 @@
+file_size_default,50
+keep_num_default,30
+min_severity_default,Info
+system_default,local1
+audit_default,local0
+flow_default,local2
+file_size_min,1
+file_size_max,50
+keep_num_min,1
+keep_num_max,100
+ip,10...2,10..2.3,10.5.3.
+ip_loopback,<lab:ip_2727>
+ip_multicast,<lab:ip_3140>,<lab:ip_3155>
+facility,all,local2
+

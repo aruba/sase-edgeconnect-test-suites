@@ -1,0 +1,27 @@
+checkbox,Templates
+viewmenu,Tabs
+default_Temp_group,Default Template Group
+templates,Optimization Policies,Preposition,Shaper,Threshold Crossing Alert,User Defined Apps,Web Configuration
+buttons,New Group,Delete Group,Save,Save As,Cancel,Apply Templates,OK,Add Rule,Close,Add Map,Delete Map,Rename Map,Apply,Add,Rename,Delete
+ap_buttons,Add,Apply,Remove Optimization Map
+prompt_text,Applies to all templates in group,Apply selected templates to target appliances,Select Templates to apply-Or-Click on a Template label to edit it
+invalid_ip,300.0.0.0/24
+icon_columns,10,11,12
+success_prompt,Added 0 new map(s). Modified 1 existing map(s).
+success_prompt2,Added 0 new map(s). Modified 2 existing map(s).
+success_prompt_re,Added\s+\d+\s+new.*Modified\s+\d+\s+existing
+failed_prompt_re,Template\s+failed\s+to\s+apply
+ap_column_name,Priority
+default_priority_set,10000,10010,10020,10021,10030,10040,10050,10060,10070,10071
+accel_wws_range,1,14
+accel_sld_range,0,12
+accel_l2wb_range,64,1000000
+accel_w2lb_range,64,1000000
+accel_slowlan_range,0,254
+accel_wsfclamp_range,0,14
+accel_persistdrop_range,0,64000
+accel_keepintvl_range,1,64000
+accel_keepcnt_range,1,254
+accel_keepidle_range,1,64000
+def_start_pri,1000
+success_prompt_reference,Added 0 new map(s). Modified 1 existing map(s). Deleted 0 existing map(s).

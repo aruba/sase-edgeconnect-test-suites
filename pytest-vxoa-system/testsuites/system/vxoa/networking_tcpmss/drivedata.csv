@@ -1,0 +1,8 @@
+port,2015,53
+sp1_max_tcp_mss, 499, 500, 1000, 1500, 9000. 9001
+sp2_max_tcp_mss, 499, 500, 1000, 1500, 9000. 9001
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+priority,10,30,5,default,20000
+policy,Route,Opt,QoS
+protocol,tcp,udp,icmp

@@ -1,0 +1,10 @@
+set interfaces loopback lo address '<lab:ip_0448>/32'
+set interfaces vti vti0 address '<lab:ip_3269>/30'
+set protocols bgp 9000 address-family ipv4-unicast redistribute connected
+set protocols bgp 9000 address-family ipv4-unicast redistribute static
+set protocols bgp 9000 neighbor <lab:ip_3173> address-family ipv4-unicast route-reflector-client
+set protocols bgp 9000 neighbor <lab:ip_3173> remote-as '9000'
+set protocols bgp 9000 neighbor <lab:ip_3186> address-family ipv4-unicast route-reflector-client
+set protocols bgp 9000 neighbor <lab:ip_3186> remote-as '9000'
+set protocols bgp 9000 parameters router-id '<lab:ip_0448>'
+set protocols static route <lab:ip_3179>/32 next-hop <lab:ip_3186>

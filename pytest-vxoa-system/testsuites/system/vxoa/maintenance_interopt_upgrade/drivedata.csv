@@ -1,0 +1,101 @@
+testSp1Device,1
+test_cli,1
+configFile5x,/root/Downloads/vx_con_5x.txt
+configFile6x,/root/Downloads/vx_con_6x.txt
+configFile7x,/root/Downloads/vx_con_7x.txt
+image_server,<lab:ip_2933>,ekundel,<lab:lab_password>
+image_url,http://<lab:ip_2933>/builds/
+img_srv,hq-img-srv,mi3
+#set the image_series to releases or latest depending which
+#image_release_url,http://<redacted-ip>/builds/releases/
+#image_latest_url,http://mi3/builds/latest/
+rm_cmd,rm -f /tmp/image-*.img
+touch_img,touch /tmp/%s
+# always put earlier version numbers before later ones in the following list
+#image_versions,image-<redacted-ip>_45454.zip,image-<redacted-ip>_46361.zip,image-<redacted-ip>_49782.zip,image-<redacted-ip>_52697.zip,image-<redacted-ip>_48125.zip,image-<redacted-ip>_48355.zip,image-<redacted-ip>_50045.zip,image-<redacted-ip>_51016.zip,image-<redacted-ip>_51773.zip,image-<redacted-ip>_53724.zip,image-<redacted-ip>_45885.zip,image-<redacted-ip>_46132.zip,image-<redacted-ip>_46299.zip,image-<redacted-ip>_46503.zip,image-<redacted-ip>_46677.zip,image-<redacted-ip>_46820.zip,image-<redacted-ip>_47000.zip,image-<redacted-ip>_47607.zip,image-<redacted-ip>_47955.zip,image-<redacted-ip>_47976.zip,image-<redacted-ip>_48389.zip,image-<redacted-ip>_48676.zip,image-<redacted-ip>_48827.zip,image-<redacted-ip>_49808.zip,image-<redacted-ip>_50290.zip,image-<redacted-ip>_51730.zip,image-<redacted-ip>_51840.zip,image-<redacted-ip>_53298.zip,image-<redacted-ip>_54645.zip,image-<redacted-ip>_46839.zip,image-<redacted-ip>_47178.zip,image-<redacted-ip>_47968.zip,image-<redacted-ip>_48206.zip,image-<redacted-ip>_48617.zip,image-<redacted-ip>_49572.zip,image-<redacted-ip>_49732.zip,image-<redacted-ip>_52054.zip,image-<redacted-ip>_52128.zip,image-<redacted-ip>_52890.zip,image-<redacted-ip>_53176.zip,image-<redacted-ip>_53255.zip,image-<redacted-ip>_53496.zip,image-<redacted-ip>_53969.zip,image-<redacted-ip>_54335.zip,image-<redacted-ip>_54408.zip,image-<redacted-ip>_54817.zip,image-<redacted-ip>_55030.zip,image-<redacted-ip>_55073.zip,image-<redacted-ip>_55112.zip,image-<redacted-ip>_55146.zip,image-<redacted-ip>_55428.zip,image-<redacted-ip>_55470.zip,image-<redacted-ip>_51389.zip,image-<redacted-ip>_53424.zip,image-<redacted-ip>_53629.zip,image-<redacted-ip>_54211.zip,image-<redacted-ip>_54280.zip,image-<redacted-ip>_54376.zip,image-<redacted-ip>_54550.zip,image-<redacted-ip>_55048.zip
+image_versions,image-<lab:ip_0190>_54645.zip,image-<lab:ip_0214>_55428.zip,image-<lab:ip_0236>_53424.zip
+#image_versions,image-<redacted-ip>_46299.zip,image-<redacted-ip>_46503.zip,image-<redacted-ip>_46677.zip,image-<redacted-ip>_46820.zip,image-<redacted-ip>_47000.zip,image-<redacted-ip>_47607.zip,image-<redacted-ip>_47955.zip,image-<redacted-ip>_47976.zip,image-<redacted-ip>_48389.zip,image-<redacted-ip>_48676.zip,image-<redacted-ip>_48827.zip,image-<redacted-ip>_49808.zip,image-<redacted-ip>_50290.zip,image-<redacted-ip>_51730.zip,image-<redacted-ip>_51840.zip,image-<redacted-ip>_53298.zip,image-<redacted-ip>_54645.zip,image-<redacted-ip>_46839.zip,image-<redacted-ip>_47178.zip,image-<redacted-ip>_47968.zip,image-<redacted-ip>_48206.zip,image-<redacted-ip>_48617.zip,image-<redacted-ip>_49572.zip,image-<redacted-ip>_49732.zip,image-<redacted-ip>_52054.zip,image-<redacted-ip>_52128.zip,image-<redacted-ip>_52890.zip,image-<redacted-ip>_53176.zip,image-<redacted-ip>_53255.zip,image-<redacted-ip>_53496.zip,image-<redacted-ip>_53969.zip,image-<redacted-ip>_54335.zip,image-<redacted-ip>_54408.zip,image-<redacted-ip>_54817.zip,image-<redacted-ip>_55030.zip,image-<redacted-ip>_55073.zip,image-<redacted-ip>_55112.zip,image-<redacted-ip>_55146.zip,image-<redacted-ip>_55428.zip,image-<redacted-ip>_55470.zip,image-<redacted-ip>_51389.zip,image-<redacted-ip>_53424.zip,image-<redacted-ip>_53629.zip,image-<redacted-ip>_54211.zip,image-<redacted-ip>_54280.zip,image-<redacted-ip>_54376.zip,image-<redacted-ip>_54550.zip,image-<redacted-ip>_55048.zip
+final_version,image-<lab:ip_0245>_55395.zip
+img_location,releases
+# The final image can be located in the releases or latest folder
+#final_img_location,latest
+final_img_location,releases
+#
+# The image _<num> should be greater than the r<num> below for switchbacks usning no reboot empty-db
+5.2.x - r52538
+6.0.x - r52547
+6.2.x - r52537
+7.0.x - r52546
+
+##### image-server files
+image-<lab:ip_0154>_44261.zip
+image-<lab:ip_0155>_45454.zip
+image-<lab:ip_0156>_46361.zip
+image-<lab:ip_0157>_49782.zip
+image-<lab:ip_0158>_52697.zip
+image-<lab:ip_0159>_48125.zip
+image-<lab:ip_0160>_48355.zip
+image-<lab:ip_0161>_50045.zip
+image-<lab:ip_0162>_51016.zip
+image-<lab:ip_0163>_51773.zip
+image-<lab:ip_0164>_52639.zip
+image-<lab:ip_0165>_53298.zip
+image-<lab:ip_0166>_53724.zip    *
+image-<lab:ip_0172>_45885.zip
+image-<lab:ip_0173>_46132.zip
+image-<lab:ip_0174>_46299.zip
+image-<lab:ip_0175>_46503.zip
+image-<lab:ip_0176>_46677.zip
+image-<lab:ip_0177>_46820.zip
+image-<lab:ip_0178>_47000.zip
+image-<lab:ip_0179>_47607.zip
+image-<lab:ip_0180>_47955.zip
+image-<lab:ip_0181>_47976.zip
+image-<lab:ip_0182>_48389.zip
+image-<lab:ip_0183>_48676.zip
+image-<lab:ip_0184>_48827.zip
+image-<lab:ip_0185>_49808.zip
+image-<lab:ip_0186>_50290.zip
+image-<lab:ip_0187>_51730.zip
+image-<lab:ip_0188>_51840.zip
+image-<lab:ip_0189>_53298.zip    *
+#image-<redacted-ip>_54645.zip
+image-<lab:ip_0216>_55616.img
+image-<lab:ip_0191>_45732.zip
+image-<lab:ip_0192>_46411.img
+image-<lab:ip_0193>_46839.zip
+image-<lab:ip_0194>_47178.zip
+image-<lab:ip_0195>_47968.zip
+image-<lab:ip_0196>_48206.zip
+image-<lab:ip_0197>_48617.zip
+image-<lab:ip_0198>_49572.zip
+image-<lab:ip_0199>_49732.zip
+image-<lab:ip_0200>_52054.zip
+image-<lab:ip_0201>_52128.zip
+image-<lab:ip_0202>_52890.zip     *
+image-<lab:ip_0203>_53176.zip     * 
+image-<lab:ip_0204>_53255.zip     *
+image-<lab:ip_0205>_53496.zip     *
+image-<lab:ip_0206>_53969.zip
+image-<lab:ip_0207>_54335.zip
+image-<lab:ip_0208>_54408.zip
+image-<lab:ip_0209>_54817.zip
+image-<lab:ip_0210>_55030.zip
+image-<lab:ip_0211>_55073.zip
+image-<lab:ip_0212>_55112.zip
+image-<lab:ip_0213>_55146.zip
+image-<lab:ip_0214>_55428.zip
+image-<lab:ip_0215>_55470.zip
+image-<lab:ip_0216>_55645.img
+image-<lab:ip_0233>_51389.zip
+image-<lab:ip_0236>_53424.zip     *
+image-<lab:ip_0237>_53629.zip     *
+image-<lab:ip_0238>_54211.zip     *
+image-<lab:ip_0239>_54280.zip     *
+image-<lab:ip_0240>_54376.zip     *
+image-<lab:ip_0241>_54550.zip     *
+image-<lab:ip_0242>_55048.zip     *
+image-<lab:ip_0245>_55395.zip
+image-<lab:ip_0246>_55540.zip
+
+

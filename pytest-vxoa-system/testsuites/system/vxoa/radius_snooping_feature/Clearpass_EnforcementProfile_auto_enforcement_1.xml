@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Fri May 31 00:15:48 PDT 2024" version="6.11"/>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="auto_enforcement_1" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-User-Role" type="Radius:Aruba"/>
+        <Attribute displayValue="27" value="27" name="Aruba-User-Vlan" type="Radius:Aruba"/>
+        <Attribute displayValue="100" value="100" name="Aruba-AP-Group" type="Radius:Aruba"/>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-Admin-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

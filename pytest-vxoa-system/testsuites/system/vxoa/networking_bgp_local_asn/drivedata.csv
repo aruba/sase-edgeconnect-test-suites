@@ -1,0 +1,19 @@
+vm_host,<lab:ip_0496>
+vm_user,root
+vm_pwd,<lab:vsphere_password>
+vm_name,bgp3-ecva
+vm_id,33
+vm_na_key_lan0,4002
+
+
+#for CFD
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_labels,MPLS1,INET1,INET2,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+
+prio,100,90,80,70,60,50,40,30,20,10
+map_type,subshare-out,ospf-out,bgp-inbound,bgp-outbound
+src_proto,local,subshare,ospf,bgp,ss-ospf,ss-bgp
+set_action,permit,deny

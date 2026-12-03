@@ -1,0 +1,38 @@
+segmentBgpSystems:
+  - segment: Red
+    enable: true
+    asn: 1
+    routerId: <lab:ip_3088>
+    enableGracefulRestart: false
+    maxRestartTime: 120
+    maxStalePathTime: 150
+    redistToEcorg: false
+    propagateAsPath: false
+    redistOspfToBgp: true
+    filterTag: 0
+
+    neighbors:
+      - peerIpAddress: <lab:ip_3088>
+        sourceIpInterface: wan0
+        peerAsn: 10
+        peerType: Branch
+        enableNeighbor: true
+        nextHopSelf: true
+        inboundRouteMap : default_rtmap_bgp_inbound_br
+        outboundRouteMap : default_rtmap_bgp_outbound_br
+        keepAlive: 30
+        holdTime: 90
+        password:
+
+      - peerIpAddress: <lab:ip_3090>
+        sourceIpInterface: wan1
+        peerAsn: 11
+        peerType: Branch-transit
+        enableNeighbor: true
+        nextHopSelf: false
+        inboundRouteMap : default_rtmap_bgp_inbound_br
+        outboundRouteMap : default_rtmap_bgp_outbound_br
+        keepAlive: 30
+        holdTime: 90
+        password:
+  # end of segment bgp System Config

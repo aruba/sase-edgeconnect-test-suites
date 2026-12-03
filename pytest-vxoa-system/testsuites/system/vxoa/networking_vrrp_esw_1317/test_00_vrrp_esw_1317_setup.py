@@ -1,0 +1,169 @@
+import lab_credentials
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+from api.common.vrcli import *
+
+pytestmark = [
+    pytest.mark.networking_vrrp_esw_1317,
+    pytest.mark.networking_vrrp_esw_1317_ipv4,
+    pytest.mark.networking_vrrp_esw_1317_ipv6,
+    pytest.mark.test_00_vrrp_esw_1317_setup
+]
+class test00VrrpEsw1317Setup(SystemVxoaVRRPTempESW1463, TestCase):
+    """
+    topology :
+
+
+                                    +--------------+
+                                    |   +------+   |
+                                    |   | ECVA |   |
+                                    |   +------+   |
+                                    |      |       |        +------+
+            TGA ----- VRRP-------- -|      | HA    |------- | ECVC |---------- TGC2
+                                    |      |       |        +------+
+                                    |  +------+    |
+                                    |  | ECVB |    |
+                                    |  +------+    |
+                                    |              |
+                                    +--------------+
+    Testcase : Bring up VRRPv2 between two edge HA enabled appliances
+
+    Steps:--
+        1. Configure EdgeHA
+        2. Create a Business Intent Overlay
+        3. Apply the Overlay on appliances ECVA and ECVB
+        4. Configure VRRP when LAN Interfaces are configured with static IP
+        5. Verify if router with higher priority is selected as Master and lower priority router becomes backup router
+        6. configure TG datapath routes
+
+    Jira Id : ESW-1317
+    author: Pavan
+    Category/group:VRRP
+    Feature:VRRP
+    Task: TE-1451
+    Supported version: <redacted-ip>
+
+    """
+    def init(self):
+        self.step = StepGenerator(self.__class__.__doc__)
+        self.drive_data = LoadDriveData.getDriveData(
+            os.path.dirname(sys.modules[self.__class__.__module__].__file__) + "/drivedata.csv")
+        self.tb_params = ApMgmGlobals.getTestbed().testbed['parameters']
+        self.gmsrest = GmsRest()
+        # Appliances Info
+        appliances = getGmsRestSession(GmsRestURL.APPLIANCE)
+        # nePk
+        a_ne = [x for x in appliances if x['hostName'].endswith('a')][0]['id']
+        b_ne = [x for x in appliances if x['hostName'].endswith('b')][0]['id']
+        self.sp_nepk = [a_ne, b_ne]
+        self.sps = GmsTestGlobals().getTestbed().SPs()
+        # SP session
+        self.spsessions = [ApplianceSession(x) for x in self.sps]
+        ''' 
+        This will be used if we want to use REST API from an appliance or orchestrator, By default we will use 
+        appliance REST API's
+        '''
+        self.vrrp_rest_type = 'vxoa'
+
+        # TG connected in Vip side
+        self.tb_name_prefix = ApMgmGlobals.getTestbed().testbed['name']
+        self.tgs_name = [self.tb_name_prefix+'-TGA', self.tb_name_prefix+'-TGC2']
+        self.tgs = createSpecificTgInfos(self.tgs_name, 'full')
+
+        self.master_prirority = self.drive_data['priority'][0]
+        self.backup_prirority = self.drive_data['priority'][1]
+        self.dep_interfaces = self.drive_data['dep_interfaces']
+        self.dep_labels = self.drive_data['dep_labels']
+        self.dep_fwmodes = self.drive_data['dep_fwmodes']
+        self.dep_zones = self.drive_data['dep_zones']
+        self.all_zones = self.drive_data['all_zones']
+        self.all_segments = self.drive_data['all_segments']
+        self.all_lan_labels = self.drive_data['all_lan_labels']
+        self.all_wan_labels = self.drive_data['all_wan_labels']
+
+    def setUp(self):
+
+        self.init()
+        self.ipv4_pkt_loss_treshold = int(self.drive_data['traffic_treshold'][0])
+        self.ipv6_pkt_loss_treshold = int(self.drive_data['traffic_treshold'][1])
+        self.zero_pkt_loss_treshold = int(self.drive_data['traffic_treshold'][2])
+        self.ha_link = 'lan1'
+        self.ha_localIP = self.drive_data['ha_localIP'][0]
+        self.ha_peerIP = self.drive_data['ha_peerIP'][0]
+        self.haSyncInterface = self.drive_data['haSyncInterface'][0]
+        self.ha_subnet = self.drive_data['ha_subnet'][0]
+        self.ha_mask = self.drive_data['ha_mask'][0]
+        self.ha_vlanStart = self.drive_data['ha_vlanStart'][0]
+        self.segments_used = self.drive_data['all_segments']
+        self.zones_used = self.drive_data['all_zones']
+        self.beyond9600 = compareApplianceVersion(self.spsessions[0], (lab_credentials.get('ip_0444')))
+        self.ecva_expected_state = self.drive_data['vrrp_states'][0]
+        self.ecva_expected_state_new = self.drive_data['vrrp_states'][1]
+        self.ecvb_expected_state = self.drive_data['vrrp_states'][1]
+        self.ecvb_expected_state_new = self.drive_data['vrrp_states'][0]
+        self.beyond9600 = compareApplianceVersion(self.spsessions[0], (lab_credentials.get('ip_0444')))
+
+
+
+    def test_00_vrrp_esw_1317_setup(self):
+        bio_data = {'name': "Catchall",
+                     'wanPorts': {"primary": ['1', '2' ,'7'], "backup": []},
+                     'boostTraffic': True,
+                     'zoneId': 0,
+                     'overlayFallbackOption': '1',
+                     'internetPolicy': {"policyList": ["backhaul_via_overlay", "local_breakout"],
+                                        "localBreakout": {"primary": ["2"], "backup": []}},
+                     'match': {
+                         "overlayAcl": "{\"data\":{\"Overlay_Catchall\":{\"entry\":{\"1000\":{\"permit\":true,\"comment\":\"\"}}}},\"options\":{\"merge\":true,\"delDependent\":true}}"}}
+
+        self.update_deployment_profile(sp=self.sps[0],all_update=False,label_update=True,interfaces=['wan0','wan1'],
+                                       labels=self.dep_labels)
+        self.update_deployment_profile(sp=self.sps[1], all_update=False, label_update=True, interfaces=['wan0'],
+                                       labels=['MPLS2'])
+        self.update_deployment_profile(sp=self.sps[2], all_update=False, label_update=True, interfaces=['wan0','wan1','wan2'],
+                                       labels=self.dep_labels)
+        self.update_deployment_profile(sp=self.sps[3], all_update=False, label_update=True, interfaces=['wan0'],
+                                       labels=self.dep_labels)
+
+        self.configHA()
+        self.createBIO(BIOdetail=bio_data)
+        self.applyBIO()
+
+        self.step.genStep("Configure VRRP when LAN Interfaces ")
+        self.vrrp_rest_type = 'gms'
+
+        self.step.genInfo("Removing any existing  VRRP configuration on both appliances")
+        for sp in range(2):
+            res = postGmsRestSession(GmsRestURL.APPLIANCE_REST_NEPK_VRRP % self.sp_nepk[sp], [])
+            self.step.genInfo(res)
+        time.sleep(10)
+        self.configVRRPByRest(sp=0,vipaddr=self.tb_params['VRRP_AB-IP'] +'/24' ,priority=int(self.master_prirority),tracker=True)
+        self.configVRRPByRest(sp=1, vipaddr=self.tb_params['VRRP_AB-IP'] +'/24' ,priority=int(self.backup_prirority),tracker=True)
+        self.verifyVRRPConfigByRest(sp=0,vipaddr=self.tb_params['VRRP_AB-IP'] +'/24' ,priority=int(self.master_prirority),tracker=True)
+        self.verifyVRRPConfigByRest(sp=1, vipaddr=self.tb_params['VRRP_AB-IP'] +'/24' ,priority=int(self.backup_prirority),tracker=True)
+        self.step.genInfo("Waiting for assigning master & backup")
+        time.sleep(70)
+        self.step.genStep(
+            "Verify if router with higher priority is selected as Master and lower priority router becomes backup router")
+        self.ecva_vrrp_state = self.getVRRPByRest(sp=0)[0]['mode']
+        assert_true(self.ecva_vrrp_state == self.ecva_expected_state,
+                    'ECVA is not selected as Master even having more priority than ECVB')
+        self.ecvb_vrrp_state = self.getVRRPByRest(sp=1)[0]['mode']
+        assert_true(self.ecvb_vrrp_state == self.ecvb_expected_state,
+                    'ECVB is not selected as Backup even having less priority than ECVA')
+        self.tg_datapath_route_config_vrrp_convergence()
+
+        # self.enable_vrf()
+        # self.add_segments(self.segments_used)
+        # self.add_zones(self.zones_used)
+
+
+    def tearDown(self):
+        try:
+            self.step.genInfo('Close Appliances.')
+            for sess in self.spsessions:
+                sess.execute('write memory')
+                sess.close()
+        except Exception as e:
+            self.step.genWarning("Exception: %s" % e)

@@ -1,0 +1,12 @@
+typename,lan,wan
+lan_labels,Voice,Data
+wan_labels,Comcast,MPLS,LTE,ATT
+down_action,Drop,Pass Through,Pass Through Unshaped
+appliance_d_lan0_1,<lab:ip_1050>,<lab:ip_1048>,<lab:ip_1049>
+appliance_a_bvi1,<lab:ip_1031>
+appliance_b_wan1,<lab:ip_1036>
+match_traffic,ACL,LAN Port
+policylist_rest,local_breakout,backhaul_via_overlay
+peerUnavailableAction,Pass Through MPLS,Pass Through Internet,Pass Through LTE,Pass Through,Pass Through Unshaped,Drop
+peerUnavailableAction_id,label_1,label_2,label_3,1,2,3
+wan_dscp,trust-lan,be

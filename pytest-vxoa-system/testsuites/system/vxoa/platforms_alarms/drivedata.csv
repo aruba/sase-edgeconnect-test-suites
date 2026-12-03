@@ -1,0 +1,5 @@
+unreachable_alarm,Next-hop unreachable
+ui_alarm,Critical,Tunnel state is Down
+tdown_alarm,Tunnel state is Down
+box_backwards_alarm,WAN next-hop router discovered on a LAN port (box is in backwards)
+no_license_alarm,There is no license installed on this virtual appliance.

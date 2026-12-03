@@ -1,0 +1,22 @@
+domain,*google.com,*amazon.com,*baidu.com,*taobao.com,*microsoft.com,*sina.com.cn
+address_map,GoToAssist,Office365,CCCone,Intuit,Adobe,ConstantContact
+location,India,Australia,Brazil,Cambodia,Italy,Japan
+interface,lan0,lan1,lan2
+application,3par,aol,aspera,avamar,backweb,bgp
+protocol,ip,tcp,udp
+dscp,be,af11,cs1,ef,3,af43
+destination,auto-optimize,pass-through unshaped,pass-through shaped,drop
+permit,permit,deny
+shaper_interface,wan0,wan1
+shaper_dir,inbound
+
+
+port,5085
+priority,10,20,30,default
+network_memory,maximize reduction,disabled,balanced
+
+disk_space0_pfb,447,447,0,0,0,0,0,0,0,0
+disk_space1_pfb,447,447,0,0,0,0,1490,0,1490,0
+
+disk_space0_v1,60,70
+disk_space1_v1,60,70

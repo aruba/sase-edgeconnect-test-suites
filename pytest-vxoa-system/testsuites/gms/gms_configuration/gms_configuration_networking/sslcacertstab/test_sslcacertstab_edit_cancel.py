@@ -1,0 +1,37 @@
+import pytest
+from api.common.gms_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.gms,
+    pytest.mark.gms_configuration,
+    pytest.mark.gms_configuration_networking,
+    pytest.mark.sslcacertstab,
+    pytest.mark.test_sslcacertstab_edit_cancel
+]
+class TestSslCaCertsTabEditCancel(GmsEditCancelTemp,unittest.TestCase):
+    """
+    Verify button "Cancel" of Edit dialog in SSL CA Certificates tab works well.
+    author: yizhang
+    """
+    def init(self):
+        self.report = SslCaCertsTab()
+        self.report.vel = self.report.be.el['vxoa_conf_sslcacerts']
+        self.path = self.drive_data['path'][0]
+        self.name = self.drive_data['cert_files'][0]
+    
+    def config(self):
+        self.report.be.button(ui_name=self.report.vel['button def_add'], section=self.edit_section).click(1)
+        self.report.be.uploadfile(ui_name=self.report.vel['uploadfile cert'], section=self.report.vel['section add_cert']).set(self.path + self.name + '.pem')
+        time.sleep(2)
+        self.report.be.button(ui_name=self.report.vel['button dialog_add'], section=self.report.vel['section add_cert']).click(2)
+        self.report.waitWaitingDialogInvisiable()
+        
+    def getSettings(self):
+        settings = []
+        self.report.vtb = self.report.tb(table=self.edit_section)
+        settings.append(sorted(self.report.vtb.data()))
+        return settings
+    
+    def test_SslCaCertsTabEditCancel(self):
+        self.gmsEditCancelTemp()

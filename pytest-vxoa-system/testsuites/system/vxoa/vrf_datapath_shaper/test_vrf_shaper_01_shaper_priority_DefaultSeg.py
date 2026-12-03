@@ -1,0 +1,53 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_shaper_VRF,
+    pytest.mark.test_vrf_shaper_01_shaper_priority_DefaultSeg
+]
+class Testvrfshaper01shaperpriorityDefaultSeg(SystemVxoaVrfShaperTemp, TestCase):
+    """
+    VXOA-58493: Verify shaper priority
+
+    author: NatashaT
+    """
+    def init(self):
+        self.min_bw_pc = [20, 80]
+    
+    def getExpBW(self):
+        self.exp_bw1 = self.max_bw * self.min_bw_pc[0] / 100
+        self.exp_bw2 = self.max_bw * self.min_bw_pc[1] / 100
+        self.exp_bw = [self.exp_bw1, self.exp_bw2]
+
+    def test_vrf_shaper_01_shaper_priority_DefaultSeg(self):
+        self.systemVxoaVrfShaperTemp()
+        src_seg = dst_seg = "Default" + " (" + str(self.get_segment_id(segment="Default")) + ")"
+        expected_flow_details = [
+            {'section': 'General',
+             'sub_section': 'Segments',
+             'flow_field': 'Source Segment',
+             'value': src_seg
+             },
+            {'section': 'General',
+             'sub_section': 'Segments',
+             'flow_field': 'Dest Segment',
+             'value': dst_seg
+             }
+        ]
+        time.sleep(30)
+        self.step.genStep("Verifying flows")
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.flow_dst_ip1, sp=self.sps[0], port='5781',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))
+
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.flow_dst_ip1, sp=self.sps[0], port='1503',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))
+
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.flow_dst_ip1, sp=self.sps[0], port='5631',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))
+
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.flow_dst_ip1, sp=self.sps[0], port='2401',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))
+
+        assert_true(self.verifyFlowDetail(src_ip=self.flow_src_ip1, dst_ip=self.flow_dst_ip1, sp=self.sps[0], port='6647',
+                                          multiple_details=True, expected_flow_details=expected_flow_details))

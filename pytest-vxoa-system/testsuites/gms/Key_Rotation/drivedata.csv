@@ -1,0 +1,18 @@
+platform,tata,5node,bogus
+top_folder,latest,releases
+#image_version,<redacted-ip>_60794,<redacted-ip>_60887
+image_version,<lab:ip_0277>_60734,<lab:ip_0278>_60836
+image_url,http://<lab:ip_2933>/builds
+loopCnt,1
+# next line is ? in eth? for which wanem eth to ifdown
+gmsIp,<lab:ip_1054>
+sendTraffic,1
+hostNameClient,H-CHN-ECV1,H-CHN-ECV2
+hostNameServer,S-CHN-ECV1,S-MUM-ECV1
+portNum,2401,1503
+# tgClient and tgServer are used for the integers only [2:] 
+# the intergers corespond to the testbed parameter list index, wtf
+tgClient,tg0,tg0
+tgServer,tg5,tg4
+ifNum,8,7
+#while true; do ptc --log-file=TestResult/testResult.txt --group=test_network_ifupdown_tata; sleep 2; ptc --log-file=TestResult/testResult.txt --group=test_subnets_global_tata; sleep 2; sleep 2; done

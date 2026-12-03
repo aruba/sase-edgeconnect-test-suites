@@ -1,0 +1,13 @@
+as_no,100,150,200,250
+as_prepend,10 20 30
+tg_names,fwsgen-tgb2
+router_id,<lab:ip_0013>,<lab:ip_0120>,<lab:ip_0135>
+subsh_rtmap,default_rtmap_to_subsh
+default_subsh_rtmap_prio,65505,65525,65535
+app_hostnames,fwsgen-ecva1,fwsgen-ecva2,fwsgen-ecvb,fwsgen-ecvc,fwsgen-ecvd1
+
+#ECV
+disk_space0,30,70
+disk_space1,30,70
+disk_space2,30,70
+disk_space2,30,70

@@ -1,0 +1,3 @@
+zen,<lab:ip_2674>,<lab:ip_2845>,<lab:ip_3100>
+service,zscaler1,zscaler2,zscaler3
+service_id,service_1,service_2,service_3

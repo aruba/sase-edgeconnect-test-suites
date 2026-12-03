@@ -1,0 +1,22 @@
+typename,lan,wan
+lan_labels,Voice,Data
+wan_labels,Comcast,MPLS,LTE,ATT
+down_action,Drop,Pass Through,Pass Through Unshaped
+appliance_d_lan0_1,<lab:ip_1050>,<lab:ip_1048>,<lab:ip_1049>
+cross_ip_A,<lab:ip_1030>,<lab:ip_1031>,<lab:ip_1032>
+cross_ip_B,<lab:ip_1035>,<lab:ip_1036>,<lab:ip_1037>
+cross_ip_C,<lab:ip_1040>,<lab:ip_1041>,<lab:ip_1042>
+cross_ip_D,<lab:ip_1044>
+cross_ip2_A,<lab:ip_0565>,<lab:ip_1031>,<lab:ip_1032>
+cross_ip2_B,<lab:ip_0566>,<lab:ip_1036>,<lab:ip_1037>
+cross_ip2_C,<lab:ip_0567>,<lab:ip_1041>,<lab:ip_1042>
+cross_ip2_D,<lab:ip_0568>
+
+cross_ip3_A,<lab:ip_1030>,<lab:ip_1031>,<lab:ip_1032>,<lab:ip_1033>
+cross_ip3_B,<lab:ip_1035>,<lab:ip_1036>,<lab:ip_1037>,<lab:ip_1038>
+cross_ip3_C,<lab:ip_1040>,<lab:ip_1041>,<lab:ip_1042>,<lab:ip_1043>
+cross_ip3_D,<lab:ip_1044>,<lab:ip_1047>,<lab:ip_1048>
+cross_ip4_A,<lab:ip_0565>,<lab:ip_1031>,<lab:ip_1032>,<lab:ip_1033>
+cross_ip4_B,<lab:ip_0566>,<lab:ip_1036>,<lab:ip_1037>,<lab:ip_1038>
+cross_ip4_C,<lab:ip_0567>,<lab:ip_1041>,<lab:ip_1042>,<lab:ip_1043>
+cross_ip4_D,<lab:ip_0568>,<lab:ip_1048>,<lab:ip_1047>

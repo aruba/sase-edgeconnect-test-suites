@@ -1,0 +1,13 @@
+set interfaces loopback lo address '<lab:ip_0013>/32'
+set policy prefix-list AS1000-OUT rule 10 action 'permit'
+set policy prefix-list AS1000-OUT rule 10 prefix '<lab:ip_0579>/24'
+set protocols bgp 1000 address-family ipv4-unicast redistribute connected
+set protocols bgp 1000 address-family ipv4-unicast redistribute static
+set protocols bgp 1000 neighbor <lab:ip_3169> address-family ipv4-unicast prefix-list export 'AS1000-OUT'
+set protocols bgp 1000 neighbor <lab:ip_3169> address-family ipv4-unicast soft-reconfiguration inbound
+set protocols bgp 1000 neighbor <lab:ip_3169> remote-as '10'
+set protocols bgp 1000 neighbor <lab:ip_3171> address-family ipv4-unicast soft-reconfiguration inbound
+set protocols bgp 1000 neighbor <lab:ip_3171> ebgp-multihop '10'
+set protocols bgp 1000 neighbor <lab:ip_3171> remote-as '9000'
+set protocols bgp 1000 parameters router-id '<lab:ip_0013>'
+set protocols static

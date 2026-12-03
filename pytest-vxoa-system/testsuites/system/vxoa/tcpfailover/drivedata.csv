@@ -1,0 +1,5 @@
+port,2401
+app,cvs
+failure_action,fail-back,fail-stick
+client_tunnels,a_to_b,a2_to_b2
+server_tunnels,b_to_a,b2_to_a2

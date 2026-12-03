@@ -1,0 +1,4 @@
+top,10,25,50,100,All
+trafficetype,Optimized Traffic,Pass-through Shaped,Pass-through Unshaped,All Traffic
+gradu,Minute,Hour,Day
+

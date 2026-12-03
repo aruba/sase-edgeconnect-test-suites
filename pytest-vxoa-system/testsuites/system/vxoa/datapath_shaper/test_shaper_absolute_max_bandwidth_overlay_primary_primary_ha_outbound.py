@@ -1,0 +1,53 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.shaper_b3,
+    pytest.mark.systemtest_vxoa_shaper,
+    pytest.mark.datapath_shaper,
+    pytest.mark.test_shaper_absolute_max_bandwidth_overlay_primary_primary_ha_outbound
+]
+class TestShaperAbsoluteMaxBandwidthOverlayPrimaryPrimaryHaOutbound(SystemVxoaShaperTemp, TestCase):
+    """
+    VXOA-32518: Verify Absolute Max BW with bonded tunnel (Primary - Primary)  (HA mode) (Outbound Shaper)
+
+    author: yizhang
+    """
+    def init(self):
+        self.tc = ['1', '2', '3', '4', '5']
+        self.prio = ['1', '1', '1', '1', '1']
+        self.max_bw_pc = [10, 20, 30, 20, 50]
+        self.max_bw_abs = [2500, 4500, 5000, 4500, 5000]
+        self.min_bw_pc = [100, 100, 100, 100, 100]
+
+    def getOtherBw(self):
+        bw1 = appliancePostBySp(RestURL.REALTIME_STATS, {"type": "tunnel", "name": self.underlay_tunnels[0]['id'], "filter": "0"}, self.sps[0])
+        bw2 = appliancePostBySp(RestURL.REALTIME_STATS, {"type": "tunnel", "name": self.underlay_tunnels[1]['id'], "filter": "0"}, self.sps[0])
+        bw3 = appliancePostBySp(RestURL.REALTIME_STATS, {"type": "tunnel", "name": self.overlay_tunnel[0]['id'], "filter": "0"}, self.sps[0])
+        return [bw1, bw2, bw3]
+
+    def getExpBW(self):
+        bw1 = min(self.max_bw * self.max_bw_pc[0] / 100, self.max_bw_abs[0]) #2000
+        bw2 = min(self.max_bw * self.max_bw_pc[1] / 100, self.max_bw_abs[1]) #4000
+        bw3 = min(self.max_bw * self.max_bw_pc[2] / 100, self.max_bw_abs[2]) #5000
+        bw4 = min(self.max_bw * self.max_bw_pc[3] / 100, self.max_bw_abs[3]) #4000
+        bw5 = self.max_bw - bw1 - bw2 - bw3 - bw4 #5000
+
+        #HA mode, BW efficiency = 50%, exp tc bw is half of its original
+        self.exp_bw = [bw1/2, bw2/2, bw3/2, bw4/2, bw5/2, self.max_bw/2, self.max_bw/2, self.max_bw]
+
+    def test_shaper_absolute_max_bandwidth_overlay_primary_primary_ha_outbound(self):
+        self.restoreOverlay()
+        self.applyOverlay('ha')
+
+        peer_name = self.sps[1]['name']
+        self.underlay_tunnels = applianceGetBySp('tunnelAliases?limit=10&matchingAlias=%s' % peer_name, self.sps[0])
+        self.overlay_tunnel = applianceGetBySp('bondedTunnels/aliases?limit=10&matchingAlias=%s' % peer_name, self.sps[0])
+
+        self.addLatencyAndLoss()
+
+        self.systemVxoaShaperTemp()
+
+    def restore(self):
+        self.restoreOverlay()

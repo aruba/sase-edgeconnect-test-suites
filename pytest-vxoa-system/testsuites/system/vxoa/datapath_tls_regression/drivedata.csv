@@ -1,0 +1,60 @@
+#vrf related
+all_zones,BIO_zone,MPLS1_zone
+all_segments,Red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,INET1
+dep_interfaces,wan0,lan0,wan1,lan1
+dep_labels,MPLS1,Voice,INET1,Data
+dep_vrfs,Default,Default
+dep_fwmodes,AllowAll,AllowAll
+dep_zones,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+lan_ifaces,lan0,lan1
+
+#ssl_proxy related
+lan_labels,Data,Voice
+wan_labels,MPLS,Internet,LTE
+passphrase,<lab:ssl_key_passphrase>
+opt_data,https,ssl
+#Ecorg appliances support:
+cipher_algorithm,aes128,aes256,rc4,des3
+protocol_version,SSLv3,TLS1,TLS1.1,TLS1.2
+key_exchanges,rsa,dh,dhe,ecdhe
+digests_hash,md5,sha1,sha2,sha256,sha384,sha512
+numbit,1024,2048
+port,443
+server_name,login.microsoftonline.com
+#===============================Key Exchange(RSA)=================================
+#DES-CBC3-SHA   SSLv3 Kx=RSA      Au=RSA  Enc=3DES(168) Mac=SHA1
+server_cipher_suite_rsa_sha1,DES-CBC3-SHA
+
+#RC4-MD5        SSLv3 Kx=RSA      Au=RSA  Enc=RC4(128)  Mac=MD5
+server_cipher_suite_rsa_md5,RC4-MD5
+
+#AES128-SHA256           TLSv1.2 Kx=RSA      Au=RSA  Enc=AES(128)  Mac=SHA256
+server_cipher_suite_tls12_rsa_sha256,AES128-SHA256
+
+#===============================Key Exchange(EDH)==================================
+#EDH-RSA-DES-CBC3-SHA    SSLv3 Kx=DH       Au=RSA  Enc=3DES(168) Mac=SHA1
+server_cipher_suite_edh_sha1,EDH-RSA-DES-CBC3-SHA
+
+#DHE-RSA-AES128-SHA256   TLSv1.2 Kx=DH     Au=RSA  Enc=AES(128)  Mac=SHA256
+server_cipher_suite_tls12_edh_sha256,DHE-RSA-AES128-SHA256
+
+#DHE-RSA-AES256-GCM-SHA384 TLSv1.2 Kx=DH       Au=RSA  Enc=AESGCM(256) Mac=AEAD
+server_cipher_suite_tls12_edh_sha384,DHE-RSA-AES256-GCM-SHA384
+
+#===============================Key Exchange(ECDHE)=================================
+#ECDHE-RSA-DES-CBC3-SHA  SSLv3 Kx=ECDH     Au=RSA  Enc=3DES(168) Mac=SHA1
+##server_cipher_suite_ecdhe_sha1,ECDHE-RSA-DES-CBC3-SHA
+#ECDHE-RSA-AES256-SHA    SSLv3 Kx=ECDH     Au=RSA  Enc=AES(256)  Mac=SHA1
+server_cipher_suite_ecdhe_sha1,ECDHE-RSA-AES256-SHA
+
+#ECDHE-RSA-AES128-SHA256 TLSv1.2 Kx=ECDH     Au=RSA  Enc=AES(128)  Mac=SHA256
+server_cipher_suite_tls12_ecdhe_sha256,ECDHE-RSA-AES128-SHA256
+
+#ECDHE-RSA-AES256-SHA384 TLSv1.2 Kx=ECDH     Au=RSA  Enc=AES(256)  Mac=SHA384
+server_cipher_suite_tls12_ecdhe_sha384,ECDHE-RSA-AES256-SHA384
+
+
+

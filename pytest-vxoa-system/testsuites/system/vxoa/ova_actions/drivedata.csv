@@ -1,0 +1,12 @@
+vSphereHost,<lab:ip_0525>
+vSpherePort,443
+vSphereUser,root
+vSpherePw,<lab:vsphere_password>
+vSphereVm2,<lab:ip_0521>,ekundel-tgc
+image_server,<lab:ip_2933>,ekundel,<lab:lab_password>
+image_url,http://<lab:ip_2933>/builds
+img_location,latest,releases
+image_versions,<lab:ip_0245>_55395
+#image_versions,<redacted-ip>_53424
+image_model,VX-1000
+localFolder,/home/ekundel/Downloads

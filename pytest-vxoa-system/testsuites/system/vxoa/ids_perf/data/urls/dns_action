@@ -1,0 +1,41 @@
+#1 get http://<lab:ip_3035>/index.html
+#1 get http://<lab:ip_3035>/index.html
+
+# Uncomment additional lines to test more protocols
+# Upload content files and replace profile names start with your_ as necessary
+ DNS A  <lab:ip_3375> www.spirentcom.com
+# 1 ftp://<lab:ip_3035>/1b
+# 1 get https://<lab:ip_3035>/index.html
+# 5000 mcast://<lab:ip_3471>
+# 1 mms://<lab:ip_3035>/your_mms_file
+# pop3://<lab:ip_3035> USER=user PASSWORD=user CHECK RETR
+# 1 rtsp://<lab:ip_3035>/your_movie_file.mov
+# smtp://<lab:ip_3035> FROM=<hue@spirentcom.com> TO=<corvid@spirentcom.com> DATA=<FIXED,300>
+# Set profile for telnet, crtcp or crudp urls to be equal to the test name
+# telnet://<lab:ip_3035> PROFILE=your_test_name
+# crtcp://<lab:ip_3035> PROFILE=your_test_name
+# crudp://<lab:ip_3035> PROFILE=your_test_name
+# creth://<lab:ip_3035> PROFILE=your_test_name
+# sip://<lab:ip_3035> LOCALHOST="caw.com" TRANSPORT=UDP
+# radius://<lab:ip_3035> IDENTITY=user_name PASSWORD=user_password SECRET=NAS_password AUTH=MD5
+# DHCP://GETIP RETRIES=5 TIMEOUT=5000
+# 802.1x IDENTITY=user_name PASSWORD=user_password AUTH=MD5
+# NACP IDENTITY=user_name PASSWORD=user_password AUTH=MD5
+# ICMP://<lab:ip_3035> ECHO LENGTH=64
+# Think <5000>
+# 5000 mcrtp://<lab:ip_3471>
+# mcast://<lab:ip_3472> DATA=100 LINGER=1000
+# 1 ftp://<lab:ip_3035>/your_file
+# imap://<lab:ip_3035> USER = user_name PASSWD = user_name NOOP LIST CAPABILITY STATUS = some_path SELECT = some_path CHECK EXPUNGE CLOSE LOGOUT
+# RTMP(T)://<lab:ip_3035> <APP=VOD> <STREAM=sample> <PLAY 1000> <Pause 3500> <PLAY 6000>
+#CIFSNG://<lab:ip_3035> USER=user_name PASSWD=user_password AUTH_TYPE=NTLM AUTHDOMAIN=your_domain CONNECTION_TREE=\\<lab:ip_3035> \your_shared_directory
+#CIFS_SUB_CMD CIFS_READ_BLK_SIZE = 16384
+#CIFS_SUB_CMD CIFS_WRITE_BLK_SIZE = 16384
+#CIFS_SUB_CMD OPEN FILENAME=your_file
+#CIFS_SUB_CMD READ FILENAME=your_file
+#CIFS_SUB_CMD CLOSE FILENAME=your_file
+#CIFS_SUB_CMD QUERY_FS_INFO INFO_LEVEL=FS_VOLUME_INFO
+#CIFS_SUB_CMD FIND_FIRST  FILENAME=*  INFO_LEVEL=FIND_FILE_BOTH_DIRECTORY_INFO
+#THREATEX://ATTACK_LIST=your_attackList_name
+#SIPNG://phonebook=your_phonebook_name
+#PPTP://<lab:ip_3035> PROFILE=your_profile_name

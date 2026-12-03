@@ -1,0 +1,80 @@
+import pytest
+from api.common.apmgm_dependency import *
+
+pytestmark = [
+    pytest.mark.appliancemanager,
+    pytest.mark.vxoa_networking,
+    pytest.mark.tunnels,
+    pytest.mark.test_tunnels_underlay_update_udp
+]
+class TestTunnelsUnderlayUpdateUdp(unittest.TestCase):
+    """
+    Update tunnels with udp mode and compare with restapi
+    author: zzhou
+    """
+    def setUp(self):
+        self.step = StepGenerator(self.__class__.__doc__)
+        self.drive_data = LoadDriveData.getDriveData(os.path.dirname(sys.modules[self.__class__.__module__].__file__)+"/drivedata.csv")
+        assert_true(Login().login())
+        self.page = ConfTunnels()
+        
+    def test_tunnels_underlay_update_udp(self):
+        self.sp1 = ApMgmGlobals.getAppliance()
+        self.tb_para = ApMgmGlobals.getTestbed().testbed['parameters']
+        local_ip = self.tb_para["SP1_APPIP"]
+        self.remote_ip = "%s.%s.%s.%s" % (random.randint(1,126),random.randint(0,255),random.randint(0,255),random.randint(0,255))
+        self.alias_name = genRandomChar(str_type = "alphabet",length=6)
+        self.modify_name = genRandomChar(str_type = "alphabet",length=6)
+        max_num = random.randint(1,4000)
+        
+        self.page.be.button(ui_name=self.page.el['button def_underlay']).click(3)
+        self.page.be.button(ui_name=self.page.el['button def_add_tunnel']).click(5)
+        self.el_section=self.page.be.icon(attr=self.page.el['icon whole_page'],ignore_hidden=True).xpath
+        self.page.be.inputbox(ui_name=self.page.el['inputbox u_alias'],section=self.el_section).set(self.alias_name)
+        self.page.be.inputbox(ui_name=self.page.el['inputbox u_local'],section=self.el_section,num=2).set(local_ip)
+        self.page.be.select(ui_name=self.page.el['select u_mode'],section=self.el_section).set(self.drive_data['un_mode'][0])
+        self.page.be.inputbox(ui_name=self.page.el['inputbox u_remote'],section=self.el_section,num=3).set(self.remote_ip)
+        self.page.be.button(ui_name=self.page.el['button save'],section=self.el_section).click(5)
+
+        self.step.genStep("modify it and check the uneditable elements")
+        self.page.be.inputbox(Ui_name=self.page.el['inputbox def_search'],section=self.page.tb.table, ignore_hidden=True).set(self.alias_name+'\ue007')
+        self.page.tb.select(row=1, column=self.page.el['table a_edit'], click=10)
+        self.page.be.inputbox(ui_name=self.page.el['inputbox u_alias'],section=self.page.el['text modify_under']).set(self.modify_name)
+        self.page.be.select(ui_name=self.page.el['select u_admin'],section=self.page.el['text modify_under'],num=2).set(self.drive_data['admin'][1])
+        self.page.be.checkbox(ui_name=self.page.el['checkbox u_auto_max'],section=self.page.el['text modify_under'],num=2).set(False)
+        self.page.be.inputbox(ui_name=self.page.el['inputbox u_max_bw'],section=self.page.el['text modify_under'],num=6).set(max_num)
+        
+        assert_false(self.page.be.select(ui_name=self.page.el['select u_mode'],ection=self.page.el['text modify_under'],num=1).is_enabled())
+        assert_false(self.page.be.inputbox(ui_name=self.page.el['inputbox u_local'],section=self.page.el['text modify_under'],num=2).is_enabled())
+        assert_false(self.page.be.inputbox(ui_name=self.page.el['inputbox u_remote'],section=self.page.el['text modify_under'],num=3).is_enabled())
+        self.page.be.button(ui_name=self.page.el['button save'],section=self.el_section).click(5)
+        
+        self.page.be.inputbox(Ui_name=self.page.el['inputbox def_search'],section=self.page.tb.table, ignore_hidden=True).set(""+'\ue007')
+        self.step.genStep('Get UI data.')
+        self.ui_rep = self.page.tb.data(columns=[self.page.el['table a_edit'],self.page.el['table a_uptime'],self.page.el['table a_alert_tunnel'],self.page.el['table a_mtu'],""],included=False)
+        for i in range(0,len(self.ui_rep)):
+            if 'up' in self.ui_rep[i][2]:
+                self.ui_rep[i][2] = str(self.ui_rep[i][2])[0:2]
+            elif 'down' in self.ui_rep[i][2]:
+                self.ui_rep[i][2] = str(self.ui_rep[i][2])[0:4]
+            else:
+                pass
+            if self.ui_rep[i][7].endswith('(Auto)'):
+                pass
+            else:
+                self.ui_rep[i][7] = self.ui_rep[i][7] +"(Auto)"
+                
+        self.tb_rst = self.page.parseTunnelsRest()
+        self.step.genStep('Verify the UI data is consistent with Rest API. VXOA UI data: %s, Rest data: %s.' % (self.ui_rep, self.tb_rst))
+        assert_true(assertRecordsEqual(sorted(self.ui_rep),sorted(self.tb_rst)))
+        
+    def tearDown(self):
+        try:
+            self.step.genStep('Restore the tunnels.')
+            resetTunnel()
+            Logout().logout()
+        except Exception as e:
+            self.step.genWarning("Exception: %s" % e)
+        finally:
+            Sel().quit()
+        

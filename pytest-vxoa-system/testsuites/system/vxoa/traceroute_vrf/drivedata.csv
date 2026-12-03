@@ -1,0 +1,30 @@
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan2_zone,loopback_zone
+all_segments,Blue,Red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS,Internet,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,wan3,lan0,lan1,lan2,lan3
+dep_labels,,MPLS,Internet,INET1,MPLS1,NoLabel,NoLabel,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Red,Default,Blue,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+BIO,Catchall
+apply_vrf_interface,lan0,lan1
+
+interfaces,wan0,wan1
+
+#SQA_Auto_VRF1 testbed parameter
+#tg_list,ddaneswari-tga,ddaneswari-tgb,ddaneswari-tga2,ddaneswari-tgb2
+#VR_list,
+#sp1_lan,ecva_lan0_ip,ecva_lan1_ip
+#sp2_lan,ecvb_lan0_ip,ecvb_lan1_ip
+#wanem,wanem_eth1_ip
+
+
+#SQA_Auto_VRF3 testbed parameter
+tg_list,autovrf3-tga1,autovrf3-tgb1,autovrf3-tga2,autovrf3-tgb2
+VR_list,
+sp1_lan,ecva-lan0-ip,ecva-lan1-ip
+sp2_lan,ecvb_lan0_ip,ecvb_lan1_ip
+wanem,wanem_eth1_ip
+

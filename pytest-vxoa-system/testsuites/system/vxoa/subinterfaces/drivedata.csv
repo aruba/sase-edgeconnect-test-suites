@@ -1,0 +1,4 @@
+port,2401
+app,cvs
+client_tunnels,SP1_to_SP2_bvi0,SP1_to_SP2_bvi0_sub
+server_tunnels,SP2_to_SP1_bvi0,SP2_to_SP1_bvi0_sub

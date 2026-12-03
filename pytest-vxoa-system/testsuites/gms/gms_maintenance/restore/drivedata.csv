@@ -1,0 +1,4 @@
+time_wait_backup,40
+time_wait_restore,30
+timeout_range,40,59
+query_reachability_data,"select NEID,HOSTNAME,USER_NAME,ACTUAL_WEB_PROTOCOL_TYPE,OPER_STATUS,OPER_SUB_STATUS,MGMT_STATUS,MGMT_SUB_STATUS,UNSAVED_CHANGES from ne"

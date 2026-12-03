@@ -1,0 +1,3 @@
+vSRX1,<lab:ip_2994>,root,<set-password>
+vm_host,<lab:ip_0561>,443,root,<set-password>
+vm_name,vSRX2

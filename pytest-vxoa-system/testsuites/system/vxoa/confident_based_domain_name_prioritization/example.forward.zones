@@ -1,0 +1,20 @@
+$TTL 1D
+@       IN SOA  nithya.example.com. root.nithya.example.com. (
+                                        0       ; serial
+                                        1D      ; refresh
+                                        1H      ; retry
+                                        1W      ; expire
+                                        3H )    ; minimum
+        IN NS   nithya.example.com.
+nithya.example    IN A  <lab:ip_1700>
+nithya1.example   IN A <lab:ip_1700>
+nithya2.example   IN A <lab:ip_1700>
+nithya3.example   IN A <lab:ip_1700>
+nithya4.example   IN A <lab:ip_1700>
+nithya5.example   IN A <lab:ip_1700>
+
+try1.nithya IN A <lab:ip_1700>
+try2.nithya IN A <lab:ip_1700>
+try3.nithya IN A <lab:ip_1700>
+try4.nithya IN A <lab:ip_1700>
+try5.nithya IN A <lab:ip_1700>

@@ -1,0 +1,11 @@
+port,2011
+protocols,tcp,udp,icmp
+lan_labels,Data,Voice
+wan_labels,MPLS,Internet,LTE
+wan_transmit_rising,wan-side-tx-throughput,rising,1000,1000,1
+lan_transmit_rising,lan-side-rx-throughput,rising,1000,1000,1
+tunnel_latency,latency,rising,800,600,1
+tunnel_utilization,utilization,rising,60,60,1
+loss-pre-fec,loss-pre-fec,rising,10,10,1
+tca_alarms,The total number of flows exceeds the threshold of %s for the last minute-sample,The total number of flows falls below the threshold of %s for the last minute-sample,The average WAN-side throughput exceeds the threshold of %s kpbs for the last minute-sample,The average WAN-side throughput falls below the threshold of %s kpbs for the last minute-sample,The average LAN-side throughput exceeds the threshold of %s kpbs for the last minute-sample,The total number of optimized flows exceeds the threshold of %s for the last minute-sample
+

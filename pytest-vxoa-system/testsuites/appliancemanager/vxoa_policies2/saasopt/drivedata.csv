@@ -1,0 +1,8 @@
+monitoring_saasopt_url,/cloudapp_monitor.php
+passphrase,<lab:ssl_key_passphrase>
+monitor_user,monitor,monitor
+ca_custom_file,ca_1024_md5,ca_2048_sha1
+downloaded_builtin_cert_filename,builtin_ca
+downloaded_csr_filename,csr_generated
+downloaded_custom_ca_filename,custom_ca
+expired_ca,expired_ca

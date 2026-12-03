@@ -1,0 +1,999 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Thu Jul 24 01:07:34 PDT 2025" version="6.11"/>
+  <RadiusEnforcementServices>
+    <RadiusEnforcementService description="MAC-based Authentication Service" name="Vxlan-MacAuth" useCachedResults="false" stripRulesCsv="" stripUsername="false" monitor="false" enabled="true" acctProxyTargets="false" profilerEnabled="false" auditEnabled="false" postureEnabled="false">
+      <RuleExpression displayOperator="MATCHES_ALL" operator="and">
+        <AttributeList>
+          <RuleAttribute displayValue="Ethernet (15), Wireless-802.11 (19)" value="15,19" operator="BELONGS_TO" name="NAS-Port-Type" type="Radius:IETF"/>
+          <RuleAttribute displayValue="Login-User (1), Call-Check (10)" value="1,10" operator="BELONGS_TO" name="Service-Type" type="Radius:IETF"/>
+          <RuleAttribute displayValue="%{Radius:IETF:User-Name}" value="%{Radius:IETF:User-Name}" operator="EQUALS" name="Client-Mac-Address" type="Connection"/>
+        </AttributeList>
+      </RuleExpression>
+      <ServiceTemplate>MAC_AUTH_BYPASS</ServiceTemplate>
+      <AuthMethodNameList>
+        <string>[Allow All MAC AUTH]</string>
+      </AuthMethodNameList>
+      <AuthSourceNameList>
+        <string>[Endpoints Repository]</string>
+        <string>[Guest Device Repository]</string>
+      </AuthSourceNameList>
+      <RoleMappingNameList>
+        <string>Test_SP_Role_Map</string>
+      </RoleMappingNameList>
+      <EnfPolicyNameList>
+        <string>SP-Policy-Scale</string>
+      </EnfPolicyNameList>
+    </RadiusEnforcementService>
+  </RadiusEnforcementServices>
+  <AuthMethods>
+    <AuthMethod description="Default settings for Allow All MAC-AUTH" name="[Allow All MAC AUTH]" methodType="MAC-AUTH">
+      <NVPair value="true" name="allow_unknown_clients"/>
+    </AuthMethod>
+  </AuthMethods>
+  <AuthSources>
+    <AuthSource description="Authenticate guest devices against Policy Manager local database" name="[Guest Device Repository]" isAuthorizationSource="true" type="Local">
+      <NVPair value="300" name="cache_timeout"/>
+      <NVPair value="PostgreSQL" name="sql_driver"/>
+      <NVPair value="localhost" name="server"/>
+      <NVPair value="tipsdb" name="db_name"/>
+      <NVPair value="appuser" name="login"/>
+      <NVPair value="" name="password"/>
+      <NVPair value="10" name="timeout"/>
+      <Filters>
+        <Filter paramValues="" filterQuery="SELECT user_credential(password) AS User_Password,
+       CASE WHEN enabled = FALSE THEN 225
+            WHEN ((expire_time is not null AND expire_time &lt;= now())) THEN 226
+            ELSE 0
+       END AS Account_Status, sponsor_name,
+       CASE WHEN expire_time &gt; now() THEN CAST(EXTRACT(epoch FROM (expire_time - NOW())) AS INTEGER)
+            ELSE 0
+       END AS remaining_expiration
+FROM tips_guest_users
+WHERE ((guest_type = 'DEVICE') AND (user_id = '%{Connection:Client-Mac-Address-Hyphen}'))" filterName="Authentication">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="SponsorName" attrName="sponsor_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Integer" aliasName="RemainingExpiration" attrName="remaining_expiration"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Integer" aliasName="AccountStatus" attrName="account_status"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT tgu.attributes-&gt;&gt;'Role ID' AS device_role_id FROM tips_guest_users as tgu WHERE tgu.guest_type = 'DEVICE' AND tgu.user_id = '%{Connection:Client-Mac-Address-Hyphen}'" filterName="Device Role ID">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Integer" aliasName="Device Role ID" attrName="device_role_id"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT user_credential(tgu.attributes-&gt;&gt;'mpsk') AS device_mpsk FROM tips_guest_users as tgu WHERE tgu.guest_type = 'DEVICE' AND tgu.user_id = '%{Connection:Client-Mac-Address-Hyphen}'" filterName="Device MPSK">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Device MPSK" attrName="device_mpsk"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT 
+       CASE WHEN expire_time is null or expire_time &gt; now() THEN 'false' 
+       ELSE 'true'
+       END AS is_expired,
+       CASE WHEN enabled = true THEN 'true' ELSE 'false' END as is_enabled,
+       CASE WHEN (expire_time is null or expire_time &gt; now()) and (start_time &lt; now()) and (enabled = true) THEN 'true' ELSE 'false' END as is_active
+FROM tips_guest_users           
+WHERE ((guest_type = 'DEVICE') AND (user_id = '%{Connection:Client-Mac-Address-Upper-Hyphen}') AND (app_name = 'Guest'))" filterName="Authorization">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="Device Account Expired" attrName="is_expired"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="Device Account Enabled" attrName="is_enabled"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="Device Account Active" attrName="is_active"/>
+          </Attributes>
+        </Filter>
+      </Filters>
+    </AuthSource>
+    <AuthSource description="Authenticate endpoints against Policy Manager local database" name="[Endpoints Repository]" isAuthorizationSource="true" type="Local">
+      <NVPair value="300" name="cache_timeout"/>
+      <NVPair value="PostgreSQL" name="sql_driver"/>
+      <NVPair value="localhost" name="server"/>
+      <NVPair value="tipsdb" name="db_name"/>
+      <NVPair value="appuser" name="login"/>
+      <NVPair value="" name="password"/>
+      <NVPair value="10" name="timeout"/>
+      <Filters>
+        <Filter paramValues="" filterQuery="SELECT mac_address AS User_Password FROM tips_endpoints WHERE mac_address = LOWER('%{Connection:Client-Mac-Address-NoDelim}') AND status = 'Known'" filterName="Authentication"/>
+        <Filter paramValues="" filterQuery="SELECT t1.status,t1.mac_vendor, (case when t2.device_family is NULL then 'false' else 'true' end) as is_profiled  FROM tips_endpoints t1 LEFT OUTER JOIN tips_endpoint_profiles t2 ON (t1.mac_address = t2.mac) WHERE t1.mac_address = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Status">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Status" attrName="status"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="MAC Vendor" attrName="mac_vendor"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="IsProfiled" attrName="is_profiled"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT  hostname,(case when static_ip is false then 'false' else 'true' end) as static_ip, device_category, device_family, device_name, other_category, other_family, other_name, (case when conflict is false then 'false' else 'true' end) as conflict FROM tips_endpoint_profiles WHERE mac = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Profile">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Hostname" attrName="hostname"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="StaticIp" attrName="static_ip"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Category" attrName="device_category"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="OS Family" attrName="device_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Device Name" attrName="device_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other Category" attrName="other_category"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other OS Family" attrName="other_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Other Device Name" attrName="other_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Boolean" aliasName="Conflict" attrName="conflict"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT fingerprint, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'app_id' as app_id, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'app_group' as app_group, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'user_agent' as user_agent, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'dst_conns' as dst_conns, CAST(fingerprint as jsonb)-&gt;'host'-&gt;&gt;'ports' as open_port,CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'device' as nmap_device_name, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_family' as nmap_device_family, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_type' as nmap_device_type, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_vendor' as nmap_device_vendor, CAST(fingerprint as jsonb)-&gt;'nmap'-&gt;&gt;'os_gen' as nmap_device_os_version FROM tips_endpoint_profiles WHERE mac = LOWER('%{Connection:Client-Mac-Address-NoDelim}')" filterName="Fingerprint">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Fingerprint" attrName="fingerprint"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Application ID" attrName="app_id"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Application Group" attrName="app_group"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="User Agent" attrName="user_agent"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Destination Connections" attrName="dst_conns"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Open Ports" attrName="open_port"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Name" attrName="nmap_device_name"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Type" attrName="nmap_device_type"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device Family" attrName="nmap_device_family"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device OS Vendor" attrName="nmap_device_vendor"/>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="String" aliasName="Nmap Device OS Version" attrName="nmap_device_os_version"/>
+          </Attributes>
+        </Filter>
+        <Filter paramValues="" filterQuery="SELECT COUNT(te.id) + 1 AS num_endpoints FROM tips_endpoints as te WHERE LOWER( te.attributes-&gt;&gt;'Username') = LOWER( '%{Authentication:Username}') and te.mac_address != '%{Connection:Client-Mac-Address-NoDelim}'" filterName="MAC Caching">
+          <Attributes>
+            <Attribute isUserAttr="false" isRole="false" attrDataType="Integer" aliasName="Unique-Device-Count" attrName="num_endpoints"/>
+          </Attributes>
+        </Filter>
+      </Filters>
+    </AuthSource>
+  </AuthSources>
+  <Roles>
+    <Role description="SP Vxlan for server" name="Server"/>
+    <Role description="SP Vxlan Role5009" name="Role5009"/>
+    <Role description="SP Vxlan Role5005" name="Role5005"/>
+    <Role description="SP Vxlan for engineers" name="Eng"/>
+    <Role description="Default role for a Guest" name="[Guest]"/>
+    <Role description="SP Vxlan Role5134" name="Role5134"/>
+    <Role description="SP Vxlan Role5004" name="Role5004"/>
+    <Role description="SP Vxlan Role5131" name="Role5131"/>
+    <Role description="SP Vxlan Role5003" name="Role5003"/>
+    <Role description="SP Vxlan Role5001" name="Role5001"/>
+    <Role description="SP Vxlan Role5132" name="Role5132"/>
+    <Role description="SP Vxlan Role5136" name="Role5136"/>
+    <Role description="SP Vxlan Role5006" name="Role5006"/>
+    <Role description="SP Vxlan Role5002" name="Role5002"/>
+    <Role description="SP Vxlan Role5139" name="Role5139"/>
+    <Role description="SP Vxlan Role5133" name="Role5133"/>
+    <Role description="SP Vxlan Marketing role for Mahendra" name="mkt"/>
+    <Role description="SP Vxlan Role5007" name="Role5007"/>
+    <Role description="SP Vxlan Role5130" name="Role5130"/>
+    <Role description="SP Vxlan Role5135" name="Role5135"/>
+    <Role description="Default role for a contractor" name="[Contractor]"/>
+    <Role description="SP Vxlan Role5138" name="Role5138"/>
+    <Role description="Default role for an employee" name="[Employee]"/>
+    <Role description="" name="Sales"/>
+    <Role description="SP Vxlan Role5137" name="Role5137"/>
+    <Role description="SP Vxlan Role5008" name="Role5008"/>
+    <Role description="SP Vxlan Finance role" name="Finance"/>
+    <Role description="SP Vxlan Role5000" name="Role5000"/>
+    <Role description="SP Vxlan Engineering role for Mahendra" name="eng"/>
+  </Roles>
+  <RoleMappings>
+    <RoleMapping description="The roles used by Guest." name="Test_SP_Role_Map" ruleCombineAlgo="first-applicable" dftRoleName="Eng">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="1" value="1" operator="EQUALS" name="Role ID" type="GuestUser"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="[Contractor]" value="20" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="2" value="2" operator="EQUALS" name="Role ID" type="GuestUser"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="[Guest]" value="3" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="000c298f057e" value="000c298f057e" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="0050565c13e7" value="0050565c13e7" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="[Employee]" value="22" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="3006" value="3006" operator="EQUALS" name="Guest Role ID" type="Endpoint"/>
+                  <RuleAttribute displayValue="000c29faa30f" value="000c29faa30f" operator="EQUALS" name="Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c29ca9aef" value="000c29ca9aef" operator="EQUALS" name="Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c29cb9729" value="000c29cb9729" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Server" value="3008" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a190415" value="12:22:0a:19:04:15" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5000" value="3007" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a190416" value="12:22:0a:19:04:16" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5001" value="3016" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a190417" value="12:22:0a:19:04:17" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5002" value="3021" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a190418" value="12:22:0a:19:04:18" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5003" value="3015" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a190419" value="12:22:0a:19:04:19" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5004" value="3013" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19041a" value="12:22:0a:19:04:1a" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5005" value="3010" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19041b" value="12:22:0a:19:04:1b" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5006" value="3019" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19041c" value="12:22:0a:19:04:1c" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5007" value="3025" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19041d" value="12:22:0a:19:04:1d" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5008" value="3005" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19041e" value="12:22:0a:19:04:1e" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5009" value="3009" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a192315" value="12:22:0a:19:23:15" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5130" value="3026" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a192316" value="12:22:0a:19:23:16" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5131" value="3014" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a192317" value="12:22:0a:19:23:17" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5132" value="3017" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a192318" value="12:22:0a:19:23:18" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5133" value="3023" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a192319" value="12:22:0a:19:23:19" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5134" value="3012" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19231a" value="12:22:0a:19:23:1a" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5135" value="3027" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19231b" value="12:22:0a:19:23:1b" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5136" value="3018" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19231c" value="12:22:0a:19:23:1c" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5137" value="3004" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19231d" value="12:22:0a:19:23:1d" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5138" value="3029" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="12220a19231e" value="12:22:0a:19:23:1e" operator="EQUALS" name="Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Role5139" value="3022" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="000c294b97e0" value="000c294b97e0" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c2965f29e" value="000c2965f29e" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="005056511913" value="005056511913" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="0050565e45ec" value="0050565e45ec" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c292f65c5" value="000c292f65c5" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="mkt" value="3024" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="000c29c04166" value="000c29c04166" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c29ed5933" value="000c29ed5933" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="005056531995" value="005056531995" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Sales" value="3042" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="000c29cba8a9" value="000c29cba8a9" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="ec67948f03e5" value="ec67948f03e5" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="0050565671e5" value="0050565671e5" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c291a8146" value="000c291a8146" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Finance" value="3006" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="or">
+                <AttributeList>
+                  <RuleAttribute displayValue="000c29175a12" value="000c29175a12" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="000c294f9fad" value="000c294f9fad" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="0050565dc16c" value="0050565dc16c" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                  <RuleAttribute displayValue="0050565dc16c" value="0050565dc16c" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="Eng" value="3011" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </RoleMapping>
+  </RoleMappings>
+  <EnforcementPolicies>
+    <EnforcementPolicy description="" name="SP-Policy-Scale" policyType="RADIUS" defaultProfileName="SP_Employee_Profile">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="[Employee]" value="[Employee]" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Employee_Profile" value="3024" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Server" value="Server" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Server_Profile" value="3013" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Finance" value="Finance" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Finance_Profile" value="3016" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="[Contractor]" value="[Contractor]" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Contractor_Profile" value="3022" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="mkt" value="mkt" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Mahendra_mkt_Profile" value="3026" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Sales" value="Sales" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Mahendra_sales_Profile" value="3015" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="eng" value="eng" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Mahendra_eng_Profile" value="3027" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5000" value="Role5000" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5000_Profile" value="3009" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5001" value="Role5001" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5001_Profile" value="3014" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5002" value="Role5002" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5002_Profile" value="3012" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5003" value="Role5003" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5003_Profile" value="3018" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5004" value="Role5004" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5004_Profile" value="3011" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5005" value="Role5005" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5005_Profile" value="3017" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5006" value="Role5006" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5006_Profile" value="3019" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5007" value="Role5007" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5007_Profile" value="3006" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5008" value="Role5008" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5008_Profile" value="3028" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5009" value="Role5009" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5009_Profile" value="3007" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5130" value="Role5130" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5130_Profile" value="3003" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5131" value="Role5131" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5131_Profile" value="3010" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5132" value="Role5132" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5132_Profile" value="3008" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5133" value="Role5133" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5133_Profile" value="3004" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5134" value="Role5134" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5134_Profile" value="3025" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5135" value="Role5135" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5135_Profile" value="3005" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5136" value="Role5136" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5136_Profile" value="3020" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5137" value="Role5137" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5137_Profile" value="3023" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5138" value="Role5138" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5138_Profile" value="3029" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="Role5139" value="Role5139" operator="EQUALS" name="Role" type="Tips"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="SP_Role5139_Profile" value="3021" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </EnforcementPolicy>
+  </EnforcementPolicies>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="SP_Role5130_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5130" value="Role5130" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5133_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5133" value="Role5133" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5135_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5135" value="Role5135" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5007_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5007" value="Role5007" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5009_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5009" value="Role5009" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5132_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5132" value="Role5132" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5000_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5000" value="Role5000" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5131_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5131" value="Role5131" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5004_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5004" value="Role5004" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5002_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5002" value="Role5002" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Server_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Server" value="Server" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5001_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5001" value="Role5001" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Mahendra_sales_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Sales" value="Sales" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Finance_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Finance" value="Finance" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5005_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5005" value="Role5005" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5003_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5003" value="Role5003" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5006_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5006" value="Role5006" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5136_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5136" value="Role5136" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5139_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5139" value="Role5139" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Contractor_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Contractor" value="Contractor" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5137_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5137" value="Role5137" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Employee_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Employee" value="Employee" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5134_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5134" value="Role5134" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Mahendra_mkt_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Mkt" value="Mkt" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Mahendra_eng_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="eng" value="eng" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5008_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5008" value="Role5008" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="SP_Role5138_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="Role5138" value="Role5138" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

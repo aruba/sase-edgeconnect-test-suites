@@ -1,0 +1,37 @@
+hostname SQA-AUTO23-VR1
+boot-start-marker
+boot-end-marker
+no aaa new-model
+ip domain name englab.speak
+ipv6 unicast-routing
+spanning-tree extend system-id
+interface GigabitEthernet1
+ip address <lab:ip_3218> 255.255.255.0
+negotiation auto
+ipv6 address <lab:ip6_0923>/64
+interface GigabitEthernet2
+ip address <lab:ip_3220> 255.255.255.0
+negotiation auto
+ipv6 address <lab:ip6_0925>/64
+interface GigabitEthernet3
+ip address <lab:ip_3327> 255.255.255.0
+negotiation auto
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+ip tftp source-interface GigabitEthernet3
+ip route <lab:ip_3198> 255.255.0.0 <lab:ip_3216>
+ip route <lab:ip_2125> 255.255.192.0 <lab:ip_2142>
+ip route <lab:ip_3334> 255.255.224.0 <lab:ip_2142>
+ip route <lab:ip_2219> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3338> 255.255.192.0 <lab:ip_2142>
+ip route <lab:ip_3356> 255.255.128.0 <lab:ip_2142>
+ip route <lab:ip_3363> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3378> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3379> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3380> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3381> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3382> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3383> 255.255.0.0 <lab:ip_2142>
+ip route <lab:ip_3384> 255.255.0.0 <lab:ip_2142>
+ipv6 route ::/0 <lab:ip6_0921>

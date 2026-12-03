@@ -1,0 +1,4 @@
+port,5085
+priority,10,20,30,default
+tc,3,1
+dscp,af11,af12,trust-lan

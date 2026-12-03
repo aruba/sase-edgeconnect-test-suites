@@ -1,0 +1,21 @@
+import lab_credentials
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_upgrade,
+    pytest.mark.maintenance_interopt_upgrade,
+    pytest.mark.TestInteropUpgradeToSpecificVersionFrom8101_60712,
+    pytest.mark.skip()
+]
+class TestInteropUpgradeToSpecificVersionFrom8101_60712(SystemVxoaUpgradeInteropCliTemp, TestCase):
+    """
+    vxoa-4162:Interoperability -- <redacted-ip>_60712 to specific version
+    author: xkong
+    """
+    def init(self):
+        self.test_version = (lab_credentials.get('ip_0289') + '_60712')
+    
+    def test_InteropUpgradeToSpecificVersionFrom8101_60712(self):
+        self.systemVxoaUpgradeInteropCliTemp()

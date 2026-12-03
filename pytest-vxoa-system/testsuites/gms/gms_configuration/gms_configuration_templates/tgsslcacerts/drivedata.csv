@@ -1,0 +1,5 @@
+cert_files,ca_1024_md5,ca_1024_sha1,ca_2048_md5,ca_2048_sha1
+password,<lab:ssl_cert_password>
+path,resources/certs/
+expath,resources/certs/expiredcerts/
+ex_files,expire

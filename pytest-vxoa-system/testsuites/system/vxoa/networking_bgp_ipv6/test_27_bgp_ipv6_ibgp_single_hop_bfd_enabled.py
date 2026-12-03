@@ -1,0 +1,91 @@
+import pytest
+from templates.vxoa.system_vxoa_bgp_ipv6_temp import *
+
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_bgp_ipv6,
+    pytest.mark.test_27_bgp_ipv6_ibgp_single_hop_bfd_enabled
+]
+class test_27_bgp_ipv6_ibgp_single_hop_bfd_enabled(SystemVxoaBgpIPv6, TestCase):
+    """
+    Bring up IPv6 BGP over Single hop Peer Adjacency [IBGP] with BFD enabled
+
+    Test bed: SQA_Auto_VRF6
+    BGP session between ECVB lan2 and VR5 g1, default segment
+    Steps:
+        1)Configure iBGP between the appliance ecvb and VR5 with ASN 100.
+        2)Enable BFD globally on the appliance ecvb and enable BFD on the bgp peer config.
+        3)Configure BFD on the VR5
+        3)Clear the BGP session from the VR5 using clear ip bgp *.
+        4)Verify BGP neighbor status on the appliance ecvb after enabling BFD.
+    Category/group: Routing
+    Feature: BGP IPv6
+    author: sselvarajan
+    """
+
+    def init(self):
+        self.vr_names = [self.drive_data['vrs'][4]]
+        self.vrs = createSpecificVRInfo(self.vr_names)
+        self.sp = self.ecvb
+        self.segment = self.default_segment
+        self.sp_asn = 100
+        self.peer_ip = self.drive_data['vr5_g1_ipv6'][0].split("/")[0]
+        self.peer_local_interface = 'lan2'
+        self.peer_asn = 100
+        self.peer_keep_alive_timer = 30
+        # self.peer_bfd_desired = True
+        self.peer_hold_timer = 90
+        self.peer_md5_pwd = ''
+        self.exp_sp_bgp_peers = [self.drive_data['vr5_g1_ipv6'][0].split("/")[0]]
+        self.exp_sp_bgp_rts = self.exp_sp_sdwan_bgp_rts = self.vr5_ipv6_static_rts
+        self.bgp_vr = self.vrs[0]
+        self.vr_bgp_neighbor = self.drive_data['ecvb_lan2_ipv6'][0].split("/")[0]
+        self.vr_asn = 100
+        self.vr_remote_as = 100
+        self.exp_vr_bgp_rts = self.ecvb_default_seg_ipv6_static_rts
+        self.vr_bfd = True
+
+    def test_27_bgp_ipv6_ibgp_single_hop_bfd_enabled(self):
+        self.systemVxoaBgpIPv6()
+        self.step.genStep("Enable BFD globally in the appliance {}".format(self.sp['name']))
+        self.enable_bfd_globally(self.sp)
+        self.step.genStep("Enable BFD in VR {}".format(self.bgp_vr['name']))
+        if self.vr_bfd:
+            self.bgp_vr['vr_sess'].execute("config t")
+            self.bgp_vr['vr_sess'].execute("interface g1")
+            self.bgp_vr['vr_sess'].execute("bfd interval 300 min_rx 300 multiplier 3 ")
+            self.bgp_vr['vr_sess'].execute("exit")
+            self.bgp_vr['vr_sess'].execute("exit")
+        self.addBgpPeerOnSP(self.sp, segment=self.default_segment, peer_ip=self.peer_ip,
+                            directly_connected=self.peer_directly_connected, local_interface=self.peer_local_interface,
+                            peer_asn=self.peer_asn, as_override=self.peer_as_override, peer_type=self.peer_type,
+                            enable=self.peer_enable, soft_reconfig=self.peer_soft_reconfig,
+                            next_hop_self=self.peer_next_hop_self, rtmap_inbound=self.peer_rtmap_inbound,
+                            rtmap_outbound=self.peer_rtmap_outbound, bfd_desired=True,
+                            keep_alive_timer=self.peer_keep_alive_timer, hold_timer=self.peer_hold_timer,
+                            md5_passwd=self.peer_md5_pwd, gms_marked=self.peer_gms_marked)
+        vr_bfd_conf = ["router bgp {}".format(self.vr_asn),"neighbor {} fall-over bfd".format(self.vr_bgp_neighbor),
+                       "exit", "exit"]
+        self.ConfigVR(vr_bfd_conf, self.bgp_vr)
+        self.bgp_vr['vr_sess'].execute("clear ip bgp *")
+        time.sleep(180)
+        self.step.genInfo("Verify BGP state after enabling BFD")
+        assert_true(self.isBgpPeersStateEstablished(self.sp, self.exp_sp_bgp_peers, self.default_segment,
+                                                    time_out=360))
+
+    def tearDown(self):
+        try:
+            self.disableBgp(self.sp, self.default_segment)
+            list(map(lambda x: x.close(), self.allspsessions))
+            self.enable_bfd_globally(self.sp, enable=False)
+            self.step.genInfo("Disabling BFD in VR {}".format(self.bgp_vr['name']))
+            self.bgp_vr['vr_sess'].execute("config t")
+            self.bgp_vr['vr_sess'].execute("interface g1")
+            self.bgp_vr['vr_sess'].execute("no bfd interval 300 min_rx 300 multiplier 3 ")
+            self.bgp_vr['vr_sess'].execute("exit")
+            self.bgp_vr['vr_sess'].execute("exit")
+            self.configIPv6BgpOnVR(vr=self.bgp_vr, remove=True)
+            self.step.genStep("Close VR sessions.")
+            clearAllVRInfo(self.vrs)
+        except Exception as e:
+            self.step.genWarning("Exception: %s" % e)

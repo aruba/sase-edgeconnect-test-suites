@@ -1,0 +1,6 @@
+host,portal.example.com
+port,443
+acctname,testAccount
+acctkey,""
+default_host,portal.example.com
+default_port,443

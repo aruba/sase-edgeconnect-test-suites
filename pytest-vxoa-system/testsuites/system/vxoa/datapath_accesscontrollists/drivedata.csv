@@ -1,0 +1,3 @@
+destination,gms_,[drop]
+permit,permit,deny
+ports,21

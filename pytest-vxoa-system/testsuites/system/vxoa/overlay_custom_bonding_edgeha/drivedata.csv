@@ -1,0 +1,12 @@
+wan_labels,MPLS1,INET1,LTE,MPLS2,INET2
+HA_appliances,autofeat3-ecva,autofeat3-ecvb
+ha_localIP,<lab:ip_2867>
+ha_peerIP,<lab:ip_2866>
+haSyncInterface,lan1.164
+ha_subnet,<lab:ip_2853>/24
+ha_mask,30
+ha_vlanStart,100
+regions,region1,region2
+wanem_int,eth1,eth2,eth3,eth4,eth5,eth6
+vrrp_priority,128
+vrrp_vip_address,<lab:ip_1645>

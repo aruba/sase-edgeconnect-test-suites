@@ -1,0 +1,105 @@
+
+bgpSystemConfig:
+  enable: true
+  asn: 1
+  routerId: <lab:ip_3088>
+  enableGracefulRestart: false
+  maxRestartTime: 120
+  maxStalePathTime: 150
+  redistToEcorg: false
+  propagateAsPath: false
+  redistOspfToBgp: true
+  filterTag: 0
+
+  neighbors:
+    # example < rel8.2.1
+    - peerIpAddress: <lab:ip_3088>
+      enableImports: true
+      peerAsn: 11
+      peerType: Branch
+      enableNeighbor: true
+      localPreference: 0
+      med: 0
+      asPrependCount: 0
+      nextHopSelf: false
+      sourceIpInterface: wan1
+      inputMetric: 0
+      keepAlive: 30
+      holdTime: 90
+      password:
+      localConfigured: true
+      learnViaSubnetSharing: true
+      learnFromBgpBranch: true
+      learnFromBgpBranchTransit: true
+      learnFromBgpPeRouter: true
+      remoteBgp: true
+      remoteBgpBranchTransit: true
+      learnFromLocalOspf: true
+      learnFromRemoteOspf: true
+
+    # example with route map config >= 8.2.1
+    - peerIpAddress: <lab:ip_3090>
+      sourceIpInterface: wan0
+      peerAsn: 11
+      peerType: Branch-transit
+      enableNeighbor: true
+      nextHopSelf: false
+      inboundRouteMap : default_rtmap_bgp_inbound_br
+      outboundRouteMap : default_rtmap_bgp_outbound_br
+      keepAlive: 30
+      holdTime: 90
+      password:
+# end of bgp System Config
+
+
+
+
+# Preconfiguration Template for segment BGP
+# this module is similar to the bgpSystemConfig module.
+# but utilizes an array to configure  bgp settings for each segment
+# if segmentBgpSystems and bgpSystemConfig are present in the same YAML file,
+# then segmentBgpSystemConfig takes precedence and the bgpSystemConfig module is ignored.
+#
+#  segmentBgpSystems: a list to config BGP settings for segments
+##  segment    -  name of virtual routing and forwarding
+##                Value: valid segment name, optional, default: Default
+##                this field only available for EdgeOS releases >= <lab:ip_0386>
+#
+segmentBgpSystems:
+  - segment: Default
+    enable: true
+    asn: 1
+    routerId: <lab:ip_3088>
+    enableGracefulRestart: false
+    maxRestartTime: 120
+    maxStalePathTime: 150
+    redistToEcorg: false
+    propagateAsPath: false
+    redistOspfToBgp: true
+    filterTag: 0
+
+    neighbors:
+      - peerIpAddress: <lab:ip_3088>
+        sourceIpInterface: wan0
+        peerAsn: 10
+        peerType: Branch
+        enableNeighbor: true
+        nextHopSelf: true
+        inboundRouteMap : default_rtmap_bgp_inbound_br
+        outboundRouteMap : default_rtmap_bgp_outbound_br
+        keepAlive: 30
+        holdTime: 90
+        password:
+
+      - peerIpAddress: <lab:ip_3090>
+        sourceIpInterface: wan1
+        peerAsn: 11
+        peerType: Branch-transit
+        enableNeighbor: true
+        nextHopSelf: false
+        inboundRouteMap : default_rtmap_bgp_inbound_br
+        outboundRouteMap : default_rtmap_bgp_outbound_br
+        keepAlive: 30
+        holdTime: 90
+        password:
+  # end of segment bgp System Config

@@ -1,0 +1,4 @@
+urls,/subnet.php,/peerPriorityList.php,/ospf.php,/adminDistance.php
+monitor_user,monitor,monitor
+type,Branch,Branch-transit,PE-router
+

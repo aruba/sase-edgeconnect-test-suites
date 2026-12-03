@@ -1,0 +1,52 @@
+#Variable for system_vxoa_temp
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan2_zone,loopback_zone
+all_segments,Blue,Red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS,Internet,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,wan3,lan0,lan1,lan2,lan3
+dep_labels,MPLS,Internet,INET1,MPLS1,NoLabel,NoLabel,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+BIO,Catchall
+
+#Test case specific variable
+VR_list_vxoa_56241,VR2,VR1,VR5
+#VR_list,VR1,VR5,VR8,VR6,VR4
+VR_list,VR1,VR5,VR8,VR6
+tg_list,autovrf4-tga1,autovrf4-tgb2,autovrf4-tgb3,autovrf4-tgb4
+tg_TE_738,tgb1
+
+OSPF_Remote,1,3,lan2,ecvb-lan2,0.0.0.255
+OSPF_peerVR,VR7-G1,24
+
+Bgp_sp1,0,0,ecva-lan1,VR1-G1
+Bgp_sp1_peerVR,VR1-G2,24
+Bgp_sp1_local_lan,ecva-lan0,24
+Bgp_sp1_local_wan,ecva-wan0,24
+
+Bgp_sp2,1,1,ecvb-lan1,VR5-G1
+Bgp_sp2_peerVR,VR5-G2,24
+Bgp_sp2_local_lan,ecvb-lan2,24
+Bgp_sp2_local_wan,ecvb-wan0,24
+
+Bgp_sp2_2,1,2,ecvb-lan3,VR8-G1
+Bgp_sp2_2_peerVR,VR8-G2,24
+Bgp_sp2_2_local_lan,ecvb-lan0,24
+
+Bgp_sp1_gateway,VR5-G3,24
+Bgp_sp1_tg,tga2-eth1,24
+Bgp_sp2_tg,tgb2-eth1,24
+ecvb_lan0_tg,eth1,tgb1-eth1
+ecvb_lan2_vr,GigabitEthernet1,VR6-G1
+
+Bgp_sp22,1,3,ecvb-lan2,VR6-G1
+Bgp_sp22_learned_nw_appliance,VR6-G2,24
+Bgp_sp22_np,VR7-G1,24
+
+#ECMP related config
+ecmp_route,<lab:ip_1915>,255.255.255.0,"{'peer1Nh' : 'tgb2-eth1', 'peer2Nh' : 'tgb4-eth1', 'ospfNh' : 'VR7-G1'}"
+ecmp_dest,<lab:ip_1916>,<lab:ip_1917>,<lab:ip_1918>,<lab:ip_1916>
+ecmp_path,lan1,lan3,lan2
+ecmp_multiple_route,<lab:ip_2470>,<lab:ip_2476>,<lab:ip_2479>,<lab:ip_2482>,<lab:ip_2485>,<lab:ip_2489>,<lab:ip_2492>,<lab:ip_2494>,<lab:ip_2496>,<lab:ip_2497>

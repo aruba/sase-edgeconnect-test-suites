@@ -1,0 +1,10 @@
+ca_dir_names,ecva_ca,ecvb_ca
+csr_dir,/var/opt/tms/certificates/unenrolled_csrs/
+ca_dir,/var/home/root/
+ca_certs,rootCA.crt,intCA.crt
+san,IP:<lab:ip_2198>
+app_cn, app_ecva_auto8_cn, app_ecvb_auto8_cn
+conf_files,ecva_ca_validation.conf,ecvb_ca_validation.conf
+validation_conf,ca_validation.conf,root_ca_validation.conf
+root_ocsp,http://<lab:ip_2199>:8080
+int_ocsp,http://<lab:ip_2199>:8090

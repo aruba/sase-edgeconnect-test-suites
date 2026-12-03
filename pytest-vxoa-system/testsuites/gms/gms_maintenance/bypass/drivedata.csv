@@ -1,0 +1,4 @@
+messages,"Starting Bypass Enable...","Finished Bypass Enable: operation completed","Starting Bypass Disable...","Finished Bypass Disable: operation completed"
+orig_entry,Not Supported
+after_entry_enable,Not Supported,Bypass enable failed: System does not support bypass mode.
+after_entry_disable,Not Supported,Bypass disable failed: System does not support bypass mode.

@@ -1,0 +1,26 @@
+        self.ecva_underlay_tun_name=f"to_SQA-AUTO14-ECVB1_{self.vti_label_name}-{self.vti_label_name}"
+        #self.vti_data={"SQA-AUTO14-ECVA1":{"vti11":["<lab:ip_3166>","0.0.0.0",self.vti_lable,self.tunnel_name[0]],"vti12":["<lab:ip_3167>","0.0.0.0",self.vti1_lable,self.tunnel_name[1]]}}
+        self.vti_data={"SQA-AUTO14-ECVA1":{"vti10":["<lab:ip_2266>","0.0.0.0",self.vti_lable,self.tunnel_name[0]],
+                                           "vti30":["<lab:ip_3277>","0.0.0.0",self.vti1_lable,self.tunnel_name_bk[0]]},
+                        "SQA-AUTO14-ECVA2":{"vti20":["<lab:ip_3195>","<lab:ip_2095>",self.vti1_lable,self.tunnel_name[1]]},
+                        "SQA-AUTO14-ECVB1":{"vti10":["<lab:ip_0598>","0.0.0.0",self.vti_lable,self.tunnel_name[2]],
+                                            "vti20":["<lab:ip6_0064>","0.0.0.0",self.vti1_lable,self.tunnel_name_bk[1]]},
+                        "SQA-AUTO14-ECVC1":{"vti10":["<lab:ip_0718>","0.0.0.0",self.vti_lable,self.tunnel_name[3]]},
+                        "SQA-AUTO14-ECVD1":{"vti10":["<lab:ip_3268>","0.0.0.0",self.vti_lable,self.tunnel_name[4]]}
+                        }
+        #self.tunnel_data={"SQA-AUTO14-ECVA1":[{"name":self.tunnel_name[0],"src":"<lab:ip_3169>","dst":"<lab:ip_3171>"},{"name":self.tunnel_name[1],"src":"<lab:ip_3174>","dst":"<lab:ip_3175>"}]}
+        self.tunnel_data={"SQA-AUTO14-ECVA1":[{"name":self.tunnel_name[0],"src":"<lab:ip_3169>","dst":"<lab:ip_3171>"},
+                                            {"name":self.tunnel_name_bk[0],"src":"<lab:ip_3174>","dst":"<lab:ip_3175>"}],
+                          "SQA-AUTO14-ECVA2":[{"name":self.tunnel_name[1],"src":"<lab:ip_3177>","dst":"<lab:ip_3178>"}],
+                          "SQA-AUTO14-ECVB1":[{"name":self.tunnel_name[2],"src":"<lab:ip_3182>","dst":"<lab:ip_3184>"},
+                                            {"name":self.tunnel_name_bk[1],"src":"<lab:ip6_0184>","dst":"::"}],
+                          "SQA-AUTO14-ECVC1":[{"name":self.tunnel_name[3],"src":"<lab:ip_3188>","dst":"<lab:ip_3189>"}],
+                          "SQA-AUTO14-ECVD1":[{"name":self.tunnel_name[4],"src":"<lab:ip_3191>","dst":"<lab:ip_3192>"}]
+                          }
+
+        self.bgp_data={"SQA-AUTO14-ECVA1":{"rtr_id":"<lab:ip_2368>","asn":"10","nbr":[{"ip":"<lab:ip_3168>","asn":"1000","interface":"wan0"},{"ip":"<lab:ip_2267>","asn":"9000","interface":"vti10"}]},
+                       "SQA-AUTO14-ECVA2":{"rtr_id":"<lab:ip_3364>","asn":"11","nbr":[{"ip":"<lab:ip_3176>","asn":"2000","interface":"wan0"},{"ip":"<lab:ip_3196>","asn":"9000","interface":"vti20"}]},
+                       "SQA-AUTO14-ECVB1":{"rtr_id":"<lab:ip_2369>","asn":"20","nbr":[{"ip":"<lab:ip_3181>","asn":"3000","interface":"wan0"},{"ip":"<lab:ip_0599>","asn":"9000","interface":"vti10"}]},
+                       "SQA-AUTO14-ECVC1":{"rtr_id":"<lab:ip_3365>","asn":"30","nbr":[{"ip":"<lab:ip_3187>","asn":"40000","interface":"wan0"},{"ip":"<lab:ip_3226>","asn":"9000","interface":"vti10"}]},
+                       "SQA-AUTO14-ECVD1":{"rtr_id":"<lab:ip_3366>","asn":"44000","nbr":[{"ip":"<lab:ip_3190>","asn":"5000","interface":"wan0"},{"ip":"<lab:ip_3269>","asn":"9000","interface":"vti10"}]}
+                        }

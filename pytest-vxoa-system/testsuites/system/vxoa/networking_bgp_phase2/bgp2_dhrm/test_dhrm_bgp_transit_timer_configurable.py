@@ -1,0 +1,110 @@
+import pytest
+from api.common.apmgm_dependency import *
+from api.common.temp_dependency import *
+from api.common.vrcli import *
+
+pytestmark = [
+    pytest.mark.systemtest_vxoa_bgp_phase2,
+    pytest.mark.bgp2_dhrm_common,
+    pytest.mark.bgp2_dhrm_transit,
+    pytest.mark.TestDHRMTransitTimerConfigurable
+]
+class TestDHRMTransitTimerConfigurable(SystemVxoaBGPPhaseTwoTemp, TestCase):
+    """
+    VXOA-29884: DHRM, BGP-Branch-Transit, configurable BGP timers
+
+    author: jhuang
+    """
+    def init(self):
+        # SPs
+        self.sp_names = ['sqabgp3-ecve']
+        # VRs
+        self.vr_names = ['sqabgp3-VR10', 'sqabgp3-VR11']
+        # config VR10 as iBGP
+        self.nbr_asn[10] = self.bgp_asn[4]
+        # Timer valid range should be 0 ~ 65535 and keep alive time will be 1/3 of hold time
+        # The default Hold time is 90 seconds, and Keep-alive time is 30 seconds
+        self.sp_ht = [60, 75, 90]
+        self.sp_ka = [20, 25, 30]
+        # The default Hold time is 180 seconds, and Keep-alive time is 60 seconds
+        self.vr_ht = [66, 72, 99]
+        self.vr_ka = [22, 24, 33]
+        self.bgp_on_sp = {
+            '0': {
+                'config': [self.bgp_enable, self.bgp_asn[4], self.router_id[4], self.bgp_redistribute],
+                'neighbor': [
+                    [self.vr10_g2, self.nbr_asn[10], 'enable', self.bgp_med[0], self.bgp_tr, self.bgp_map[1],
+                     self.bgp_pwd, 'enable', self.bgp_pref[0], self.as_path[0], self.sp_ka[0], self.sp_ht[0]],
+                    [self.vr11_g2, self.nbr_asn[11], 'enable', self.bgp_med[1], self.bgp_tr, self.bgp_map[1],
+                     self.bgp_pwd, 'enable', self.bgp_pref[0], self.as_path[0], self.sp_ka[1], self.sp_ht[1]],
+                    [self.vr11_v3, self.nbr_asn[11], 'enable', self.bgp_med[2], self.bgp_tr, self.bgp_map[1],
+                     self.bgp_pwd, 'enable', self.bgp_pref[0], self.as_path[0], self.sp_ka[2], self.sp_ht[2]]
+                ],
+                'subnet': self.user_subnet_on_sp[4]
+            }
+        }
+        self.bgp_on_vr = {
+            '0': {
+                'asn': self.nbr_asn[10],
+                'adv': self.vr_bgp_adv,
+                'local_pref': self.vr_bgp_pref[10],
+                'metric': self.vr_bgp_med[10],
+                'neighbor': [
+                    [self.ecve_wan0, self.bgp_asn[4], self.bgp_pwd, self.vr_ka[0], self.vr_ht[0], 0]
+                ],
+                'subnet': self.user_subnet_on_vr[10]
+            },
+            '1': {
+                'asn': self.nbr_asn[11],
+                'adv': self.vr_bgp_adv,
+                'local_pref': self.vr_bgp_pref[11],
+                'metric': self.vr_bgp_med[11],
+                'neighbor': [
+                    [self.ecve_lan0, self.bgp_asn[4], self.bgp_pwd, self.vr_ka[1], self.vr_ht[1], 0],
+                    [self.ecve_vn30, self.bgp_asn[4], self.bgp_pwd, self.vr_ka[2], self.vr_ht[2], 0]
+                ],
+                'subnet': self.user_subnet_on_vr[11]
+            }
+        }
+
+    def verifyBGPAdvertise(self):
+        self.step.genStep("Configure different BGP timers on SP and VRs")
+
+        self.step.genStep("Check the timers accepted on SP")
+        ret1 = self.BGPCli.getBGPPeerTimers(self.spsessions[0], self.vr10_g2)
+        assert_equal(ret1['cfg']['ka'], self.sp_ka[0])
+        assert_equal(ret1['cfg']['ht'], self.sp_ht[0])
+
+        ret2 = self.BGPCli.getBGPPeerTimers(self.spsessions[0], self.vr11_g2)
+        assert_equal(ret2['cfg']['ka'], self.sp_ka[1])
+        assert_equal(ret2['cfg']['ht'], self.sp_ht[1])
+
+        ret3 = self.BGPCli.getBGPPeerTimers(self.spsessions[0], self.vr11_v3)
+        assert_equal(ret3['cfg']['ka'], self.sp_ka[2])
+        assert_equal(ret3['cfg']['ht'], self.sp_ht[2])
+
+        self.step.genStep("Check the timers accepted on VRs")
+        ret4 = getVRTimers(self.vrs[0]['vr_sess'], self.ecve_wan0)
+        assert_equal(ret4['cfg']['ka'], self.vr_ka[0])
+        assert_equal(ret4['cfg']['ht'], self.vr_ht[0])
+
+        ret5 = getVRTimers(self.vrs[1]['vr_sess'], self.ecve_lan0)
+        assert_equal(ret5['cfg']['ka'], self.vr_ka[1])
+        assert_equal(ret5['cfg']['ht'], self.vr_ht[1])
+
+        ret6 = getVRTimers(self.vrs[1]['vr_sess'], self.ecve_vn30)
+        assert_equal(ret6['cfg']['ka'], self.vr_ka[2])
+        assert_equal(ret6['cfg']['ht'], self.vr_ht[2])
+
+        self.step.genStep("Lower hold timer of both should be accepted by both")
+        assert_true(ret1['act']['ht'] == ret4['act']['ht'] == min(self.sp_ht[0], self.vr_ht[0]))
+        assert_true(ret2['act']['ht'] == ret5['act']['ht'] == min(self.sp_ht[1], self.vr_ht[1]))
+        assert_true(ret3['act']['ht'] == ret6['act']['ht'] == min(self.sp_ht[2], self.vr_ht[2]))
+
+        self.step.genStep("And keep alive time will be 1/3 of hold time")
+        assert_true(ret1['act']['ka'] == ret4['act']['ka'] == int(min(self.sp_ht[0], self.vr_ht[0])/3))
+        assert_true(ret2['act']['ka'] == ret5['act']['ka'] == int(min(self.sp_ht[1], self.vr_ht[1])/3))
+        assert_true(ret3['act']['ka'] == ret6['act']['ka'] == int(min(self.sp_ht[2], self.vr_ht[2])/3))
+
+    def test_DHRMTransitTimerConfigurable(self):
+        self.systemVxoaBGPPhaseTwoTemp()

@@ -1,0 +1,6 @@
+lan_labels,Data,Voice
+wan_labels,MPLS1,INET1,INET2,INET3,MPLS2,LTE
+interface,wan0
+priority_map,65493
+map_name,Built-in Policy
+img_srv,hq-img-srv,mi3

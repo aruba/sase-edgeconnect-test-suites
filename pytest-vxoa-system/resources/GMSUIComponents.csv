@@ -1,0 +1,139 @@
+# login.py logout.py
+text_login_msg,id,loginMessage
+link_logout,link text,log out
+button_noty_release_dismiss,xpath,//div[@class='noty_buttons']//*[text()='Dismiss']
+button_noty_close,xpath,//div[@class='noty_buttons']//*[text()='Close']
+button_generate_new_key_close,xpath,//div[@class='noty_buttons']//*[text()='Close']
+text_gms_brief_info,xpath,/html/body/div/table/tbody
+dialog_start_wizard,xpath,//div[@id='mainDialog']/..
+
+# tree.py
+element_tree_root,xpath,//div[@id='tree']/ul
+element_context_menu,xpath,"//ul[contains(@class,'context-menu-list')]"
+input_add_group,id,groupnameId
+button_add_group_ok,id,OK_AddModifyGroup
+text_tree_alert,xpath,//div[@role='dialog']/div/div[@class='sp_dlg_content']/p[@class='ui-dialog-txt']
+button_tree_alert,xpath,//div[@class='ui-dialog-buttonset']/button
+button_add_group_cancel,id,Cancel_AddModifyGroup
+input_add_app_ip,id,IP
+input_add_app_user,id,userName
+input_add_app_password,id,password
+select_add_app_role,id,networkRole
+select_add_app_protocol,id,webProtocolType
+button_add_app_ok,id,OK_AddModifyAppliance
+button_add_app_cancel,id,Cancel_AddModifyAppliance
+input_rename_group,id,groupnameId
+button_rename_group_ok,id,OK_AddModifyGroup
+select_change_group,id,groupPkId
+button_change_group_ok,id,OK_AddModifyGroup
+element_sys_info,xpath,//form[@id='NESystemConfigDetailPanel']/div/table/tbody/tr/td/fieldset/table/tbody/tr
+
+# alarmpanel.py
+text_panel_alarm,xpath,//div[@id='alarmPanelID']
+
+# tabnav.py
+element_tab_nav,xpath,//div[@id='rightPane']/ul/li
+
+# alarmtab.py
+element_appalarm_sum,xpath,//ul[@id='applianceSummary']/li
+element_gmsalarm_sum,xpath,//ul[@id='gmsAlarmSummary']/li
+
+# topology.py
+element_topo,id,Topology
+element_map_img,id,map_image
+button_topo_settings,id,topo_settings_btn
+link_map_upload,id,map_upload_link
+element_uploaddlg_title,css selector,span.ui-dialog-title
+button_mapsclose,id,mapsClose
+select_topo_map,xpath,//select[@id="topo_map"]
+select_topo_map_opts,xpath,//select[@id="topo_map"]//option
+select_topo_map_uploaded_opts,xpath,//select[@id="topo_map"]/optgroup[@label="Uploaded"]/option
+settings_topo_container,id,topo_settings_container
+report_maps_uploaded,xpath,//table[@id='reportMapsUploaded']/tbody
+confirm_btn_by_xpath,xpath,//span[@class='ui-button-text'][text()='OK']
+button_update_report,id,refreshBtn
+input_threshold_limit,id,threshold_limit
+topo_group,id,topo_group
+max_limit_value,xpath,//div[@id='topo_settings_container']/span
+
+# broadcastcli.py
+cli_dialog_title,css selector,span.ui-dialog-title
+default_cmds,xpath,//div[@id='cmdConsoleDiv']/div
+cli_text,id,cliText
+cmd_btns,xpath,//div[@id='cmdBtns']/button
+close_btn,xpath,//div[@class='ui-dialog-buttonset']/button
+cli_close_btn,xpath,//div[@class='ui-dialog-buttonset']/button
+cli_alert,xpath,//div[@role='dialog']/div/div[@class='sp_dlg_content']/p[@class='ui-dialog-txt']
+button_cli_alert,xpath,//div[@class='ui-dialog-buttonset']/button
+cli_output_root,xpath,//div[@id='statusDiv']/div
+cli_output_ip,xpath,./div/b/span[@data-bind='text: neResponse.ip']
+cli_output_name,xpath,./div/b/span[@data-bind='text: neResponse.hostName']
+cli_output_cmd,xpath,./div/b/span[@data-bind='text: result.cmd']
+cli_output_allcmds,xpath,./div
+cli_output_response,xpath,./p
+
+# backupappliance.py
+backupapp_dlg_title,xpath,//span[@class="ui-dialog-title"]
+backupapp_dlg,xpath,/html/body/div[@role="dialog"]
+backupapp_comment_input,xpath,//input[@id="comment_configBackup"]
+backupapp_status_table,xpath,//div[@id="subTaskDetails_backupAppliances"]/div[@class="dataTables_wrapper"]/table[@class="dataTable"]/tbody
+backupapp_job_status,id,jobStatus_configBackup
+backupapp_close_button,id,Close_configBackup
+backupapp_alert_msg,xpath,//div[@role="dialog"]//p[@class="ui-dialog-txt"]
+backupapp_alert_icon,xpath,//div[@role="dialog"]//p[@class="ui-dialog-txt"]/span
+backupapp_table_status,xpath,//*[@id="subTaskDetails_backupAppliances"]/div[2]/div[5]/div/div[2]/div[2]
+
+# restoreappliance.py
+restoreapp_cfg_table,xpath,//table[@id='dbFileTable']/tbody
+restoreapp_close_button,id,Close_configRestore
+restoreapp_alert_msg,xpath,//div[@role="dialog"]//p[@class="ui-dialog-txt"]
+restoreapp_dlg_title,xpath,//span[@class="ui-dialog-title"]
+restoreapp_table_note,xpath,//form[@id="ConfigRestorePanel"]/div[@class="sp_dlg_content"]/div
+restoreapp_status_log_head,xpath,//form[@id="ConfigRestorePanel"]/div[@class="sp_dlg_content"]/div[4]
+restoreapp_status_log1,xpath,//div[@id="status_configRestore"]/font
+restoreapp_status_log2,xpath,//div[@id="status_configRestore"]/font[2]
+restoreapp_status_log3,xpath,//div[@id="status_configRestore"]/font[3]
+restoreapp_alert_msg,xpath,//div[@role="dialog"]//p[@class="ui-dialog-txt"]
+restoreapp_alert_icon,xpath,//div[@role="dialog"]//p[@class="ui-dialog-txt"]/span
+
+# templategroups.py
+template_group_list,xpath,//div[@id='tab_templateGroup']/div/select
+templates,xpath,//div[@id='usedTemplateContainer']/ul/li/ul/li
+template_sel,css selector,a.template_sel
+template_save_apply_text,xpath,//*[@class='optional']
+template_sel_text,xpath,//div[@id='TemplateContent']/div
+template_help_link,css selector,div#TemplateContent span.help-link
+template_help_content,css selector,div#TemplateContent div.help-content
+template_error_alert,xpath,//div[@id='globalMsg']
+template_ctrl_pane,css selector,div.templ_ctrl_pane
+template_tunnel_items,xpath,//div[@id='formContainer']/div//label
+template_map_list,xpath,//div[@id='TemplateContent']/div/div/select
+template_map_active_cbox,id,activeCheckbox
+template_appgroups_apps,xpath,"//input[contains(@id,'ui-multiselect-')]"
+
+# flowstab.py
+currflow_detail_dlg,id,flowDetails
+currflow_flow_charts,class name,flowBandwidthChartContainer
+
+# optimizationtab.py
+optimiz_accel_tbody,xpath,//div[@id='mainDialog']/table/tbody
+
+#reportconftab.py
+report_link_view,xpath,//a[@class='widget_link reports_link']
+
+# bypass.py
+bypass_message,id,jobStatus_bypass
+
+#erasenetworkmemory.py
+erase_message,id,jobStatus_eraseNetworkMemory
+
+#gettingstartedwizard.py
+gsw_summary_dialog,xpath,//div[@id='wizSummayDialog']
+gsw_summary_data,xpath,//div[@id='view_summary']/div
+
+#techsupport.py
+techsupport_table,xpath,//table[@id='gms-table']/tbody
+techsupport_fileinfo,xpath,//pre
+
+#for server info
+server_info_table,xpath,//form[@id="ServerInfoPanel"]/div/table/tbody

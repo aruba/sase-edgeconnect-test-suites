@@ -1,0 +1,2 @@
+typename,lan,wan
+match_traffic,ACL,LAN Port

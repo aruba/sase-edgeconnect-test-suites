@@ -1,0 +1,3 @@
+overlay,test_mrss
+regions,RegionA,RegionC
+static_routes,<lab:ip_2684>/24,<lab:ip_2711>/24,<lab:ip_2731>/24,<lab:ip_3126>/24,<lab:ip_3133>/24,<lab:ip_3137>/24

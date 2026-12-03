@@ -1,0 +1,6 @@
+cert_files,ca_1024_md5,ca_1024_sha1,ca_2048_md5,ca_2048_sha1
+password,<lab:ssl_cert_password>
+path,resources/certs/
+passphrase,<lab:ssl_key_passphrase>
+downloaded_builtin_cert_filename,builtin_ca
+

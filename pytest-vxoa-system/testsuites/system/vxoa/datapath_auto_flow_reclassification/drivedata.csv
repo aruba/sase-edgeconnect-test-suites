@@ -1,0 +1,17 @@
+defaultPeriod,60
+invalidMsg,auto-policy-lookup-inteval value %s out of range (0..65535),Value must be a number between 0 and 65535,Incomplete command
+periodValue,30,600,0
+protocol,tcp,udp,icmp
+destination,pass-through,pass-through-unshaped,drop,auto-optimize
+tunnel,pass-through,pass-through-unshaped,Policy Drop,Passthrough_MPLS_wan0,Passthrough_MPLS1_twan0
+fallback,pass-through,pass-through-unshaped,drop
+port,2401
+port_acl,5001,5003
+priority,10,30,5,default,20000,10 (ACL: 10),5 (ACL: 10),20000 (ACL: 10),20001,20001 (ACL: 10)
+dscp,0,af12,1
+policy,Route,Opt,QoS
+lan_labels,Voice,Data
+#wan_labels,MPLS,Internet,LTE,MPLS1
+wan_labels,MPLS1,INET1,LTE,MPLS1,INET1
+licenseKey,oMOj-D2QG-JlVX-1wrw-j0AX-6WpK-3xFp-x9pT-nH0p-AIDO-Rinf-2/uZ-U9cu-xhOj-pOKR-1Zkj-CnWf-uXNX-VvxT-KCHp-yunH-XA==
+acl_name,acl5001,acl5003

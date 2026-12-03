@@ -1,0 +1,5 @@
+monitoruser,monitor,monitor
+certs,ca_ecdsa,server_rsa_2048_ecdsa_sha224,server_rsa_2048_pkcs1
+certs_encryped,ca_rsa,server_rsa_2048_rsa_sha224,server_rsa_2048_pkcs1_encryped_aes128
+certs_expired,ca_rsa_expired,server_rsa_2048_rsa_sha256_expired,server_rsa_2048_pkcs1_expired
+passphrase,<lab:ssl_key_passphrase>

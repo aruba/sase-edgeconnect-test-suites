@@ -1,0 +1,9 @@
+time_format,"%Y-%m-%d %H:%M","%d-%b-%y %H:%M:%S PDT","%d.%b.%y-%H.%M.%S-"
+email_keys,Enable Notifications,SMTP Server,Enable SSL,Email Sender,Enable Authentication,SMTP User,SMTP Password
+email_values,True,email-smtp.us-east-1.amazonaws.com,True,<redacted-email>,True,"",""
+email_account,xxx@xxx.com
+email_server,xxx.xxx.xxx.xxx,account,passwod
+test_mail,Report E-mail Test,This message confirms the recipient's e-mail for GMS reports
+generate_msg,:Stats Reporting Completed
+smtp_valid,email-smtp.<region>.amazonaws.com,"","",<redacted-email>
+smtp_invalid,email-smtp.<region>.amazonaws.com,"",invalid_password,<redacted-email>

@@ -1,0 +1,4 @@
+typename,lan,wan
+topology,Mesh,Hub & Spoke
+wan_labels,MPLS,Internet,LTE
+

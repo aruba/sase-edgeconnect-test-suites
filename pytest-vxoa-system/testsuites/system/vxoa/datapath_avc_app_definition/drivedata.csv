@@ -1,0 +1,7 @@
+dns_name,www.towords.com,443
+domain,*towords.com
+internet_ip,<lab:ip_2131>
+
+app_definition_type,IP Protocol,UDP Port,TCP Port,Domain Name,Address Map,DPI
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE

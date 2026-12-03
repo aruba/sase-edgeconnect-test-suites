@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Fri May 31 00:46:12 PDT 2024" version="6.11"/>
+  <RadiusEnforcementServices>
+    <RadiusEnforcementService description="802.1X Wireless Access Service" name="Clearpass Automation Wireless" useCachedResults="false" stripRulesCsv="" stripUsername="false" monitor="false" enabled="true" acctProxyTargets="false" profilerEnabled="false" auditEnabled="false" postureEnabled="false">
+      <RuleExpression displayOperator="MATCHES_ALL" operator="and">
+        <AttributeList>
+          <RuleAttribute displayValue="Wireless-802.11 (19)" value="19" operator="EQUALS" name="NAS-Port-Type" type="Radius:IETF"/>
+          <RuleAttribute displayValue="Login-User (1), Framed-User (2), Authenticate-Only (8)" value="1,2,8" operator="BELONGS_TO" name="Service-Type" type="Radius:IETF"/>
+        </AttributeList>
+      </RuleExpression>
+      <ServiceTemplate>IBNS_WIRELESS</ServiceTemplate>
+      <AuthMethodNameList>
+        <string>[EAP PEAP]</string>
+        <string>[EAP FAST]</string>
+        <string>[EAP TLS]</string>
+        <string>[EAP TTLS]</string>
+      </AuthMethodNameList>
+      <AuthSourceNameList>
+        <string>[Local User Repository]</string>
+      </AuthSourceNameList>
+      <RoleMappingNameList>
+        <string>automation_role_mapping</string>
+      </RoleMappingNameList>
+      <EnfPolicyNameList>
+        <string>auto_enforcement_policy</string>
+      </EnfPolicyNameList>
+    </RadiusEnforcementService>
+  </RadiusEnforcementServices>
+  <AuthMethods>
+    <AuthMethod description="Default settings for PAP" name="[PAP]" methodType="PAP">
+      <NVPair value="auto" name="encryption_scheme"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for MSCHAP" name="[MSCHAP]" methodType="MSCHAP">
+      <NVPair value="Challenge" name="pass_reset_flow"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-TLS" name="[EAP TLS]" methodType="EAP-TLS">
+      <NVPair value="false" name="override_cert_url"/>
+      <NVPair value="none" name="ocsp_enable"/>
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="true" name="autz_required"/>
+      <NVPair value="none" name="certificate_comparison"/>
+      <NVPair value="6" name="session_timeout"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-TTLS" name="[EAP TTLS]" methodType="EAP-TTLS">
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="6" name="session_timeout"/>
+      <InnerMethodNames>
+        <string>[PAP]</string>
+        <string>[EAP TLS]</string>
+        <string>[EAP GTC]</string>
+        <string>[EAP MSCHAPv2]</string>
+        <string>[MSCHAP]</string>
+        <string>[CHAP]</string>
+      </InnerMethodNames>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-PEAP" name="[EAP PEAP]" methodType="EAP-PEAP">
+      <NVPair value="true" name="allow_fast_reconnect"/>
+      <NVPair value="true" name="nap_support_enable"/>
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="false" name="eap_peap_skip_auth"/>
+      <NVPair value="6" name="session_timeout"/>
+      <NVPair value="none" name="enforce_crypto_binding"/>
+      <InnerMethodNames>
+        <string>[EAP MSCHAPv2]</string>
+        <string>[EAP TLS]</string>
+        <string>[EAP GTC]</string>
+      </InnerMethodNames>
+    </AuthMethod>
+    <AuthMethod description="Default settings for CHAP" name="[CHAP]" methodType="CHAP"/>
+    <AuthMethod description="Default settings for EAP-MSCHAPv2" name="[EAP MSCHAPv2]" methodType="EAP-MSCHAPv2">
+      <NVPair value="3" name="no_of_retries"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-GTC" name="[EAP GTC]" methodType="EAP-GTC">
+      <NVPair value="Password: " name="challenge"/>
+    </AuthMethod>
+    <AuthMethod description="Default settings for EAP-FAST" name="[EAP FAST]" methodType="EAP-FAST">
+      <NVPair value="true" name="machine_pac_enable"/>
+      <NVPair value="1" name="machine_pac_lifetime"/>
+      <NVPair value="days" name="tunnel_pac_lifetime_units"/>
+      <NVPair value="true" name="allow_anonymous_provisioning"/>
+      <NVPair value="true" name="posture_pac_enable"/>
+      <NVPair value="true" name="auth_provisioning_accept_client"/>
+      <NVPair value="true" name="allow_authenticated_provisioning"/>
+      <NVPair value="1" name="posture_pac_lifetime"/>
+      <NVPair value="1" name="user_auth_pac_lifetime"/>
+      <NVPair value="1" name="tunnel_pac_lifetime"/>
+      <NVPair value="true" name="user_auth_pac_enable"/>
+      <NVPair value="days" name="user_auth_pac_lifetime_units"/>
+      <NVPair value="true" name="session_cache_enable"/>
+      <NVPair value="false" name="client_certificate_auth"/>
+      <NVPair value="days" name="posture_pac_lifetime_units"/>
+      <NVPair value="days" name="machine_pac_lifetime_units"/>
+      <NVPair value="false" name="auth_provisioning_require_client_cert"/>
+      <NVPair value="none" name="certificate_comparison"/>
+      <NVPair value="6" name="session_timeout"/>
+      <InnerMethodNames>
+        <string>[EAP MSCHAPv2]</string>
+        <string>[EAP GTC]</string>
+        <string>[EAP TLS]</string>
+      </InnerMethodNames>
+    </AuthMethod>
+  </AuthMethods>
+  <AuthSources>
+    <AuthSource description="Authenticate users against Policy Manager local user database" name="[Local User Repository]" isAuthorizationSource="true" type="Local">
+      <NVPair value="300" name="cache_timeout"/>
+      <NVPair value="PostgreSQL" name="sql_driver"/>
+      <NVPair value="localhost" name="server"/>
+      <NVPair value="6432" name="port"/>
+      <NVPair value="tipsdb" name="db_name"/>
+      <NVPair value="appuser" name="login"/>
+      <NVPair value="" name="password"/>
+      <NVPair value="10" name="timeout"/>
+      <Filters>
+        <Filter paramValues="" filterQuery="SELECT user_credential(password) AS User_Password, user_credential(password_hash) AS Password_Hash,
+				user_credential(password_ntlm_hash) AS Password_Ntlm_Hash,
+				CASE WHEN enabled = FALSE THEN 225
+				WHEN ((expire_time is not null AND expire_time &lt;= now()) OR (passwordPolicy.expiry_days &gt; 0 AND
+				(PASSWORD_UPDATED_AT &lt;= (now() - interval '1 days' * passwordPolicy.expiry_days))) ) THEN 226
+				ELSE 0
+				END AS Account_Status,
+				tips_role.name as Role_Name,
+				case when enabled=true then 'true' else 'false' end as enabled,
+                                row_to_json((SELECT d FROM (SELECT
+                                CASE WHEN extract(DAY FROM (age(password_updated_at)))+1 &gt;= passwordPolicy.pwd_reminder_days THEN passwordPolicy.pwd_reminder_text                                ELSE '' END AS Show_Message,
+                                CASE WHEN tips_auth_local_users.change_pwd_next_login = TRUE THEN 'true'
+                                ELSE '' END AS Change_Password)d )) as Account_Actions
+                                FROM tips_auth_local_users JOIN tips_role ON
+				(tips_auth_local_users.user_role = tips_role.id), password_policy passwordPolicy WHERE
+				passwordPolicy.usertype='LOCAL_USERS' AND user_id = '%{Authentication:Username}'" filterName="Authentication">
+          <Attributes>
+            <Attribute isUserAttr="true" isRole="false" attrDataType="String" aliasName="Role_Name" attrName="role_name"/>
+            <Attribute isUserAttr="true" isRole="false" attrDataType="Boolean" aliasName="Enabled" attrName="enabled"/>
+          </Attributes>
+        </Filter>
+      </Filters>
+    </AuthSource>
+  </AuthSources>
+  <Roles>
+    <Role description="" name="auto_engineering"/>
+  </Roles>
+  <RoleMappings>
+    <RoleMapping description="" name="automation_role_mapping" ruleCombineAlgo="first-applicable" dftRoleName="auto_engineering">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="newuser" value="newuser" operator="EQUALS" name="User-Name" type="Radius:IETF"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_engineering" value="3001" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="kaleem" value="kaleem" operator="EQUALS" name="User-Name" type="Radius:IETF"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_engineering" value="3001" name="Role" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </RoleMapping>
+  </RoleMappings>
+  <EnforcementPolicies>
+    <EnforcementPolicy description="" name="auto_enforcement_policy" policyType="RADIUS" defaultProfileName="auto_enforcement_1">
+      <Policy ruleCombiningAlgorithm="evaluate-all">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_engineering" value="auto_engineering" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_1" value="3001" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_hr" value="auto_hr" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_2" value="3002" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="auto_newrole" value="auto_newrole" operator="EQUALS" name="Role_Name" type="Authorization:[Local User Repository]"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="auto_enforcement_1" value="3001" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </EnforcementPolicy>
+  </EnforcementPolicies>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="auto_enforcement_1" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-User-Role" type="Radius:Aruba"/>
+        <Attribute displayValue="27" value="27" name="Aruba-User-Vlan" type="Radius:Aruba"/>
+        <Attribute displayValue="100" value="100" name="Aruba-AP-Group" type="Radius:Aruba"/>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-Admin-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="auto_enforcement_2" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-User-Role" type="Radius:Aruba"/>
+        <Attribute displayValue="200" value="200" name="Aruba-AP-Group" type="Radius:Aruba"/>
+        <Attribute displayValue="37" value="37" name="Aruba-User-Vlan" type="Radius:Aruba"/>
+        <Attribute displayValue="%{Authorization:[Local User Repository]:Role_Name}" value="%{Authorization:[Local User Repository]:Role_Name}" name="Aruba-Admin-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

@@ -1,0 +1,6 @@
+loopbacks,lo0,<lab:ip_2374>/32,lo1,<lab:ip_2387>
+overlays,Catchall
+resolv_filename,/etc/resolv.conf
+tgs,tgc2,tga2
+query_file,DNS_query_data.txt
+segments,Red,Blue

@@ -1,0 +1,7 @@
+deployment_title,/php/deployment.php
+interfaces_title,/php/interfaces.php
+ethernet_device,lan0,lan1,lan2,wan0,wan1,wan2
+dns_type,NOCHANGE,SERVER,SPECIFY
+default_route,True,False
+monitoruser,monitor,monitor
+ipcp_text,IPCP acquiring ip...

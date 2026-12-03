@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+import random
+import sys
+from scapy.all import *
+import time
+
+#### dport is used for 3-way handshake,dport1 is used for invalid 3-way handshake, both the arguments are mandatory to run script with proper termination of connection
+#### server side we should open two ports ex: nc -l -p 5005 &,nc -l -p 5006 & in background
+dst = sys.argv[1]
+
+sport = random.randint(1024, 65535)
+dport = int(sys.argv[2])
+dport1 = int(sys.argv[3])
+data = 'hello\r\n'
+init_seq=1001
+ip = IP(dst=dst, frag=0)
+
+print("send DATA without 3-way connection establishment")
+PUSH = TCP(sport=sport, dport=dport, flags='P')
+RESPONSE = send(ip/PUSH/Raw(load=data))
+
+print("send non-sync RESET without 3-way connection establishment")
+RESET = TCP(sport=sport, dport=dport, flags='R')
+RESPONSE = send(ip/RESET/Raw(load=data))
+
+print("send non-sync ACK without 3-way connection establishment")
+ACK = TCP(sport=sport, dport=dport, flags='A')
+RESPONSE = send(ip/ACK/Raw(load=data))
+
+print("send non-sync FIN without 3-way connection establishment")
+FIN = TCP(sport=sport, dport=dport, flags='F')
+RESPONSE = send(ip/FIN/Raw(load=data))
+
+print("send non-sync PUSH & RESET without 3-way connection establishment")
+PR = TCP(sport=sport, dport=dport, flags='PR')
+RESPONSE = send(ip/PR/Raw(load=data))
+
+
+print("verify invalid 3-way handshake")
+
+SYN = TCP(sport=sport, dport=dport1, flags='S', seq=init_seq)
+SYNACK = sr1(ip/SYN)
+ACK = TCP(sport=sport, dport=dport1, flags='A', seq=SYNACK.ack+10, ack=SYNACK.seq + 10)
+send(ip/ACK)
+
+print("sending reset with matching sequence number")
+RESET = TCP(sport=sport, dport=dport1, flags='R',seq=SYNACK.ack, ack=SYNACK.seq+1)
+send(ip/RESET/Raw(load=data))
+
+
+print("Establishing 3-way handshake")
+
+SYN = TCP(sport=sport, dport=dport, flags='S', seq=init_seq)
+SYNACK = sr1(ip/SYN)
+ACK = TCP(sport=sport, dport=dport, flags='A', seq=SYNACK.ack, ack=SYNACK.seq + 1)
+send(ip/ACK)
+# at this point, you and your partner are on established state.
+
+cur_seq=SYNACK.ack
+cur_ack=SYNACK.seq + 1
+
+print("-----seq and ack after 3-way handshake----------")
+print(cur_seq,cur_ack)
+
+print("send data with correct sequence number after 3-way")
+PUSHACK = TCP(sport=sport, dport=dport, flags='PA', seq=cur_seq, ack=cur_ack)
+#cur_seq += len(data)
+dataseq = sr1(ip/PUSHACK/Raw(load=data))
+
+print("-----netx seq and ack after push data----------")
+print("setting next sequence and ack number")
+nexseq=dataseq.ack
+nexack=dataseq.seq+1
+print(nexseq,nexack)
+
+print("send data with out of window sequence number after 3-way")
+PUSHACK = TCP(sport=sport, dport=dport, flags='P', seq=nexseq+66857, ack=nexack+66857)  #no counters incremented
+#cur_seq += len(data)
+send(ip/PUSHACK/Raw(load=data))
+
+print("sending reset after 3-way handshake")
+RESET = TCP(sport=sport, dport=dport, flags='R')
+#cur_seq+= len(data)
+RESPONSE = send(ip/RESET/Raw(load=data))
+
+# send SYNC after tcp-way
+print("sync resend after 3-way handshake")
+SYN = TCP(sport=sport, dport=dport, flags='S', seq=nexseq) #no counters incremented
+send(ip/SYN)
+
+print("syn/ack resend after 3-way handshake")
+ACK = TCP(sport=sport, dport=dport, flags='SA', seq=nexseq, ack=nexack) #no counters incremented
+send(ip/ACK)
+
+print("sending reset after 3-way handshake and sync resend")
+RESET = TCP(sport=sport, dport=dport, flags='R')
+#cur_seq+= len(data)
+RESPONSE = send(ip/RESET/Raw(load=data))
+
+print("ack resend after 3-way handshake and before reset")
+ACK = TCP(sport=sport, dport=dport, flags='A', seq=nexseq, ack=nexseq) #no counters incremented
+send(ip/ACK)
+
+# send RESET Flag
+print("sending reset after 3-way handshake and ack resend")
+RESET = TCP(sport=sport, dport=dport, flags='R')
+send(ip/RESET/Raw(load=data))
+
+print("sending reset with out of window sequence number")
+RESET = TCP(sport=sport, dport=dport, flags='R',seq=nexseq+65539, ack=nexseq+65539)
+send(ip/RESET/Raw(load=data))
+
+
+print("sending sync-reset after 3-way handshake")
+RESET = TCP(sport=sport, dport=dport, flags='SR',seq=nexseq+65588, ack=nexseq+65588) #no counters incremented
+send(ip/RESET/Raw(load=data))
+
+
+print("sending sync-FIN after 3-way handshake")
+synfin = TCP(sport=sport, dport=dport, flags='SF',seq=nexseq+65588, ack=nexseq+65588)  #no counters incremented
+send(ip/synfin/Raw(load=data))
+
+print("sending FIN-RST after 3-way handshake")
+FINRESET = TCP(sport=sport, dport=dport, flags='FR',seq=nexseq+65588, ack=nexseq+65588) #no counters incremented
+send(ip/FINRESET/Raw(load=data))
+
+print("sending reset with matching sequence number")
+RESET = TCP(sport=sport, dport=dport, flags='R',seq=nexseq, ack=nexseq)
+send(ip/RESET/Raw(load=data))
+
+
+#PUSHACK = TCP(sport=sport, dport=dport, flags='PA', seq=cur_seq+5, ack=cur_ack+5)
+#cur_seq += len(data)
+#RESPONSE = sr1(ip/PUSHACK/Raw(load=data))
+#print (RESPONSE)
+
+
+#print("send FIN flag and close connection")
+#FIN=ip/TCP(sport=sport, dport=dport, flags="FA", seq=nexseq, ack=nexack)
+#FINACK=sr1(FIN)
+#LASTACK=ip/TCP(sport=sport, dport=dport, flags="A", seq=FINACK.ack, ack=FINACK.seq + 1)
+#send(LASTACK)

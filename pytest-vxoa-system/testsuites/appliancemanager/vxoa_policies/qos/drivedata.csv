@@ -1,0 +1,8 @@
+tc_suffix,-rename
+monitor_user,monitor,monitor
+src_ip,<lab:ip_2725>,<lab:ip_2783>
+subnet,16,24
+urls,/route_map.php,/opt_map.php,/accesslist.php,/shaper.php
+tc,1 - default,2 - real-time,3 - interactive,4 - best-effort
+lan,trust-lan,be,af11,af12,af13,af21,af22,af23,af31,,af32,af33,af41
+def_ip_intel,1 Gbits Com (1gbits.com),21Company (cocospace.com),2DAY Telecom LLP (2day.kz),3 in 1 Hosting Szamitastechnikai es Szolgaltato Bt. (3in1.hu),3-S-IT Dienstleistungen GmbH (3-s.at),365 - Midlar ehf (365.is),3NT Solutions LLP (3nt.com),4Com plc (4com.co.uk),50Hertz Transmission GmbH (50hertz.com),9Net S.r.l. (staff.aruba.it)

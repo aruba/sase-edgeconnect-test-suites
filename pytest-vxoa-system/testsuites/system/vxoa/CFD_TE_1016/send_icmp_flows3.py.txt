@@ -1,0 +1,10 @@
+from scapy.all import *
+
+target = "<lab:ip_3274>"
+
+# ICMP with unknown type and code
+unknown_icmp = IP(dst=target) / ICMP(type=99, code=0) / b"TESTDATA"
+
+send(unknown_icmp)
+print("Unknown ICMP Type 99 packet sent.")
+

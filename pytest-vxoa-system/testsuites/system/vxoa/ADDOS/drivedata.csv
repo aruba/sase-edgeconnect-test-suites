@@ -1,0 +1,52 @@
+#appliances,offshore9-ecva,offshore9-ecvb,offshore9-ecvc
+#tgs,offshore9-tga,offshore9-tgb,offshore9-tgc,offshore9-wanem,offshore9-tga2
+lan_labels,Data,Voice
+wan_labels,MPLS,Internet,LTE
+port,2481
+dep_vrfs,Default,Default,Default,Default,Default
+all_zones,Default,Default,Default,Default,Default
+all_segments,Default,Red,Blue
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,INET1
+dep_interfaces,wan0,wan1,lan0,lan1,lan2
+dep_labels,MPLS1,INET1,NoLabel,NoLabel,NoLabel
+appA_lan_interfaces,lan0,lan1,lan2
+min_max_action,log,aggressive-ageing,drop-excess,blacklist-source
+classification,source-ip,aggregate
+metric,concurrent-flows,new-flows,embryonic-flows
+protocol,tcp,udp,icmp,ip,all
+logging_severity_level,None,Emergency,Alert,Critical,Error,Warning,Notice,Info,Debug
+facilities_config,system,auditlog,flow,ids
+udp_ports,222
+tcp_ports,333
+tcp_ssl,38867
+default_port,514
+log_protocol,UDP,TCP,TCP SSL
+base_vrfs,Default,Default,Default,Default
+base_zones,Default,Default,Default,Default
+port_range,1,65535,0,65536
+authmode,"anon","certvalid","name",fingerprint
+ecva_interfaces,wan0,wan1,lan0,lan1,lan2
+ecva_labels,MPLS1,INET1,Data,Data,Data
+ecva_vrfs,Default,Default,Default,Red,Blue
+ecva_lan_intf_perfv,ecva-lan0,ecva-lan1,ecva-lan2
+ecva_wan_intf_perfv,ecva-wan0,ecva-wan1
+ecvb_interfaces,wan0,wan1,lan0,lan1,lan2
+ecvb_labels,MPLS1,INET1,Data,Data,Data
+ecvb_vrfs,Default,Default,Default,Red,Blue
+ecvb_lan_intf_perfv,ecvb-lan0,ecvb-lan1,ecvb-lan2
+ecvb_wan_intf_perfv,ecvb-wan0,ecvb-wan1
+app_a_lan_intrfcs,lan0,lan1,lan2
+app_b_lan_intrfcs,lan0,lan1,lan2
+BIO,Catchall
+zones,Default,Red,Blue
+min_actions,log,aggressive-ageing,drop-excess,blacklist-source
+max_actions,log,aggressive-ageing,drop-excess,blacklist-source
+min_actions_values,Log,Aggressive Ageing,Drop Excess,blacklist-source
+max_actions_values,Log,Aggressive Ageing,Drop Excess,blacklist-source
+blacklist_status,In force,Timed out
+
+

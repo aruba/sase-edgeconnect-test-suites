@@ -1,0 +1,18 @@
+monitor_user,monitor,monitor
+def_rule,65535,Match Everything,balanced,True,True,True,,none,
+10000_rule,10000,,tcp,0.0.0.0/0,0.0.0.0/0,any,0:139,any,any,balanced,True,True,True,,cifs,
+10010_rule,10010,,tcp,0.0.0.0/0,0.0.0.0/0,any,0:445,any,any,balanced,True,True,True,,cifs,
+10020_rule,10020,,tcp,0.0.0.0/0,0.0.0.0/0,any,0:443,any,any,balanced,True,True,True,,ssl,
+src_ip,<lab:ip_2725>,<lab:ip_2783>
+first_rule_pri,10
+subnet,16,24
+accel_wws_range,1,14
+accel_sld_range,0,12
+accel_l2wb_range,64,1000000
+accel_w2lb_range,64,1000000
+accel_slowlan_range,0,254
+accel_wsfclamp_range,0,14
+accel_persistdrop_range,0,64000
+accel_keepintvl_range,1,64000
+accel_keepcnt_range,1,254
+accel_keepidle_range,1,64000

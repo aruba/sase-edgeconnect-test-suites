@@ -1,0 +1,16 @@
+monitor_user,monitor,monitor
+buttons,Add Rule,Apply,Remove Selected,Activate,Delete Map
+tunnel,pass-through
+flow_column,1,6,12
+flow,Ssh,pass-through (BRIDGE)
+urls,/qos_map.php,/opt_map.php,/accesslist.php
+dest_type,Default Tunnel,Underlay Tunnel,Peer
+dest_default,auto optimized,pass-through,pass-through-unshaped,drop
+dest_peer,internet,SEL4-VX1000B
+path_type_default,Default Path,Preferred Interface
+path_type_peer,Default Path,Tunnel
+path_default,default,load balance,low-loss,low-latency
+path_peer,load balance
+fall_back_default,pass-through,pass-through-unshaped,drop
+fall_back_underlay,pass-through,pass-through-unshaped,drop,continue
+fall_back_peer,pass-through,pass-through-unshaped,drop,continue

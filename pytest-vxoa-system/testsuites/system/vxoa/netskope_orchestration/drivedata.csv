@@ -1,0 +1,28 @@
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan2_zone,loopback_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_labels,MPLS1,INET1,INET2,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+traffic_src,SQA-AUTO-NETSKOPE1-TGA2,SQA-AUTO-NETSKOPE1-TGB1,SQA-AUTO-NETSKOPE1-TGA1
+traffic_dst,SQA-AUTO-NETSKOPE1-TGC
+flow_src_ip,<lab:ip_0618>,<lab:ip_0624>,<lab:ip_0615>
+flow_dst_ip,www.google.com,www.gmail.com,www.facebook.com,www.linkedin.com,www.twitter.com,www.wordpress.com
+ports,443
+netskope_primary_labels,LTE
+netskope_secondary_labels,INET1
+netskope_backup_labels,INET2
+loopback_orch,<lab:ip_2371>/24,Loopback_Orch
+HA_appliances,SQA-AUTO-NETSKOPE1-ECVA,SQA-AUTO-NETSKOPE1-ECVB
+delay_loss_ints,eth1
+#location_subnets,<redacted-ip>/24,<redacted-ip>/24
+app_location,2410 E CamelBack Rd,Phoenix,Arizona,85016,US
+#app_location,NAVA INDIA,COIMBATORE,Tamilnadu,641028,IN
+app_location1,Champ de Mars, ,Paris,75007,FR
+app_location2,Forest Colony,Agra,UttarPradesh,282001,IN
+app_location3,Lower Hut, ,Wellington Region,5010,NZ
+netskope_subscription,"","","",120,,,,,

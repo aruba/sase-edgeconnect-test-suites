@@ -1,0 +1,5 @@
+mode,udp,ipsec
+udp_stat,Up - Active,no,0 bits
+ipsec_stat,Up - Active,yes,256 bits
+status,Down,Up - Active
+

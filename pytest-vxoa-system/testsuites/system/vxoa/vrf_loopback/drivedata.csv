@@ -1,0 +1,26 @@
+BIO,Catchall
+loopback_names,lo11,lo12,lo13,lo14,lo15,lo16,lo17,lo18,lo19,lo20
+vrfs,Red,Green,Blue,Yellow,Black
+zones,Default,Default,Default,Default,Default
+vrf_names,Default,Default,Red,Green,Blue,Yellow,Default,Black,Blue,Red
+ip_addresses,<lab:ip_3025>,<lab:ip_3026>,<lab:ip_3027>,<lab:ip_3028>,<lab:ip_3029>,<lab:ip_3030>,<lab:ip_3031>,<lab:ip_3031>,<lab:ip_3031>,<lab:ip_3032>
+new_ip_address,<lab:ip_3024>
+tg_names,gboga-tga,gboga-tgb
+tg_ip,<lab:ip_1721>,<lab:ip_1728>
+loopback_nw,<lab:ip_3021>
+lan_ip,<lab:ip_1719>,<lab:ip_1726>
+ecvb_next_hop,<lab:ip_1725>
+ecvb_src,<lab:ip_1723>,<lab:ip_1726>
+
+
+
+#for CFD
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_labels,MPLS1,INET1,INET2,NoLabel,NoLabel
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+
+
+
+

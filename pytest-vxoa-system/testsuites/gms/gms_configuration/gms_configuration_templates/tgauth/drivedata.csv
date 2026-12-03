@@ -1,0 +1,14 @@
+timeout_range,1,15
+retry_range,0,3
+port_range,1,65535
+tacacs_auth_types,pap,ascii
+invalid_server_ip,asdfasdf,10.10.10.-1,-<lab:ip_1091>,10.-1.10.1,10.10.10.@#$,10.10.CVb.10,256.10.10.1,10.256.10.10,10.10.256.10,10.10.10.256
+loopback_ip,<lab:ip_2727>
+multicast_ip,<lab:ip_3140>,<lab:ip_3149>,<lab:ip_3155>
+auth_order_first,Local,RADIUS Server,TACACS+ Server
+auth_order_second,None,Local,RADIUS Server,TACACS+ Server
+auth_order_third,None,Local,RADIUS Server,TACACS+ Server
+auth_map_order,Local Only,Remote First,Remote Only
+auth_def_user,admin,monitor
+radius_server_def,,1812,,3,1,True
+tacacs_server_def,,49,pap,,3,1,True

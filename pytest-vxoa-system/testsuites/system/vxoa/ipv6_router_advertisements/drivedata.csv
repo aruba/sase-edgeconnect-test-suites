@@ -1,0 +1,40 @@
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan2_zone,loopback_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,lan0,lan1
+dep_vrfs,Default,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+dep_labels,MPLS1,INET1
+BIO,Catchall
+tgs,TG3,TG4
+ipv6_addr,<lab:ip6_0088>/64,<lab:ip6_0714>/64
+ipv6_addr_sub_intf,<lab:ip6_0089>/64
+ra_not_support_on_alias_err,DHCP server/relay/RA is not supported if alias interface is configured
+max_prefix_err,"%s: Router Advertisement, Invalid value, maximum 10 prefix options can be configured"
+dup_prefix_err,"%s: Router Advertisement,  Invalid value, duplicate prefixes are not allowed for the same interface"
+wrong_prefix_err,"%s: Router Advertisement, Invalid value , IPv6 mask is out of range 0..128 for prefix"
+prefix_valid_lifetime_range,0-4294967295
+prefix_prfrd_lifetime_range,0-4294967295
+link_mtu_range,1280-9000
+max_interval_range,4-1800
+min_interval_range,3-1350
+cur_hop_limit_range,0-255
+def_route_pref,high,medium,low
+def_route_lifetime_range,0-9000
+reachable_time_range,0-3600000
+retrans_timer_range,0-4294967295
+cur_hop_limit_err_msg,% Value must be an integer between 0 and 255.
+router_lifetime_err_msg,% Value must be an integer between 0 or Maximum RA interval and 9000.
+reachable_time_err_msg,% Value must be an integer between 0 and 3600000.
+retrans_timer_err_msg,% Value must be an integer between 0 and 4294967295.
+max_interval_err_msg,% Value must be an integer between 4 and 1800.
+min_interval_err_msg,% Value must be an integer between 3 and 1350.
+link_mtu_err_msg,% Value must be an 0 or an integer between 1280 and 9000.
+prefix_valid_lifetime_err_msg,% Value must be an integer between 0 and 4294967295.
+prefix_prfrd_lifetime_err_msg,% Value must be an integer between 0 and 4294967295.
+ra_option_err_msg_text,% Value must be an integer.
+
+

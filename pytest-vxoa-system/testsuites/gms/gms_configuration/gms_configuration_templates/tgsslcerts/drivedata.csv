@@ -1,0 +1,4 @@
+cert_files,1024_aes128_sha1,1024_aes256_md5,1024_des3_md5,1024_none_md5,2048_aes128_md5,2048_aes256_sha1,2048_des3_sha1,2048_none_sha1
+passphrase,<lab:ssl_key_passphrase>
+path,resources/certs/
+issuer,automation

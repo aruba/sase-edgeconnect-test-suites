@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Tue Oct 29 01:06:58 PDT 2024" version="6.11"/>
+  <EnforcementPolicies>
+    <EnforcementPolicy description="" name="NAC_Dot1x_Policy" policyType="RADIUS" defaultProfileName="NAC_Default_Profile">
+      <Policy ruleCombiningAlgorithm="first-applicable">
+        <RuleList>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="sqa_auto_user2" value="sqa_auto_user2" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="NAC_Dot1x_Profile" value="3043" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+          <Rule>
+            <Condition>
+              <Expression displayOperator="MATCHES_ANY" operator="OR">
+                <AttributeList>
+                  <RuleAttribute displayValue="sqa_auto_user" value="sqa_auto_user" operator="EQUALS" name="Full-Username" type="Authentication"/>
+                </AttributeList>
+              </Expression>
+            </Condition>
+            <ResultList>
+              <RuleResult displayValue="NAC_Dot1x_Profile" value="3043" name="Enforcement-Profile" type="Tips"/>
+            </ResultList>
+          </Rule>
+        </RuleList>
+      </Policy>
+    </EnforcementPolicy>
+  </EnforcementPolicies>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="NAC_Default_Profile" action="Reject">
+      <AttributeList>
+        <Attribute displayValue="NAC_Default_Role" value="NAC_Default_Role" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+    <RadiusEnfProfile description="" name="NAC_Dot1x_Profile" action="Accept">
+      <AttributeList>
+        <Attribute displayValue="auto_engineering" value="auto_engineering" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

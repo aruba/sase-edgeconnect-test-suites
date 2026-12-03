@@ -1,0 +1,84 @@
+localRoutes:
+  useSharedSubnetInfo: true
+  advertiseLocalLanSubnets: true
+  advertiseLocalWanSubnets: true
+  localMetric: 50
+  localCommunities: 100:101,102:103
+  redistOspfToSubnetShare: false
+  ospfRedistMetric: 0
+  ospfRedistTag: 0
+  filterRoutesWithLocalASN: false
+  redistToSDwanFabricRouteMap: "default_rtmap_to_subsh"
+
+  routes:
+    - routeIpSubnet: <lab:ip_0581>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan0
+      metric: 50
+      advertise: true
+      advertiseToBgp: false
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 1
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0582>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan1
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 2
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0583>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan1
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 3
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0584>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan0
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 4
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0585>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan1
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: FROM_LAN
+      comment:
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0586>/24
+      nextHop: <lab:ip_3035>
+      interfaceName:
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 6
+      routeLabel: Internet
+    - routeIpSubnet: <lab:ip_0587>/24
+      nextHop: <lab:ip_3035>
+      interfaceName: lan0
+      metric: 50
+      advertise: false
+      advertiseToBgp: true
+      advertiseToOspf: false
+      tag: ANY
+      comment: local routes 7
+      routeLabel: Internet
+# end of Local Routes section

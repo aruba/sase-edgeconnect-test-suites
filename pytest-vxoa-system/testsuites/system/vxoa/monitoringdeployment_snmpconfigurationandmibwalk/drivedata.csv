@@ -1,0 +1,25 @@
+snmpTrapRec,<lab:ip_2233>,jenkins,<lab:lab_password>
+snmpTrapRec1,<lab:ip_2234>,jenkins,<lab:lab_password>
+snmpTrapRec2,<lab:ip_2235>,jenkins,<lab:lab_password>
+auth_type,sha,md5
+auth_pw,<lab:snmp_password>,customAuthPw
+pri_type,aes-128
+pri_pw,<lab:snmp_password>,customPriPw
+commStr,public
+userName,admin,tester01,tester02,tester03,testuser02
+snmpVersion,1,2c,3
+#auth is sha
+auth_lab_pw,''
+pri_lab_pw,''
+auth_custompw_pw,''
+pri_custompw_pw,''
+
+#auth is md5
+auth_md5_lab_pw,''
+pri_md5_lab_pw,''
+auto5spa_ip_address,<lab:ip_2187>
+auto5spa_bvi_address,<lab:ip_1303>,<lab:ip_1308>,<lab:ip_1311>
+offshore3_ip_address,<lab:ip_2245>
+snmpTrapRec3,<lab:ip_2246>,root,<lab:root_password>,,
+sub_interface_ip,<lab:ip_3046>,,,,
+SNMP_Ifindex_OID,1.3.6.1.2.1.2.2.1.5,,,,

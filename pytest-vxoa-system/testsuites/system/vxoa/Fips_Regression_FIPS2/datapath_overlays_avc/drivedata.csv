@@ -1,0 +1,186 @@
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+name_3par,3par,protocol,tcp|5781-5783|5785|udp|5781-5783|5785
+#========================= A =======================================
+name_aol,aol,protocol,tcp|5191-5193
+name_aol_im,aol_im,protocol,tcp|4443|5190
+name_app_assure_replication,app_assure_replication,protocol,tcp|8005
+name_app_assure_svr_backup,app_assure_svr_backup,protocol,tcp|8006
+name_aspera,aspera,protocol,tcp|33001|udp|33001
+name_avamar,avamar,protocol,tcp|7778|27000|28001-28002|29000
+#========================= B =======================================
+name_backweb,backweb,protocol,udp|370
+name_bgp,bgp,protocol,tcp|179
+name_bit_torrent,bit_torrent,protocol,tcp|6881-6890|6902-6999
+name_bluearc,bluearc,protocol,tcp|32963
+#========================= C =======================================
+name_celerra,celerra,protocol,tcp|5085|8888
+name_centera,centera,protocol,tcp|3218|3682|udp,3218
+name_cifs_smb,cifs_smb,protocol,tcp|139|445
+name_cisco_skinny,cisco_skinny,protocol,tcp|2000|udp|2000
+name_citrix_bcast,citrix-bcast,protocol,udp|1604
+name_citrix_cgp,citrix-cgp,protocol,tcp|2598
+name_citrix_ica,citrix-ica,protocol,tcp|1494
+name_citrix_ima,citrix-ima,protocol,tcp|2512-2513
+name_commvault,commvault,protocol,tcp|8400-8403|udp|8400-8403
+sname_cuseeme,cuseeme,protocol,tcp|7648-7649|udp|7648-7652|24032
+name_cvs,cvs,protocol,tcp|2401
+#========================= D =======================================
+name_datadomain,datadomain,protocol,tcp|2051|4126|udp|4126
+name_ddm,ddm,protocol,tcp|446-447|udp|446-447
+name_ddm_ssl,ddm_ssl,protocol,tcp|448|udp|448
+name_dns,dns,protocol,tcp|53|udp|53
+name_doom,doom,protocol,tcp|666
+name_doubletake,doubletake,protocol,tcp|1100|1106|6320|6325|udp|1100|1105|6320
+#========================= E =======================================
+name_echo,echo,protocol,tcp|7|udp|7
+name_edonkey,edonkey,protocol,tcp|4661-4662|udp|4665
+#========================= F =======================================
+name_fcip,fcip,protocol,tcp|3225-3228
+name_filenet,filenet,protocol,tcp|32768-32771|udp|32768-32771
+name_ftp,ftp,protocol,tcp|20-21
+name_ftps,ftps,protocol,tcp|989-990
+#========================= G =======================================
+name_gnutella,gnutella,protocol,tcp|6346-6347|udp|6346-6347
+#========================= H =======================================
+name_h_323,h_323,protocol,tcp|1720|udp|1718-1719
+name_hadoop,hadoop,protocol,tcp|8020-8021|9000-9001|50010|50020|50030|50060|50070|50075|50090|50100|50105|50470|50475
+name_hostname,hostname,protocol,tcp|101
+#------------------------------------------
+name_http,http,protocol,tcp|80|591|8008|8080
+#------------------------------------------
+name_https,https,protocol,tcp|443
+#========================= I =======================================
+name_ibm_db2,ibm_db2,protocol,tcp|523|3700-3701
+#------------------------------------------
+name_icmp,icmp,none
+#------------------------------------------
+name_ifcp,ifcp,protocol,tcp|3420|udp|3420
+name_imap,imap,protocol,tcp|143|220
+name_imap4s,imap4s,protocol,tcp|585|993
+#------------------------------------------
+name_ipsec,ipsec,IP protocols AH and ESP
+#------------------------------------------
+name_irc,irc,protocol,tcp|194|udp|194
+name_irc_ssl,irc_ssl,protocol,tcp|994|udp|994
+name_isakmp,isakmp,protocol,udp|500
+name_iscsi,iscsi,protocol,tcp|860|3260|udp|860|3260
+name_isns,isns,protocol,tcp|3205|udp|3205
+name_ivisit,ivisit,protocol,udp|9943|9945|56768
+#========================= K =======================================
+#------------------------------------------
+name_kazaa,kazaa,protocol,tcp|1214|udp|1214
+#------------------------------------------
+name_kerberos,kerberos,protocol,udp|88
+#========================= L =======================================
+name_l2tp,l2tp,protocol,udp|1701
+name_ldap,ldap,protocol,tcp|389|udp|389
+name_ldaps,ldaps,protocol,tcp|636|udp|636
+name_lotus_cc_mail,lotus_cc_mail,protocol,tcp|3264|udp|3264
+name_lotus_notes,lotus_notes,protocol,tcp|1352|udp|1352
+#========================= M =======================================
+name_matip,matip,protocol,tcp|350-351
+name_ms_exchange,ms_exchange,protocol,tcp|135
+name_ms_media,ms_media,protocol,tcp|1755
+name_ms_messenger,ms_messenger,protocol,tcp|1863|6891-6901|udp|1863|6901|7001
+#------------------------------------------
+name_ms_odbc,ms_odbc,Oracle application
+name_ms_ole,ms_ole,Oracle application
+#------------------------------------------
+name_ms_rpc,ms_rpc,protocol,tcp|135
+name_ms_sql,ms_sql,protocol,tcp|1433-1434
+name_ms_terminal_services,ms_terminal_services,protocol,tcp|3389
+name_ms_zone,ms_zone,protocol,tcp|6073|28800-28999|29001-29100|47624
+#========================= N =======================================
+name_nameserver,nameserver,protocol,udp|42
+name_ndmp,ndmp,protocol,tcp|10000|udp|10000
+name_netbios,netbios,protocol,tcp|137|udp|137
+name_netvault_replication,netvault_replication,protocol,tcp|53478-53479
+name_nfs,nfs,protocol,tcp|2049|udp|2049
+name_nntp,nntp,protocol,tcp|119
+name_nntps,nntps,protocol,tcp|563
+name_novell,novell,protocol,tcp|524|udp|524
+name_ntp,ntp,protocol,udp|123
+#========================= O =======================================
+name_openwindows,openwindows,protocol,tcp|2000|udp|2000
+name_oracle,oracle,protocol,tcp|1521|1525-1527|1529|1571|1575|1600|1610|1620|1754|1808-1809|2481-2484|udp|2481-2484
+#========================= P =======================================
+name_pcanywhere,pcanywhere,protocol,tcp|5631|udp|5632
+name_pcmail,pcmail,protocol,tcp|158
+name_pcoip,pcoip,protocol,tcp|4172|50002|udp|4172|50002
+#------------------------------------------
+name_peoplesoft,peoplesoft,Oracle application
+#------------------------------------------
+name_pop,pop,protocol,tcp|109-110|udp|110
+name_pop3s,pop3s,protocol,tcp|995|udp|995
+name_pptp,pptp,protocol,tcp|1723
+name_printer,printer,protocol,tcp|515
+name_printer_pdl,printer_pdl,protocol,tcp|9100|udp|9100
+#========================= Q =======================================
+name_quake,quake,protocol,tcp|26000|udp|26000
+#========================= R =======================================
+name_recoverpoint,recoverpoint,protocol,tcp|5020|5040|udp|5020|5040
+name_rlogin,rlogin,protocol,tcp|513
+#------------------------------------------
+name_routing,routing,protocol,tcp|179 (bgp) 201 (rtmp) [+] egp, igp, ospf, igrp, eigrp
+#------------------------------------------
+name_rtcp,rtcp,protocol,udp|5005
+#------------------------------------------
+name_rtp,rtp
+name_rtp_mux,rtp_mux
+name_rtp_video,rtp_video
+name_rtp_voice,rtp_voice
+#------------------------------------------
+name_rtsp,rtsp,protocol,tcp|554|8554
+#========================= S =======================================
+name_sap,sap,protocol,tcp|3200|3300-3388|3390-3399|3600-3681|3683-3699
+name_sgcp,sgcp,protocol,udp|440
+name_sgmp,sgmp,protocol,tcp|153|160|udp|153|160
+name_shell,shell,protocol,tcp|514
+name_ecorg_comm,ecorg_comm,protocol,tcp|4164|udp|4164
+name_ecorg_gms,ecorg_gms,protocol,tcp|3011-3020
+name_ecorg_internal,ecorg_internal,protocol,tcp|4321
+name_ecorg_iperf,ecorg_iperf,protocol,tcp|5001|udp|5001
+name_ecorg_peer,ecorg_peer,protocol,udp|4163
+name_ecorg_tcpperf,ecorg_tcpperf,protocol,tcp|2153-2154
+name_sip,sip,protocol,tcp|5060|udp|5060
+name_sip_tls,sip,protocol,tcp|5061|udp|5061
+name_smtp,smtp,protocol,tcp|25
+name_smtps,smtps,protocol,tcp|465
+name_snapmirror,snapmirror,protocol,tcp|10565-10569
+name_snmp,snmp,protocol,tcp|161-162|udp|161-162
+name_sql,sql,protocol,tcp|118|150|156|udp|118|150
+name_srdf,srdf,protocol,tcp|1748
+name_ssh,ssh,protocol,tcp|22
+name_sshell,sshell,protocol,tcp|614
+name_sun_rpc,sun_rpc,protocol,tcp|111|udp|111
+name_sybase,sybase,protocol,tcp|1498|2638
+name_syslog,syslog,protocol,udp|514
+#========================= T =======================================
+name_t_120,t_120,protocol,tcp|1503
+name_tacacs,tacacs,protocol,tcp|49|65
+name_telnet,telnet,protocol,tcp|23
+name_telnets,telnets,protocol,tcp|992
+name_tftp,tftp,protocol,udp|69
+name_timbuktu,timbuktu,protocol,tcp|407|1417-1420|udp|407|1419
+name_time,time,protocol,tcp|37|udp|37
+#========================= U =======================================
+name_unassigned,unassigned
+name_uucp,uucp,protocol,tcp|540
+#========================= V =======================================
+name_vnc,vnc,protocol,tcp|5500|5800|5900
+name_vplex,vplex,protocol,udp|11000
+name_vsphere_replication_ini,vsphere_replication_ini,protocol,tcp|31031
+name_vsphere_replication_ong,vsphere_replication_ong,protocol,tcp|44046
+name_vvr,vvr,protocol,tcp|4145|8199|8989
+#========================= X =======================================
+name_xwindows,x11,protocol,tcp|6000-6004|6006-6008|6010-6049|6052-6060|6062-6063
+#========================= Y =======================================
+name_yahoo_games,yahoo_games,protocol,tcp|11999
+name_yahoo_im,yahoo_im,protocol,tcp|5000-5001|5050|5100-5101|udp|5000-5003|5006-5010|5055
+#========================= Z =======================================
+name_zerto_mgmt,zerto_mgmt,protocol,tcp|9081
+name_zerto_replication,zerto_replication,protocol,tcp|4007-4008
+
+
+

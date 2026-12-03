@@ -1,0 +1,21 @@
+server,login.microsoftonline.com,box.com,dropbox.com,constantcontact.com,workday.com
+saas_application_name,Office365Common,Box,Dropbox,ConstantContact,Workday
+saas_application_name_8193,Office365Common,Box,Dropbox,ConstantContact,Workday
+port,443
+
+# verify it can be used to direct domain traffic to the Destination Tunnel
+# verify it can be used to prevent non domain traffic to the Destination Tunnel
+# verify it can be used to direct domain traffic to Passthrough Shapped
+# verify it can be used to direct domain traffic to Passthrough Unshapped
+#traffic_to_type,destination_tunnel,pass-through,pass-through-unshaped,Policy drop,Passthrough_mgmt0
+traffic_to_type,destination_tunnel,pass-through,pass-through-unshaped,Policy Drop,pass-through (<lab:ip_2163>,mgmt0)
+
+lan_dscp_configured,trust-lan,be,af11,af12,af13,af21,af22,af23,af31,af32,af33,af41,af42,af43,cs1,cs2,cs3,cs4,cs5,cs6,cs7,ef
+wan_dscp_configured,trust-lan,be,af11,af12,af13,af21,af22,af23,af31,af32,af33,af41,af42,af43,cs1,cs2,cs3,cs4,cs5,cs6,cs7,ef
+
+geo_location,United States
+
+#sqasaas-vxa_to_vxb_ip,<redacted-ip>,<redacted-ip>
+#sqasaas-vxb_to_vxa_ip,<redacted-ip>,<redacted-ip>
+sqasaas-ecva_to_ecvb_ip,<lab:ip_2166>,<lab:ip_2564>
+sqasaas-ecvb_to_ecva_ip,<lab:ip_0696>,<lab:ip_2593>

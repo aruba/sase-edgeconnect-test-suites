@@ -1,0 +1,86 @@
+---
+nac:
+  nacEnable: true
+  dot1x:
+    - id: 1
+      eapol_logoff: false
+      idrequest_period: 5
+      ignore_eapolstart_after_auth: false
+      max_auth_fails: 1
+      max_req: 0
+      name: default
+      quiet_period: 30
+      reauth: false
+      reauth_max: 1
+      reauth_period: 86400
+      server_retry_period: 60
+      server_retry: 3
+    - id: 2
+      eapol_logoff: false
+      idrequest_period: 5
+      ignore_eapolstart_after_auth: false
+      max_auth_fails: 1
+      max_req: 0
+      name: dot1x_prof
+      quiet_period: 30
+      reauth: false
+      reauth_max: 1
+      reauth_period: 86400
+      server_retry_period: 60
+      server_retry: 3
+  macAuthProfile:
+    - id: 1
+      max_auth_fails: 1
+      name: default
+      quiet_period: 30
+      reauth: false
+      reauth_period: 86400
+      reauth_max: 3
+      server_retry_period: 60
+      server_retry: 3
+  server:
+    - id: 1
+      address: 0.0.0.0
+      authport: 1812
+      key: authKey
+      name: default
+      source_ip_interface: any
+    - id: 2
+      address: <lab:ip_0967>
+      authport: 1812
+      key: Testing123
+      name: srv1
+      source_ip_interface: Data
+  serverGroup:
+    - id: 1
+      name: default
+      server: default
+    - id: 2
+      name: srv_grp1
+      server: srv1
+  aaaProfile:
+    - id: 1
+      da_enable: false
+      da_server: default
+      dot1x_default_role: default
+      dot1x_profile: default
+      dot1x_server_group: default
+      mac_default_role: default
+      mac_profile: default
+      mac_server_group: default
+      name: default
+    - id: 2
+      da_enable: false
+      da_server: default
+      dot1x_default_role: default
+      dot1x_profile: dot1x_prof
+      dot1x_server_group: srv_grp1
+      mac_default_role: default
+      mac_profile: default
+      mac_server_group: default
+      name: aaa_prof
+  applyPolicies:
+    - id: 1
+      auth_interface: Voice
+      profile: aaa_prof
+      auth_type: 802.1x

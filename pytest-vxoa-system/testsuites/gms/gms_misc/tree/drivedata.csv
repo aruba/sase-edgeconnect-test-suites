@@ -1,0 +1,9 @@
+tree_root,Ecorg Systems
+context_menu_root,Add Group
+context_menu_group,Add Appliance,Add Group,Rename,Delete
+context_menu_app,Appliance Manager,System Information,Modify Appliance,Change Hostname,Change Group,Deployment,Configuration Wizard,Connectivity
+appliance_info,<lab:ip_0013>,admin,admin
+appliance_role,Spoke,Hub,Mesh
+appliance_protocol,HTTP,HTTPS,Both
+sys_info_db,"SELECT CONCAT(HOSTNAME,'(',NEID,')'),ID,BUILD_PROD_RELEASE,APPLIANCE_ID,CONCAT(MODEL_NAME,' ',HW_REVISION),SERIAL_NUM,CONCAT(SYSTEM_BW, ' Kbps'),MODE FROM ne WHERE NEID='%s'"
+sys_info_ui,Appliance,Appliance Key,Active Release,Appliance ID,Appliance Model,Serial Number,System Bandwidth,Mode

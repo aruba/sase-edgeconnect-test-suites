@@ -1,0 +1,4 @@
+monitor_user,monitor,monitor
+ip_hostname,<lab:ip_0529>,labtools
+ping_option,-c 5,-I %s -c 5
+traceroute_option,-z 1,-i %s

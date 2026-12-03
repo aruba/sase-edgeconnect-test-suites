@@ -1,0 +1,5 @@
+monitor_user,monitor,monitor
+urls,/peerPriorityList.php,/adminDistance.php,/bgp.php
+tag,ANY,FROM_LAN,FROM_WAN
+interface,bvi0,lan0,lan1,lan2,wan0,wan1,wan2
+

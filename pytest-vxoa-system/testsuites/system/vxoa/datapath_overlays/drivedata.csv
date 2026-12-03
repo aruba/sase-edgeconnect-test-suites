@@ -1,0 +1,6 @@
+lan_labels,Voice,Data
+wan_labels,MPLS,Internet,LTE
+port,2483
+port2,53
+app,oracle
+app2,dns

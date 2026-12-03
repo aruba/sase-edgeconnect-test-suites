@@ -1,0 +1,17 @@
+[
+ {
+    "ip": "<lab:ip_2147>",
+    "self": {
+      "fac": "all",
+      "port": 38867,
+      "protocol": "TCP SSL",
+      "sslCert": {
+        "certificateData": "",
+        "keyData": "",
+        "keyPassPhrase": null
+      },
+      "verifyServerCertificate": false,
+      "min_severity": "Info"
+    }
+  }
+]

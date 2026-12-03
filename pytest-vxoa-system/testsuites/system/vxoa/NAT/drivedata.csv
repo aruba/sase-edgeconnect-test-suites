@@ -1,0 +1,18 @@
+dep_labels,MPLS1,INET1
+dep_interfaces,wan0,lan0,lan1,lan2,wan1,wan2,wan3
+all_zones,blue_zone,red_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,PUBLIC_any,HUB_SPOKE
+loopbacks,lo11,<lab:ip_3068>/32,Default,Default
+dep_vrfs,Default,blue,Default,red,Default,Default,Default
+dep_fwmodes,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,AllowAll,StatefulSNAT
+dep_zones,Default,Default,Default,Default,Default,Default,Default
+
+#NAT
+vrs_name,autop-rtrA,autop-rtrB1
+tg_name,autop-tga,autop-tgb1
+cmds_a,conf t,ip nat inside source static <lab:ip_1172> <lab:ip_1183>,interface gigabitEthernet 1,ip nat outside,interface gigabitEthernet 2,ip nat inside
+cmds_b,conf t,ip nat inside source static <lab:ip_1177> <lab:ip_1186>,interface gigabitEthernet 1,ip nat outside,interface gigabitEthernet 2,ip nat inside
+undo_cmds_a,conf t,no ip nat inside source static <lab:ip_1172> <lab:ip_1183>,interface gigabitEthernet 1,no ip nat outside,interface gigabitEthernet 2,no ip nat inside
+undo_cmds_b,conf t,no ip nat inside source static <lab:ip_1177> <lab:ip_1186>,interface gigabitEthernet 1,no ip nat outside,interface gigabitEthernet 2,no ip nat inside

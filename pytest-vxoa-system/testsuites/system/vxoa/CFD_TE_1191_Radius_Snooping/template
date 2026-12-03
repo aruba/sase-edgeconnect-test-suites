@@ -1,0 +1,7 @@
+snooping|7|mac|ip|role|user|os|group|vlan
+orch_attr|0
+datatype|7|string|string|string|string|string|string|integer
+display|7|User MAC|User IP|User Role|User Name|User Device|User Group|User Vlan
+accounting-request|8:ip
+access-request|1:user|31:mac|14823_12:os
+access-accept|14823_10:group|14823_23:role|14823_1:role|14823_2:vlan

@@ -1,0 +1,7 @@
+upgrade_buttons,Upgrade,Close
+upgrade_status,"Success"
+root_node,Network
+image_url,http://hq-img-srv/builds/latest/
+image_server,hq-img-srv,jnagam,<lab:lab_password>
+rm_cmd,rm -f /tmp/image-*.img
+touch_img,touch /tmp/%s

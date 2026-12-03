@@ -1,0 +1,343 @@
+{
+  "scalars": {
+    "maxWanBandwidth": 1000000000,
+    "defaultMaxWanBandwidth": 1000000000,
+    "maxRxTargetBandwidth": 2000000,
+    "maxTunnels": 5000,
+    "maxIKETunnels": 4000,
+    "minMtu": 700,
+    "maxMtu": 9000,
+    "maxRouteMapEntries": 2000,
+    "maxOptMapEntries": 200,
+    "maxQoSMapEntries": 200,
+    "maxNatMapEntries": 300,
+    "isPortalLicensed": true,
+    "portalLicenseType": 2,
+    "supportServerMode": true,
+    "isLicenseRequired": false,
+    "isDynamicLimits": true,
+    "isDynamicInterface": true,
+    "isModel4Port": true,
+    "isModel10G": false,
+    "isModelSingleDisk": true,
+    "isModelPowerCycle": false,
+    "num1GigPorts": 32,
+    "num1GigFiberPorts": 0,
+    "numMgmtPorts": 2,
+    "num10GigPorts": 0,
+    "isGMSCompatible": true,
+    "maxAcls": 100,
+    "maxAclEntries": 100,
+    "maxUDAs": 200,
+    "maxUDAEntries": 400,
+    "maxVLANs": 511,
+    "maxSubInterfaces": 511,
+    "diskLayout": "",
+    "vrrpCompatible": false,
+    "supportsBridgeLoopTest": true,
+    "supportsDiskSelfTest": true,
+    "supportsBypass": false,
+    "isNMInDisklessMode": false,
+    "nmDiskSize": 70,
+    "processorCount": 4,
+    "memorySize": 8,
+    "cacheDiskCount": 0,
+    "spindleDiskCount": 1,
+    "maxFlows": 256000,
+    "maxRedFlows": 2048000,
+    "maxBypassFlows": 2048000,
+    "actualProcessorCount": 4,
+    "actualMemorySize": 8,
+    "actualNMDiskSize": 70,
+    "isModelForReplication": false,
+    "maxIpServiceEntries": 1000000,
+    "maxSaasEntries": 256000,
+    "maxOverlays": 7,
+    "maxSegMapEntries": 4000,
+    "maxDnsProxySegments": 4,
+    "maxRoutemaps": 10,
+    "maxOptmaps": 10,
+    "maxQosmaps": 10,
+    "maxNatmaps": 10,
+    "maxAcmaps": 10,
+    "maxPolicymaps": 70,
+    "maxMapnamelen": 32,
+    "maxRulesperacl": 100,
+    "maxAclrulelen": 1024,
+    "isIdsSupported": false,
+    "maxBrNatRulesAny": 256,
+    "maxExpressApps": 50,
+    "maxLocalBreakoutPrimaryLinks": 32,
+    "maxLocalBreakoutBackupLinks": 16,
+    "maxInternetPolicies": 32,
+    "fileUploadLimit": 1073741824,
+    "UrlDbSize": 5,
+    "maxRouteLabels": 128,
+    "tpmEnabled": false,
+    "maxSessionAffinityFlows": 65535,
+    "isWebccSupported": true,
+    "poeInterfaces": []
+  },
+  "sysConfig": {
+    "mode": "router",
+    "useMgmt0": false,
+    "tenG": false,
+    "bonding": true,
+    "maxBW": 4000,
+    "propagateLinkDown": false,
+    "singleBridge": false,
+    "inline": true,
+    "vrfEnable": false,
+    "serverPerSegment": false,
+    "ifLabels": {
+      "lan": [
+        {
+          "id": "4",
+          "name": "Voice"
+        },
+        {
+          "id": "5",
+          "name": "Data"
+        }
+      ],
+      "wan": [
+        {
+          "id": "1",
+          "name": "MPLS1"
+        },
+        {
+          "id": "2",
+          "name": "INET1"
+        },
+        {
+          "id": "3",
+          "name": "LTE"
+        },
+        {
+          "id": "6",
+          "name": "MPLS2"
+        },
+        {
+          "id": "7",
+          "name": "INET2"
+        },
+        {
+          "id": "8",
+          "name": "MPLS3"
+        },
+        {
+          "id": "9",
+          "name": "MPLS4"
+        }
+      ]
+    },
+    "haIf": "",
+    "zones": [
+      {
+        "id": "61",
+        "name": "lan0_zone"
+      },
+      {
+        "id": "62",
+        "name": "lan2_zone"
+      }
+    ],
+    "vrfs": [
+      {
+        "id": "0",
+        "name": "Default"
+      }
+    ],
+    "roles": [
+      {
+        "id": "0",
+        "name": "default"
+      },
+      {
+        "id": "1",
+        "name": "unknown"
+      }
+    ],
+    "vrfZonesMap": {
+      "0": {
+        "0": {
+          "id": 0,
+          "name": "Default"
+        },
+        "9": {
+          "id": 61,
+          "name": "lan0_zone"
+        },
+        "10": {
+          "id": 62,
+          "name": "lan2_zone"
+        }
+      }
+    },
+    "maxInBW": 4000,
+    "maxInSysBW": "4000",
+    "maxObSysBW": "4000",
+    "license": {
+      "ecMini": false,
+      "ecPlus": false,
+      "ecTier": "",
+      "ecTierBW": 0,
+      "ecBoost": false,
+      "ecBoostBW": 0,
+      "accountType": "fx",
+      "fx": {}
+    }
+  },
+  "mgmtIfData": {
+    "mgmt0": {
+      "dhcp": true,
+      "nexthop": "<lab:ip_2142>",
+      "ip": "<lab:ip_3328>",
+      "mask": 24
+    }
+  },
+  "modeIfs": [
+    {
+      "devNum": "rtr1",
+      "ifName": "lan0",
+      "applianceIPs": [
+        {
+          "ip": "<lab:ip_0715>",
+          "mask": 24,
+          "wanNexthop": "<lab:ip_3224>",
+          "dhcp": false,
+          "lanSide": true,
+          "wanSide": false,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false
+        },
+        {
+          "ip": "<lab:ip6_0929>",
+          "mask": 64,
+          "wanNexthop": "::",
+          "dhcp": false,
+          "lanSide": true,
+          "wanSide": false,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false
+        }
+      ]
+    },
+    {
+      "devNum": "rtr2",
+      "ifName": "lan1",
+      "applianceIPs": [
+        {
+          "ip": "<lab:ip_3225>",
+          "mask": 24,
+          "wanNexthop": "0.0.0.0",
+          "dhcp": false,
+          "lanSide": true,
+          "wanSide": false,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false
+        },
+        {
+          "ip": "<lab:ip6_0932>",
+          "mask": 64,
+          "wanNexthop": "::",
+          "dhcp": false,
+          "lanSide": true,
+          "wanSide": false,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false
+        }
+      ]
+    },
+    {
+      "devNum": "rtr3",
+      "ifName": "wan0",
+      "applianceIPs": [
+        {
+          "ip": "<lab:ip_3223>",
+          "mask": 24,
+          "wanNexthop": "<lab:ip_3222>",
+          "dhcp": false,
+          "lanSide": false,
+          "wanSide": true,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000,
+            "outbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "intf_mode": "static"
+        },
+        {
+          "ip": "<lab:ip6_0928>",
+          "mask": 64,
+          "wanNexthop": "<lab:ip6_0927>",
+          "dhcp": false,
+          "lanSide": false,
+          "wanSide": true,
+          "label": "",
+          "harden": 0,
+          "behindNAT": "none",
+          "maxBW": {
+            "inbound": 4000,
+            "outbound": 4000
+          },
+          "zone": 0,
+          "comment": "",
+          "vrf": 0,
+          "role": 0,
+          "proxy_arp": false,
+          "intf_mode": "static"
+        }
+      ]
+    }
+  ],
+  "dpRoutes": [],
+  "vifs": {
+    "pppoe": [],
+    "bondedIfs": []
+  },
+  "dhcpFailover": {}
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TipsContents xmlns="http://www.avendasys.com/tipsapiDefs/1.0">
+  <TipsHeader exportTime="Tue Oct 29 01:09:04 PDT 2024" version="6.11"/>
+  <RadiusEnfProfiles>
+    <RadiusEnfProfile description="" name="NAC_Default_Profile" action="Reject">
+      <AttributeList>
+        <Attribute displayValue="NAC_Default_Role" value="NAC_Default_Role" name="Aruba-User-Role" type="Radius:Aruba"/>
+      </AttributeList>
+    </RadiusEnfProfile>
+  </RadiusEnfProfiles>
+</TipsContents>

@@ -1,0 +1,3 @@
+ports,8005,8006,53478,53479,9081,4007,4008,31031,44046
+applications,app_assure_replication,app_assure_svr_backup,netvault_replication,netvault_replication,zerto_mgmt,zerto_replication,zerto_replication,vsphere_replication_ini,vsphere_replication_ong
+destination,gms_

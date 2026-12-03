@@ -1,0 +1,19 @@
+all_zones,BIO_zone,MPLS1_zone,MPLS2_zone,INET1_zone,INET2_zone,VTI_zone,lan0_zone,lan2_zone,loopback_zone
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_vrfs,Default,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll,Stateful
+dep_zones,Default,Red,Green,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+dep_labels,MPLS1,INET1
+BIO,Catchall
+#get the values from tg param
+#flow_ipv6,<redacted-ip>,<redacted-ip>
+#flow_ipv4,<redacted-ip>,<redacted-ip>
+#app_lan_ips,<redacted-ip>,<redacted-ip>
+tgs,SQA-AUTO23-TGA1,SQA-AUTO23-TGB1
+ipv4_intf_address,<lab:ip_2097>,<lab:ip_2098>
+ipv4_intf_address_1,<lab:ip_2100>,<lab:ip_2101>
+ipv6_intf_address,<lab:ip6_0934>,<lab:ip6_0935>

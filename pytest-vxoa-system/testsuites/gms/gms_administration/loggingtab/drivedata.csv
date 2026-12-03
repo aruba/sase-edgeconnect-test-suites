@@ -1,0 +1,5 @@
+report_name,loggingReport-%m-%d-%Y.csv
+file_size_min,1
+file_size_max,50
+keep_num_min,1
+keep_num_max,100

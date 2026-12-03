@@ -1,0 +1,21 @@
+all_zones,accept,deny
+all_segments,blue,red
+all_lan_labels,Voice,Data
+all_wan_labels,MPLS1,MPLS2,INET1,INET2,LTE
+dep_interfaces,wan0,wan1,wan2,lan0,lan2
+dep_vrfs,Default,Default,Default,Default,Default
+dep_fwmodes,AllowAll,StatefulSNAT,AllowAll,AllowAll,AllowAll
+dep_zones,Default,Default,Default,Default,Default
+loopbacks,lo0,<lab:ip_2374>/32,Default,Default
+dep_labels,MPLS1,MPLS2
+flow_ipv6,<lab:ip6_0865>,<lab:ip6_0873>,<lab:ip6_0880>,<lab:ip6_0863>
+flow_ipv4,<lab:ip_2090>,<lab:ip_2093>
+app_lan_ips,<lab:ip_2089>,<lab:ip_2092>
+tgs,keerthik-tga,keerthik-tgb,keerthik-tgc
+ports,9000,8000
+flow_vlan_ips,<lab:ip6_0189>,<lab:ip6_0195>
+tga_sub_int,ip link del link eth1  eth1.100 type vlan id 100,ip link add link eth1  eth1.100 type vlan id 100,ip -f inet6 addr add <lab:ip6_0189>/64 dev eth1.100,ifconfig eth1.100 up,ip route add <lab:ip6_0194>/64 via <lab:ip6_0190> dev eth1.100
+tgb_sub_int,ip link del link eth1  eth1.200 type vlan id 200,ip link add link eth1  eth1.200 type vlan id 200,ip -f inet6 addr add <lab:ip6_0195>/64 dev eth1.200,ifconfig eth1.200 up,ip route add <lab:ip6_0188>/64 via <lab:ip6_0196> dev eth1.200
+wanem_eth2_sub_int,ip link add link eth2 eth2.100 type vlan id 100,ip -f inet6 addr add <lab:ip6_0085>/64 dev eth2.100,ifconfig eth2.100 up,ip route add <lab:ip6_0084>/64 via <lab:ip6_0086> dev eth2.100
+wanem_eth4_sub_int,ip link add link eth4 eth4.400 type vlan id 400,ip -f inet6 addr add <lab:ip6_0189>/64 dev eth4.400,ifconfig eth4.400 up,ip route add <lab:ip6_0188>/64 via <lab:ip6_0190> dev eth4.400
+remove_wanem_sub_int,ip link del link eth2  eth2.100 type vlan id 100,ip link del link eth4  eth4.400 type vlan id 400

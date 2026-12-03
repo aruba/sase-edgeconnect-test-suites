@@ -1,0 +1,5 @@
+vm_name,auto-vxa
+vm_host,<lab:ip_2136>,443,root,<lab:root_password>
+vm_network_label,wan0-vxa,VM Network
+target_mode,server,router
+mgmt_ip,<lab:ip_2137>,<lab:ip_2138>
